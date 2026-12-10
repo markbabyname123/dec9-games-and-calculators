@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/><link href="data:," rel="icon"/>
+<title>State Tax &amp; Paycheck Calculators 2026 — Take-Home Pay by State</title>
+<meta content="2026 paycheck calculator for all 50 states and DC: federal withholding, Social Security, Medicare and state income tax. Compare take-home pay state by state." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&amp;family=Source+Serif+4:opsz,wght@8..60,600;8..60,800&amp;family=IBM+Plex+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#eef2f0;--card:#fff;--ink:#14231f;--mut:#5c6f68;--line:#d7e0db;--brand:#0b5d4e;--brand2:#0e7a63;--gold:#c98a1b;--red:#b3402e;--blue:#275f8f;--soft:#e2efe9;--radius:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1513;--card:#16211e;--ink:#e8f0ec;--mut:#9db3aa;--line:#2a3a35;--brand:#35c39e;--brand2:#35c39e;--soft:#1b2f29;--gold:#e0aa3e;--blue:#7db3dd}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,summary,input{min-height:40px}button{cursor:pointer}
+.wrap{max-width:1180px;margin:auto;padding:20px 16px 56px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.05;margin:0}h1{font-size:clamp(2rem,5vw,3.4rem)}h2{font-size:clamp(1.5rem,3vw,2.1rem);margin-bottom:8px}
+.lede{color:var(--mut);font-size:1.05rem;max-width:760px;line-height:1.55}.eyebrow{font-weight:800;color:var(--brand);letter-spacing:.04em;text-transform:uppercase;font-size:.78rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{font-size:1.35rem;display:block}.stat span{color:var(--mut);font-size:.85rem}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:16px;align-items:start}.card{min-width:0;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+label{font-weight:700;font-size:.88rem;display:block;margin:14px 0 6px}input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{padding:0;accent-color:var(--brand)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{display:flex;gap:9px;align-items:center;font-weight:600}.check input{width:20px;height:20px;accent-color:var(--brand)}
+.big{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:800;letter-spacing:-.03em}.sub{color:var(--mut)}
+.bar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:16px 0 8px;background:var(--soft)}.bar div{min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;color:var(--mut)}.dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
+.mono{font-family:"IBM Plex Mono",monospace}.pill{align-self:flex-start;height:fit-content;display:inline-block;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--brand);font-weight:700;font-size:.8rem}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800}@media(prefers-color-scheme:dark){.btn{color:#08110e}}
+.btn2{background:transparent;color:var(--brand);border:1px solid var(--brand);border-radius:10px;padding:9px 14px;font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700}.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.scroll{overflow:auto;max-height:560px}.scroll th{position:sticky;top:0;background:var(--card)}tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+details{border-bottom:1px solid var(--line);padding:6px 0}summary{font-weight:700;padding:8px 0;cursor:pointer}details p{color:var(--mut);line-height:1.6}
+pre{max-width:100%;background:#10201b;color:#cdeadd;padding:16px;border-radius:12px;overflow:auto;font-size:.8rem;line-height:1.5}
+a{color:var(--brand);font-weight:700}.note{color:var(--mut);font-size:.88rem;line-height:1.55}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.grid,.cols{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}th,td{padding:9px 5px;font-size:.86rem}.hideM{display:none}}
+</style></head><body><main class="wrap">
+<p class="eyebrow">Tax year 2026 · All 50 states + DC</p>
+<h1>What will actually land in your paycheck?</h1>
+<p class="lede">Enter a salary and a state. We run it through the 2026 federal brackets, Social Security and Medicare, and your state's income tax — then show the same paycheck in every other state, so a move or a raise offer has a real number attached.</p>
+<div class="stats">
+<div class="stat"><b>$16,100</b><span>2026 standard deduction, single</span></div>
+<div class="stat"><b>$184,500</b><span>Social Security wage cap for 2026</span></div>
+<div class="stat"><b>9 states</b><span>tax wages at 0%</span></div>
+<div class="stat"><b>13.3%</b><span>highest top rate — California</span></div></div>
+<div class="grid">
+<section aria-label="Calculator inputs" class="card">
+<h2>Paycheck calculator</h2>
+<label for="salary">Annual salary ($)</label><input id="salary" min="0" step="1000" type="number" value="75000"/>
+<input aria-label="Salary slider" id="salaryRange" max="300000" min="20000" step="1000" type="range" value="75000"/>
+<div class="row"><div><label for="state">State</label><select id="state"></select></div>
+<div><label for="filing">Filing status</label><select id="filing"><option value="single">Single</option><option value="mfj">Married filing jointly</option><option value="hoh">Head of household</option></select></div></div>
+<div class="row"><div><label for="freq">Paid</label><select id="freq"><option value="52">Weekly (52)</option><option selected="" value="26">Every 2 weeks (26)</option><option value="24">Twice a month (24)</option><option value="12">Monthly (12)</option></select></div>
+<div><label for="k401">401(k) contribution (%)</label><input id="k401" max="90" min="0" step="1" type="number" value="0"/></div></div>
+<div class="row"><div><label for="health">Health premium / month ($)</label><input id="health" min="0" step="10" type="number" value="0"/></div>
+<div><label for="extra">Extra withholding / check ($)</label><input id="extra" min="0" step="5" type="number" value="0"/></div></div>
+<label class="check" id="nycWrap" style="display:none"><input id="nyc" type="checkbox"/> I live in New York City (adds NYC tax)</label>
+<label class="check" id="sdiWrap" style="display:none"><input checked="" id="sdi" type="checkbox"/> Include California SDI (1.3% of wages)</label>
+<p class="note">401(k) and health premiums are treated as pre-tax for income tax; 401(k) still pays Social Security and Medicare, health premiums (cafeteria plan) do not. Pennsylvania taxes 401(k) contributions — modeled.</p>
+</section>
+<section aria-label="Results" class="card">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div class="sub" id="resultLabel">Take-home pay</div><div class="big" id="takeHome">—</div><div class="sub" id="perCheck"></div></div><span class="pill" id="effRate"></span></div>
+<div class="bar" id="bar"></div><div class="legend" id="legend"></div>
+<table><thead><tr><th>Line</th><th>Per paycheck</th><th>Per year</th><th class="hideM">% of gross</th></tr></thead><tbody id="lines"></tbody></table>
+<p class="note" id="marginal"></p>
+</section></div>
+<section class="card"><h2>Same salary, every state</h2>
+<p class="note">Ranked by take-home pay at your salary and filing status. Tap a row to load that state into the calculator. Local city/county taxes are excluded except the optional NYC tax above.</p>
+<div class="row" style="max-width:640px"><div><label for="q">Search states</label><input id="q" placeholder="e.g. Florida"/></div>
+<div><label> </label><button class="btn2" id="csv" style="width:100%">Download this comparison (CSV)</button></div></div>
+<div class="scroll"><table><thead><tr><th># State</th><th class="hideM">Structure</th><th>Top rate</th><th>State tax / yr</th><th>Take-home / yr</th><th class="hideM">vs. your state</th></tr></thead><tbody id="compare"></tbody></table></div></section>
+<div class="cols">
+<section class="card"><h2 id="ladderTitle">Take-home by salary</h2><table><thead><tr><th>Salary</th><th>Federal</th><th>FICA</th><th>State</th><th>Take-home</th></tr></thead><tbody id="ladder"></tbody></table></section>
+<section class="card"><h2>2026 federal brackets</h2>
+<div class="tabs" id="fedTabs"><button class="on" data-f="single">Single</button><button data-f="mfj">Married jointly</button><button data-f="hoh">Head of household</button></div>
+<table><thead><tr><th>Rate</th><th>Taxable income over</th><th>Up to</th></tr></thead><tbody id="fedTable"></tbody></table>
+<p class="note">Standard deduction: $16,100 single · $32,200 married jointly · $24,150 head of household (IRS Rev. Proc. 2025-32). Withholding follows IRS Publication 15-T: payroll annualizes your pay, subtracts $8,600 (single/HoH) or $12,900 (joint), then applies the Annual Percentage Method table — the 0% band in that table plus the subtraction equals the standard deduction.</p></section>
+</div>
+<section class="card"><h2>2026 state income tax rates</h2>
+<div class="tabs" id="typeTabs"><button class="on" data-t="all">All 51</button><button data-t="none">No income tax</button><button data-t="flat">Flat rate</button><button data-t="grad">Graduated</button></div>
+<div class="scroll"><table><thead><tr><th>State</th><th>Type</th><th>Rates</th><th>Std. deduction (single)</th><th class="hideM">Note</th></tr></thead><tbody id="rates"></tbody></table></div>
+<p class="note">Nine states levy no tax on wages: Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington and Wyoming (Washington taxes certain capital gains). Fifteen states use one flat rate; the rest use graduated brackets. Eleven states cut rates for 2026, including Kentucky (4% → 3.5%), North Carolina (4.25% → 3.99%) and Ohio, which moved to a flat 2.75% above $26,050.</p></section>
+<div class="cols">
+<section class="card"><h2>How a paycheck is taxed</h2>
+<details open=""><summary>Federal income tax</summary><p>Your employer annualizes each paycheck and withholds using IRS Publication 15-T tables based on your W-4. It is a prepayment, settled on your Form 1040 — over-withhold and you get a refund, under-withhold and you owe. Bonuses can be withheld at a flat 22%.</p></details>
+<details><summary>Social Security &amp; Medicare (FICA)</summary><p>Employees pay 6.2% Social Security on the first $184,500 of 2026 wages (maximum $11,439) and 1.45% Medicare on all wages, plus 0.9% Additional Medicare Tax above $200,000 single / $250,000 joint. Your employer matches the base 7.65%.</p></details>
+<details><summary>State tax</summary><p>Each state sets its own brackets, standard deduction and exemptions. Some add payroll charges on top — California's 1.3% SDI, for example — and cities like New York City, Philadelphia and most Ohio cities levy their own income tax, which this calculator excludes except for the NYC option.</p></details>
+<details><summary>Why your stub may differ</summary><p>Phase-outs of exemptions and credits at high incomes, benefit recapture in New York and Connecticut, local taxes, garnishments, and W-4 adjustments (dependents, other income, multiple jobs) all move the real number. This is an estimate for planning, not tax advice.</p></details></section>
+<div aria-hidden="true" hidden=""><button id="copyFlow"></button><button id="dlUpdater"></button><span id="copied"></span><pre id="flow"></pre></div>
+</div>
+<footer class="note">Sources: IRS Revenue Procedure 2025-32 (2026 brackets &amp; standard deduction) · IRS Publication 15-T (2026 withholding) · Social Security Administration 2026 wage base ($184,500) · Tax Foundation, <em>State Individual Income Tax Rates and Brackets, 2026</em> (rates as of Jan 1, 2026) · state revenue departments. Snapshot built Dec 9, 2026. Estimates only — confirm with your state revenue department or a tax professional before filing.</footer>
+</main>
+<script>
+// brackets: [threshold, rate%] single schedule; joint thresholds doubled except CA/NY handled by scale factor
+var S=[
+["AL","Alabama","grad",[[0,2],[500,4],[3000,5]],3000,8500,1500,0,"Federal tax deductible"],
+["AK","Alaska","none",[],0,0,0,0,"No tax on wages"],
+["AZ","Arizona","flat",[[0,2.5]],15750,31500,0,0,""],
+["AR","Arkansas","grad",[[0,2],[4600,3.7]],2470,4940,0,29,"Top rate cut for 2026"],
+["CA","California","grad",[[0,1],[11079,2],[26264,4],[41452,6],[57542,8],[72724,9.3],[371479,10.3],[445771,11.3],[742953,12.3],[1000000,13.3]],5540,11080,0,153,"Plus 1.3% SDI on wages"],
+["CO","Colorado","flat",[[0,4.4]],16100,32200,0,0,""],
+["CT","Connecticut","grad",[[0,2],[10000,4.5],[50000,5.5],[100000,6],[200000,6.5],[250000,6.9],[500000,6.99]],0,0,15000,0,"Exemption phases out"],
+["DE","Delaware","grad",[[0,0],[2000,2.2],[5000,3.9],[10000,4.8],[20000,5.2],[25000,5.55],[60000,6.6]],3250,6500,0,110,""],
+["DC","District of Columbia","grad",[[0,4],[10000,6],[40000,6.5],[60000,8.5],[250000,9.25],[500000,9.75],[1000000,10.75]],16100,32200,0,0,""],
+["FL","Florida","none",[],0,0,0,0,"No tax on wages"],
+["GA","Georgia","flat",[[0,4.99]],15000,30000,0,0,""],
+["HI","Hawaii","grad",[[0,1.4],[2400,3.2],[4800,5.5],[9600,6.4],[14400,6.8],[19200,7.2],[24000,7.6],[36000,7.9],[48000,8.25],[150000,9],[175000,10],[325000,11]],8000,16000,1144,0,"12 brackets"],
+["ID","Idaho","flat",[[0,0],[4811,5.3]],16100,32200,0,0,"5.3% above $4,811"],
+["IL","Illinois","flat",[[0,4.95]],0,0,2925,0,""],
+["IN","Indiana","flat",[[0,2.95]],0,0,1000,0,"Plus county taxes"],
+["IA","Iowa","flat",[[0,3.8]],16100,32200,0,40,""],
+["KS","Kansas","grad",[[0,5.2],[23000,5.58]],3605,8240,9160,0,""],
+["KY","Kentucky","flat",[[0,3.5]],3360,3360,0,0,"Cut from 4% for 2026"],
+["LA","Louisiana","flat",[[0,3]],12875,25750,0,0,""],
+["ME","Maine","grad",[[0,5.8],[27300,6.75],[64850,7.15]],15700,31400,5300,0,""],
+["MD","Maryland","grad",[[0,2],[1000,3],[2000,4],[3000,4.75],[100000,5],[125000,5.25],[150000,5.5],[250000,5.75],[500000,6.25],[1000000,6.5]],3350,6700,3200,0,"Counties add ~2.25–3.3%"],
+["MA","Massachusetts","grad",[[0,5],[1083150,9]],0,0,4400,0,"9% is the millionaire surtax"],
+["MI","Michigan","flat",[[0,4.25]],0,0,5900,0,""],
+["MN","Minnesota","grad",[[0,5.35],[31690,6.8],[104090,7.85],[203150,9.85]],15300,30600,0,0,""],
+["MS","Mississippi","flat",[[0,0],[10000,4]],2300,4600,6000,0,"4% above $10,000"],
+["MO","Missouri","grad",[[0,0],[1273,2],[2546,2.5],[3819,3],[5092,3.5],[6365,4],[7638,4.5],[9436,4.7]],16100,32200,0,0,"Partial federal deduction"],
+["MT","Montana","grad",[[0,4.7],[47500,5.65]],16100,32200,0,0,""],
+["NE","Nebraska","grad",[[0,2.46],[3700,3.51],[24760,4.55]],8850,17700,0,176,""],
+["NV","Nevada","none",[],0,0,0,0,"No tax on wages"],
+["NH","New Hampshire","none",[],0,0,0,0,"No tax on wages"],
+["NJ","New Jersey","grad",[[0,1.4],[20000,1.75],[35000,3.5],[40000,5.525],[75000,6.37],[500000,8.97],[1000000,10.75]],0,0,1000,0,""],
+["NM","New Mexico","grad",[[0,1.5],[5500,3.2],[11000,4.3],[16000,4.9],[210000,5.9]],16100,32200,0,0,""],
+["NY","New York","grad",[[0,3.9],[8500,4.4],[11700,5.15],[13900,5.4],[80650,5.9],[215400,6.85],[1077550,9.65],[5000000,10.3],[25000000,10.9]],8000,16050,0,0,"NYC/Yonkers add local tax"],
+["NC","North Carolina","flat",[[0,3.99]],12750,25500,0,0,"Cut from 4.25% for 2026"],
+["ND","North Dakota","grad",[[0,1.95],[244825,2.5]],16100,32200,0,0,""],
+["OH","Ohio","flat",[[0,0],[26050,2.75]],0,0,2400,0,"Cities/schools add local tax"],
+["OK","Oklahoma","grad",[[0,0],[1000,2.5],[2500,3.5],[7200,4.5]],6350,12700,1000,0,""],
+["OR","Oregon","grad",[[0,4.75],[4050,6.75],[10200,8.75],[125000,9.9]],2910,5820,0,256,"Federal tax partly deductible"],
+["PA","Pennsylvania","flat",[[0,3.07]],0,0,0,0,"Taxes 401(k); local EIT common"],
+["RI","Rhode Island","grad",[[0,3.75],[77450,4.75],[186450,5.99]],11200,22400,5250,0,""],
+["SC","South Carolina","grad",[[0,1.99],[30000,5.21]],15000,30000,0,0,""],
+["SD","South Dakota","none",[],0,0,0,0,"No tax on wages"],
+["TN","Tennessee","none",[],0,0,0,0,"No tax on wages"],
+["TX","Texas","none",[],0,0,0,0,"No tax on wages"],
+["UT","Utah","flat",[[0,4.45]],0,0,0,0,"Taxpayer credit phases out"],
+["VT","Vermont","grad",[[0,3.35],[47900,6.6],[116000,7.6],[249700,8.75]],7650,15300,5300,0,""],
+["VA","Virginia","grad",[[0,2],[3000,3],[5000,5],[17000,5.75]],8750,17500,930,0,""],
+["WA","Washington","none",[],0,0,0,0,"No wage tax; capital-gains tax"],
+["WV","West Virginia","grad",[[0,2.11],[10000,2.92],[25000,3.34],[40000,4.17],[60000,4.58]],0,0,2000,0,"Rates cut ~5% for 2026"],
+["WI","Wisconsin","grad",[[0,3.5],[14680,4.4],[29370,5.3],[332720,7.65]],13960,25840,700,0,"Deduction phases out"],
+["WY","Wyoming","none",[],0,0,0,0,"No tax on wages"]];
+var FED={single:{ded:16100,b:[[0,10],[12400,12],[50400,22],[105700,24],[201775,32],[256225,35],[640600,37]]},
+mfj:{ded:32200,b:[[0,10],[24800,12],[100800,22],[211400,24],[403550,32],[512450,35],[768700,37]]},
+hoh:{ded:24150,b:[[0,10],[17700,12],[67450,22],[105700,24],[201750,32],[256200,35],[640600,37]]}};
+var NYC=[[0,3.078],[12000,3.762],[25000,3.819],[50000,3.876]];
+function bracketTax(taxable,brackets,scale){var t=0,marg=0;for(var i=0;i<brackets.length;i++){var lo=brackets[i][0]*scale,hi=i+1<brackets.length?brackets[i+1][0]*scale:Infinity;if(taxable>lo){t+=(Math.min(taxable,hi)-lo)*brackets[i][1]/100;marg=brackets[i][1]}}return{tax:Math.max(0,t),marg:marg}}
+function calc(st,salary,filing,opts){opts=opts||{};var k=salary*(opts.k401||0)/100,health=(opts.health||0)*12;
+var fedWages=Math.max(0,salary-k-health),ficaWages=Math.max(0,salary-health);
+var f=FED[filing],fed=bracketTax(Math.max(0,fedWages-f.ded),f.b,1);
+var ss=Math.min(ficaWages,184500)*.062,thr=filing==="mfj"?250000:200000;
+var med=ficaWages*.0145+Math.max(0,ficaWages-thr)*.009;
+var scale=filing==="mfj"?2:1,ded=filing==="mfj"?st[5]:st[4],ex=st[6]*(filing==="mfj"?2:1);
+var stateWages=st[0]==="PA"?Math.max(0,salary-health):fedWages;
+var stTax=st[2]==="none"?{tax:0,marg:0}:bracketTax(Math.max(0,stateWages-ded-ex),st[3],scale);
+var state=Math.max(0,stTax.tax-(st[7]||0)*(filing==="mfj"?2:1));
+var local=0;if(opts.nyc&&st[0]==="NY")local=bracketTax(Math.max(0,fedWages-8000),NYC,scale).tax;
+var sdi=(opts.sdi&&st[0]==="CA")?salary*.013:0;
+var extra=(opts.extra||0)*(opts.freq||26);
+var take=salary-fed.tax-ss-med-state-local-sdi-k-health-extra;
+return{gross:salary,fed:fed.tax,fedMarg:fed.marg,ss:ss,med:med,state:state,stateMarg:stTax.marg,local:local,sdi:sdi,k:k,health:health,extra:extra,take:take}}
+var $=function(id){return document.getElementById(id)};
+var money=function(n){return "$"+Math.round(n).toLocaleString("en-US")};
+var sel=$("state");S.forEach(function(s){var o=document.createElement("option");o.value=s[0];o.textContent=s[1];sel.appendChild(o)});sel.value="FL";
+function inputs(){return{salary:+$("salary").value||0,filing:$("filing").value,freq:+$("freq").value,k401:+$("k401").value||0,health:+$("health").value||0,extra:+$("extra").value||0,nyc:$("nyc").checked,sdi:$("sdi").checked}}
+function byAbbr(a){return S.filter(function(s){return s[0]===a})[0]}
+function render(){var inp=inputs(),st=byAbbr(sel.value),r=calc(st,inp.salary,inp.filing,inp);
+$("nycWrap").style.display=st[0]==="NY"?"flex":"none";$("sdiWrap").style.display=st[0]==="CA"?"flex":"none";
+$("resultLabel").textContent="Take-home pay in "+st[1]+" · "+money(inp.salary)+" salary";
+$("takeHome").textContent=money(r.take)+" / yr";
+$("perCheck").textContent=money(r.take/inp.freq)+" per paycheck · "+money(r.take/12)+" per month";
+var eff=inp.salary?100*(r.fed+r.ss+r.med+r.state+r.local+r.sdi)/inp.salary:0;
+$("effRate").textContent="Effective tax rate "+eff.toFixed(1)+"%";
+var parts=[["Take-home",r.take,"#0e7a63"],["Federal",r.fed,"#275f8f"],["Social Security",r.ss,"#c98a1b"],["Medicare",r.med,"#e0aa3e"],["State",r.state+r.local+r.sdi,"#b3402e"],["401(k)+health",r.k+r.health,"#7a8b84"]];
+$("bar").innerHTML=parts.map(function(p){return '<div style="width:'+(inp.salary?Math.max(0,p[1]/inp.salary*100):0)+'%;background:'+p[2]+'"></div>'}).join("");
+$("legend").innerHTML=parts.map(function(p){return '<span><span class="dot" style="background:'+p[2]+'"></span>'+p[0]+" "+money(p[1])+"</span>"}).join("");
+var rows=[["Gross pay",r.gross],["Federal income tax",-r.fed],["Social Security (6.2% to $184,500)",-r.ss],["Medicare (1.45%"+(r.med>inp.salary*.0145?" + 0.9%":"")+")",-r.med],
+[st[1]+" income tax"+(st[2]==="none"?" (none)":""),-r.state]];
+if(r.local)rows.push(["New York City tax",-r.local]);if(r.sdi)rows.push(["California SDI (1.3%)",-r.sdi]);
+if(r.k)rows.push(["401(k) contribution",-r.k]);if(r.health)rows.push(["Health premiums",-r.health]);if(r.extra)rows.push(["Extra withholding",-r.extra]);
+rows.push(["Take-home pay",r.take]);
+$("lines").innerHTML=rows.map(function(x,i){var bold=i===0||i===rows.length-1;return "<tr"+(bold?' style="font-weight:800"':"")+"><td>"+x[0]+"</td><td class=mono>"+money(x[1]/inp.freq)+"</td><td class=mono>"+money(x[1])+"</td><td class='mono hideM'>"+(inp.salary?(100*x[1]/inp.salary).toFixed(1)+"%":"—")+"</td></tr>"}).join("");
+$("marginal").textContent="Marginal rates on your next dollar: federal "+r.fedMarg+"%"+(st[2]==="none"?", "+st[1]+" 0%":", "+st[1]+" "+r.stateMarg+"%")+", plus 7.65% FICA"+(inp.salary>184500?" (Social Security cap reached — 1.45% Medicare only)":"")+".";
+// compare
+var q=$("q").value.toLowerCase();
+var all=S.map(function(s){var rr=calc(s,inp.salary,inp.filing,{k401:inp.k401,health:inp.health});return{s:s,r:rr}}).sort(function(a,b){return b.r.take-a.r.take});
+window._all=all;
+$("compare").innerHTML=all.map(function(x,i){if(q&&x.s[1].toLowerCase().indexOf(q)<0)return"";
+var top=x.s[3].length?x.s[3][x.s[3].length-1][1]+"%":"0%";
+return '<tr class="click" data-abbr="'+x.s[0]+'"><td>'+(i+1)+". "+x.s[1]+(x.s[0]===st[0]?' <span class="pill">you</span>':"")+"</td><td class=hideM>"+(x.s[2]==="none"?"None":x.s[2]==="flat"?"Flat":"Graduated")+"</td><td class=mono>"+top+"</td><td class=mono>"+money(x.r.state)+"</td><td class=mono><strong>"+money(x.r.take)+"</strong></td><td class='mono hideM'>"+(x.r.take-r.take>=0?"+":"−")+money(Math.abs(x.r.take-r.take)).slice(0)+"</td></tr>"}).join("");
+document.querySelectorAll("#compare tr.click").forEach(function(tr){tr.onclick=function(){sel.value=tr.dataset.abbr;render();window.scrollTo({top:0,behavior:"smooth"})}});
+// ladder
+$("ladderTitle").textContent="Take-home by salary — "+st[1];
+$("ladder").innerHTML=[30000,50000,75000,100000,150000,200000,250000].map(function(sal){var rr=calc(st,sal,inp.filing,{nyc:inp.nyc,sdi:inp.sdi});
+return "<tr><td class=mono>"+money(sal)+"</td><td class=mono>"+money(rr.fed)+"</td><td class=mono>"+money(rr.ss+rr.med)+"</td><td class=mono>"+money(rr.state+rr.local+rr.sdi)+"</td><td class=mono><strong>"+money(rr.take)+"</strong></td></tr>"}).join("");
+}
+function fedTable(f){var b=FED[f].b;$("fedTable").innerHTML=b.map(function(x,i){return "<tr><td class=mono>"+x[1]+"%</td><td class=mono>"+money(x[0])+"</td><td class=mono>"+(i+1<b.length?money(b[i+1][0]):"—")+"</td></tr>"}).join("")}
+function rates(t){$("rates").innerHTML=S.filter(function(s){return t==="all"||s[2]===t}).map(function(s){
+var r=s[2]==="none"?"0%":s[3][0][1]+"% – "+s[3][s[3].length-1][1]+"%";if(s[2]==="flat")r=s[3][s[3].length-1][1]+"% flat";
+return "<tr><td>"+s[1]+"</td><td>"+(s[2]==="none"?"None":s[2]==="flat"?"Flat":"Graduated")+"</td><td class=mono>"+r+"</td><td class=mono>"+(s[4]?money(s[4]):"—")+"</td><td class='hideM' style='text-align:left'>"+s[8]+"</td></tr>"}).join("")}
+["salary","state","filing","freq","k401","health","extra","nyc","sdi","q"].forEach(function(id){$(id).addEventListener("input",render)});
+$("salaryRange").addEventListener("input",function(){$("salary").value=this.value;render()});
+$("salary").addEventListener("input",function(){$("salaryRange").value=Math.min(300000,+$("salary").value||0)});
+document.querySelectorAll("#fedTabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#fedTabs button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");fedTable(b.dataset.f)}});
+document.querySelectorAll("#typeTabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#typeTabs button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");rates(b.dataset.t)}});
+$("csv").onclick=function(){var csv="State,Structure,State tax,Take-home\n"+window._all.map(function(x){return x.s[1]+","+x.s[2]+","+Math.round(x.r.state)+","+Math.round(x.r.take)}).join("\n");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="state-paycheck-comparison-2026.csv";a.click()};
+$("dlUpdater").onclick=function(){var py="# Fetches the public source pages, hashes them, and fails loudly if they changed\n# so the annual GitHub Actions job opens a PR for review before redeploy.\nimport hashlib,urllib.request,sys,pathlib\nSOURCES={\n 'irs':'https://www.irs.gov/publications/p15t/index.html',\n 'taxfoundation':'https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/',\n}\nchanged=False\nfor name,url in SOURCES.items():\n    data=urllib.request.urlopen(url,timeout=30).read()\n    h=hashlib.sha256(data).hexdigest()\n    f=pathlib.Path(name+'.sha256')\n    old=f.read_text().strip() if f.exists() else ''\n    print(name,h)\n    if old and old!=h: changed=True\n    f.write_text(h)\nprint('CHANGED' if changed else 'unchanged')\n";var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([py],{type:"text/x-python"}));a.download="update_taxes.py";a.click()};
+$("copyFlow").onclick=function(){navigator.clipboard&&navigator.clipboard.writeText($("flow").textContent);$("copied").textContent="Copied."};
+fedTable("single");rates("all");render();
+</script></body></html>

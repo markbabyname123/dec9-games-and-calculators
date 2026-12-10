@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<meta content="Free US crypto tax calculator for 2025, 2026 and 2027. Estimate federal tax on short-term and long-term crypto gains, losses, staking and mining income using public IRS brackets, capital-gains thresholds and the 3.8% NIIT." name="description"/>
+<link href="data:," rel="icon"/>
+<title>Crypto Tax Calculator 2026 — Federal Tax on Crypto Gains, Losses &amp; Staking</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,600;6..72,700&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef2ec; --ink:#17211a; --muted:#5b6a5f;
+  --line:#d8e0d6; --accent:#0e7a4d; --accent-ink:#ffffff; --accent-soft:#e2f2e7;
+  --amber:#b45309; --amber-soft:#fdf0dd; --red:#b3261e; --bar-ord:#315c46; --bar0:#7fc79b; --bar15:#e0a63c; --bar20:#c0532f;
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101511;--surface:#18201a;--surface2:#1f2a21;--ink:#e8efe9;--muted:#a3b3a6;--line:#2c3a2f;
+  --accent:#2fae72;--accent-ink:#07130c;--accent-soft:#173527;--amber:#e8a04c;--amber-soft:#33270f;--red:#f08a80;
+  --bar-ord:#5d9a78;--bar0:#8fd3ab;--bar15:#e0a63c;--bar20:#d97a55;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input,summary{min-height:40px;font:inherit}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 64px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* intro */
+.intro{padding:34px 0 20px;border-bottom:2px solid var(--ink)}
+.intro h1{font-family:"Newsreader",Georgia,serif;font-size:clamp(2rem,5.4vw,3.3rem);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em}
+.intro p{margin:0;max-width:68ch;color:var(--muted);font-size:1.05rem}
+.intro .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:.92rem}
+.intro .facts b{font-family:"IBM Plex Mono",monospace;font-weight:600}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px;align-items:start}
+@media(max-width:860px){.calc{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.panel h2{margin:0 0 4px;font-size:1.12rem}
+.panel .sub{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.presets button{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:.9rem}
+.presets button:hover{border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;font-size:.93rem;margin-bottom:5px}
+.field .hint{font-weight:400;color:var(--muted);font-size:.84rem;display:block;margin-top:2px}
+.field input,.field select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.money{position:relative}
+.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.money input{padding-left:26px;font-family:"IBM Plex Mono",monospace}
+.linkbtn{background:none;border:none;color:var(--accent);cursor:pointer;padding:6px 2px;font-size:.88rem;text-decoration:underline;min-height:36px}
+
+/* results */
+.results{position:sticky;top:14px}
+@media(max-width:860px){.results{position:static}}
+.big{font-family:"IBM Plex Mono",monospace;font-size:clamp(2.1rem,6vw,2.9rem);font-weight:600;line-height:1.1;margin:2px 0}
+.big.neg{color:var(--accent)}
+.biglabel{color:var(--muted);font-size:.92rem;margin:0}
+.eff{display:inline-block;background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:4px 10px;font-size:.9rem;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:700;border-bottom:none;border-top:2px solid var(--ink)}
+.bar{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:14px 0 6px;background:var(--surface2)}
+.bar div{min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.callout{border-radius:10px;padding:12px 14px;margin-top:14px;font-size:.94rem;background:var(--amber-soft)}
+.callout.good{background:var(--accent-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{background:var(--accent);color:var(--accent-ink);border:none;border-radius:9px;padding:10px 18px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+
+/* ad slot */
+.adslot{margin:30px 0;border:1px dashed var(--line);border-radius:var(--radius);padding:22px;text-align:center;color:var(--muted);font-size:.88rem;background:var(--surface)}
+
+/* content */
+section{margin-top:44px}
+section h2{font-family:"Newsreader",Georgia,serif;font-size:clamp(1.5rem,3.6vw,2rem);margin:0 0 10px;line-height:1.15}
+section p{max-width:72ch}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:2px solid var(--ink)}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.cols article{padding:16px 18px 6px 0;border-bottom:1px solid var(--line)}
+.cols article+article{padding-left:18px;border-left:1px solid var(--line)}
+@media(max-width:860px){.cols article+article{padding-left:0;border-left:none}}
+.cols h3{margin:0 0 6px;font-size:1.02rem}
+.cols p{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+.rates{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px 16px 12px;overflow:hidden}
+.rates td,.rates th{font-size:.92rem}
+.rates td.num,.rates th.num{white-space:normal}
+@media(max-width:560px){.rates{padding:6px 10px 10px}.rates td,.rates th{font-size:.8rem;padding:7px 3px}}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:10px 2px;display:flex;align-items:center}
+details p{margin:0 0 14px;color:var(--muted)}
+pre{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:.82rem;line-height:1.45}
+ol.steps li{margin-bottom:8px;max-width:72ch}
+footer{margin-top:52px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.9rem}
+footer p{max-width:78ch}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Crypto Tax Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Estimate US federal tax on crypto gains, losses, staking and mining income using public IRS brackets and capital-gains thresholds."}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="intro">
+<h1>Crypto tax calculator</h1>
+<p>Estimate the federal tax on your crypto for 2025, 2026 or 2027 — short-term and long-term gains, losses, and staking or mining income — using the IRS's own published brackets and capital-gains thresholds. No account, no licensed data, nothing you type leaves this page.</p>
+<div class="facts">
+<span>Long-term rates <b>0% / 15% / 20%</b></span>
+<span>Short-term <b>10%–37%</b></span>
+<span>NIIT <b>+3.8%</b> over the MAGI threshold</span>
+<span>Loss offset <b>$3,000/yr</b></span>
+</div>
+</header>
+<div class="calc">
+<div class="panel">
+<h2>Your numbers</h2>
+<p class="sub">Start from an example, or enter your own. Use a minus sign for a net loss.</p>
+<div aria-label="Example scenarios" class="presets" role="group">
+<button data-preset="lt" type="button">$25k long-term gain</button>
+<button data-preset="st" type="button">Short-term trader</button>
+<button data-preset="loss" type="button">Loss harvesting</button>
+<button data-preset="stake" type="button">Staking income</button>
+<button data-preset="big" type="button">High earner + NIIT</button>
+</div>
+<div class="grid2">
+<div class="field">
+<label for="year">Tax year</label>
+<select id="year">
+<option value="2027">2027 (planning)</option>
+<option selected="" value="2026">2026</option>
+<option value="2025">2025</option>
+</select>
+</div>
+<div class="field">
+<label for="status">Filing status</label>
+<select id="status">
+<option selected="" value="single">Single</option>
+<option value="mfj">Married filing jointly</option>
+<option value="hoh">Head of household</option>
+<option value="mfs">Married filing separately</option>
+</select>
+</div>
+</div>
+<div class="field">
+<label for="other">Other income, before deductions
+        <span class="hint">Wages, salary, business income — everything except crypto. Your gains stack on top of this, which is what sets your rate.</span></label>
+<div class="money"><span>$</span><input id="other" inputmode="decimal" type="text" value="70000"/></div>
+</div>
+<div class="grid2">
+<div class="field">
+<label for="st">Short-term crypto gain / loss
+          <span class="hint">Held 1 year or less, net of losses.</span></label>
+<div class="money"><span>$</span><input id="st" inputmode="decimal" type="text" value="0"/></div>
+</div>
+<div class="field">
+<label for="lt">Long-term crypto gain / loss
+          <span class="hint">Held more than 1 year, net of losses.</span></label>
+<div class="money"><span>$</span><input id="lt" inputmode="decimal" type="text" value="25000"/></div>
+</div>
+</div>
+<div class="grid2">
+<div class="field">
+<label for="ordinary">Staking / mining / airdrop income
+          <span class="hint">Taxed as ordinary income at fair market value when received.</span></label>
+<div class="money"><span>$</span><input id="ordinary" inputmode="decimal" type="text" value="0"/></div>
+</div>
+<div class="field">
+<label for="carry">Prior-year loss carryforward
+          <span class="hint">Optional. Treated here as a short-term loss.</span></label>
+<div class="money"><span>$</span><input id="carry" inputmode="decimal" type="text" value="0"/></div>
+</div>
+</div>
+<div class="field">
+<label for="ded">Deduction
+        <span class="hint" id="dedHint">Standard deduction for your year and status. Edit it if you itemize.</span></label>
+<div class="money"><span>$</span><input id="ded" inputmode="decimal" type="text" value="16100"/></div>
+<button class="linkbtn" id="resetDed" type="button">Reset to standard deduction</button>
+</div>
+</div>
+<div aria-live="polite" class="panel results">
+<p class="biglabel" id="bigLabel">Estimated federal tax caused by your crypto</p>
+<p class="big" id="bigTax">$0</p>
+<span class="eff" id="effRate"></span>
+<div aria-label="How your taxable income stacks: ordinary income first, then long-term gains at 0, 15 and 20 percent" class="bar" id="stackBar" role="img"></div>
+<div class="legend" id="stackLegend"></div>
+<table style="margin-top:14px">
+<tbody id="breakdown"></tbody>
+</table>
+<div id="callouts"></div>
+<div class="actions">
+<button class="btn" id="copyBtn" type="button">Copy summary</button>
+<button class="btn ghost" id="csvBtn" type="button">Download CSV</button>
+</div>
+<p class="sub" id="copyMsg" style="margin:10px 0 0"></p>
+</div>
+</div>
+<div class="adslot" data-hidden-ad="1" hidden="" style="display:none!important">Advertisement — responsive AdSense slot. Add your publisher code here when the site goes live on your domain.</div>
+<section>
+<h2 id="ratesTitle">2026 long-term capital-gains thresholds</h2>
+<p>The 0%, 15% and 20% rates are set by your <strong>total taxable income</strong> — after deductions, including your salary — not by the size of the gain alone. A long-term gain that looks tax-free on its own can land in the 15% band because of your other income. That stacking is exactly what the bar above shows.</p>
+<div class="rates">
+<table>
+<thead><tr><th>Filing status</th><th class="num">0% up to</th><th class="num">15% up to</th><th class="num">20% above</th><th class="num">Standard deduction</th></tr></thead>
+<tbody id="ratesBody"></tbody>
+</table>
+</div>
+<p class="mono" id="ratesSource" style="font-size:.88rem;color:var(--muted)"></p>
+</section>
+<section>
+<h2>How crypto is taxed in the US</h2>
+<div class="cols">
+<article>
+<h3>It's property, not currency</h3>
+<p>The IRS treats digital assets as property. Selling for dollars, swapping one coin for another, or spending crypto are all taxable disposals — gain or loss is proceeds minus your basis (what you paid, including fees). Buying with dollars or moving coins between your own wallets is not taxable.</p>
+</article>
+<article>
+<h3>One year changes the rate</h3>
+<p>Hold more than one year and the gain is long-term: 0%, 15% or 20% depending on taxable income. Hold one year or less and it's short-term, taxed at ordinary rates up to 37%. On top of either, the 3.8% net investment income tax applies once modified AGI passes $200,000 (single / head of household), $250,000 (joint) or $125,000 (separate) — those thresholds are fixed by law and never inflation-adjusted.</p>
+</article>
+<article>
+<h3>Losses are worth money</h3>
+<p>Capital losses offset capital gains dollar for dollar. If losses exceed gains, up to $3,000 a year ($1,500 filing separately) offsets other income like wages, and the rest carries forward to future years indefinitely. Selling a losing position before December 31 — loss harvesting — is the most reliable way to cut a crypto tax bill.</p>
+</article>
+</div>
+<p>Staking rewards, mining proceeds, airdrops and crypto paid for work are ordinary income at fair market value when you receive them, and that value becomes your basis for a later sale. So the same coins can be taxed twice in different ways: once as income on receipt, then again as a capital gain (or loss) on the price move after that.</p>
+</section>
+<section>
+<h2>Questions people actually ask</h2>
+<details><summary>Do I owe tax if I never cashed out to dollars?</summary>
+<p>Yes, if you disposed of crypto. Trading BTC for ETH, or paying for something with crypto, is a taxable disposal measured in dollars at that moment — even though no dollars touched your bank account. Simply holding, buying, or transferring between your own wallets is not taxable.</p></details>
+<details><summary>How much long-term gain can I take at 0%?</summary>
+<p>Enough to fill your taxable income up to the 0% ceiling for your status — the calculator shows your remaining 0% headroom after your current inputs. People with a low-income year (between jobs, early retirement, a sabbatical) often deliberately realize gains up to that ceiling.</p></details>
+<details><summary>What if my losses are bigger than my gains?</summary>
+<p>The excess offsets up to $3,000 of other income this year ($1,500 if married filing separately), and the remainder carries forward. The calculator shows both the amount used and the carryforward it estimates.</p></details>
+<details><summary>Does this include state tax?</summary>
+<p>No — federal only. Most states tax capital gains as ordinary income with no preferential rate, so budget extra unless you're in a no-income-tax state. The estimate also excludes AMT, credits, the qualified business income deduction, self-employment tax on mining/staking as a business, and the 28% collectibles rate that can apply to some NFTs.</p></details>
+<details><summary>Where do the numbers come from?</summary>
+<p>Public IRS figures: the annual inflation-adjustment revenue procedures (Rev. Proc. 2024-40 for 2025, 2025-32 for 2026, 2026-35 for 2027), IRS Topic 409 for capital gains and the loss limit, and Topic 559 for the 3.8% net investment income tax. No licensed or paid data is used anywhere on this page.</p></details>
+</section>
+<div aria-hidden="true" hidden=""><pre id="workflow"></pre><button id="copyWf"></button><p id="wfMsg"></p></div>
+<footer>
+<p><strong>Estimate only — not tax advice.</strong> Federal income tax for individuals, using the standard deduction unless you edit it. It excludes state and local tax, AMT, credits, phase-outs, self-employment tax, and special rates (for example 28% collectibles gain). Your actual return depends on your full situation; check figures against IRS.gov or a tax professional before filing or selling.</p>
+<p>Sources: <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill?cid=">IRS tax-year 2026 inflation adjustments (IR-2025-103 / Rev. Proc. 2025-32)</a> ·
+  <a href="https://www.irs.gov/taxtopics/tc409?ref=theupturn.org">IRS Topic 409, capital gains and losses</a> ·
+  <a href="https://www.irs.gov/pub/irs-drop/n-14-21.pdf">IRS Notice 2014-21 (virtual currency as property)</a>.
+  Figures for 2025 from Rev. Proc. 2024-40 and for 2027 from Rev. Proc. 2026-35. Page built Dec 9, 2026.</p>
+</footer>
+</div>
+<script>
+"use strict";
+/* Public IRS figures. Brackets: [taxable-income ceiling, rate]. cg: [0% ceiling, 15% ceiling]. */
+var RATES=[0.10,0.12,0.22,0.24,0.32,0.35,0.37];
+function br(ceilings){return ceilings.map(function(c,i){return [c,RATES[i]];});}
+var TAX={
+ "2025":{rev:"Rev. Proc. 2024-40",
+   std:{single:15750,mfj:31500,hoh:23625,mfs:15750},
+   brackets:{
+     single:br([11925,48475,103350,197300,250525,626350,Infinity]),
+     mfj:br([23850,96950,206700,394600,501050,751600,Infinity]),
+     hoh:br([17000,64850,103350,197300,250500,626350,Infinity]),
+     mfs:br([11925,48475,103350,197300,250525,375800,Infinity])},
+   cg:{single:[48350,533400],mfj:[96700,600050],hoh:[64750,566700],mfs:[48350,300000]}},
+ "2026":{rev:"Rev. Proc. 2025-32",
+   std:{single:16100,mfj:32200,hoh:24150,mfs:16100},
+   brackets:{
+     single:br([12400,50400,105700,201775,256225,640600,Infinity]),
+     mfj:br([24800,100800,211400,403550,512450,768700,Infinity]),
+     hoh:br([17700,67450,105700,201750,256200,640600,Infinity]),
+     mfs:br([12400,50400,105700,201775,256225,384350,Infinity])},
+   cg:{single:[49450,545500],mfj:[98900,613700],hoh:[66200,579600],mfs:[49450,306850]}},
+ "2027":{rev:"Rev. Proc. 2026-35",
+   std:{single:16600,mfj:33200,hoh:24925,mfs:16600},
+   brackets:{
+     single:br([12800,52025,109125,208325,264550,661375,Infinity]),
+     mfj:br([25600,104050,218250,416650,529100,793650,Infinity]),
+     hoh:br([18250,69650,109100,208300,264550,661350,Infinity]),
+     mfs:br([12800,52025,109125,208325,264550,396825,Infinity])},
+   cg:{single:[51050,563200],mfj:[102100,633600],hoh:[68350,598400],mfs:[51050,316800]}}
+};
+var NIIT_THRESH={single:200000,hoh:200000,mfj:250000,mfs:125000};
+var STATUS_LABEL={single:"Single",mfj:"Married filing jointly",hoh:"Head of household",mfs:"Married filing separately"};
+
+function $(id){return document.getElementById(id);}
+function parseNum(v){var n=parseFloat(String(v).replace(/[$,]/g,""));return isFinite(n)?n:0;}
+function fmt(n){var neg=n<-0.5;var s="$"+Math.abs(Math.round(n)).toLocaleString("en-US");return neg?"−"+s:s;}
+function pct(n){return (n*100).toFixed(1).replace(/\.0$/,"")+"%";}
+
+function ordinaryTax(taxable,brackets){
+  var tax=0,prev=0,marginal=0;
+  for(var i=0;i<brackets.length;i++){
+    var cap=brackets[i][0],rate=brackets[i][1];
+    if(taxable>prev){tax+=(Math.min(taxable,cap)-prev)*rate;marginal=rate;}
+    prev=cap;
+    if(taxable<=cap)break;
+  }
+  return {tax:tax,marginal:marginal};
+}
+
+/* Full federal estimate for one scenario. crypto=false zeroes all crypto inputs,
+   so the difference is the tax actually caused (or saved) by the crypto. */
+function compute(inp,crypto){
+  var t=TAX[inp.year],status=inp.status;
+  var other=inp.other,ded=Math.max(0,inp.ded);
+  var st=crypto?inp.st-Math.max(0,inp.carry):0;
+  var lt=crypto?inp.lt:0;
+  var ordIncome=crypto?inp.ordinary:0;
+
+  /* Capital netting: short and long offset each other; what's left keeps its character. */
+  var ordGain=0,prefGain=0,netLoss=0;
+  if(st>=0&&lt>=0){ordGain=st;prefGain=lt;}
+  else if(st<0&&lt>0){var n1=lt+st;if(n1>=0)prefGain=n1;else netLoss=-n1;}
+  else if(lt<0&&st>0){var n2=st+lt;if(n2>=0)ordGain=n2;else netLoss=-n2;}
+  else{netLoss=-(st+lt);}
+
+  var lossLimit=(status==="mfs")?1500:3000;
+  var lossUsed=Math.min(netLoss,lossLimit);
+  var carryforward=netLoss-lossUsed;
+
+  var agi=other+ordIncome+ordGain+prefGain-lossUsed;
+  var taxable=Math.max(0,agi-ded);
+  var prefTaxed=Math.min(prefGain,taxable);      /* preferential gain sits on top */
+  var ordBase=taxable-prefTaxed;
+
+  var ord=ordinaryTax(ordBase,t.brackets[status]);
+  var zeroCap=t.cg[status][0],fifteenCap=t.cg[status][1];
+  var at0=Math.max(0,Math.min(taxable,zeroCap)-ordBase);
+  var at15=Math.max(0,Math.min(taxable,fifteenCap)-ordBase-at0);
+  var at20=Math.max(0,prefTaxed-at0-at15);
+  var prefTax=at15*0.15+at20*0.20;
+
+  var netCapGain=ordGain+prefGain-lossUsed;
+  var nii=Math.max(0,netCapGain);
+  var magi=other+ordIncome+netCapGain;
+  var niit=0.038*Math.min(nii,Math.max(0,magi-NIIT_THRESH[status]));
+
+  return {tax:ord.tax+prefTax+niit,ordTax:ord.tax,marginal:ord.marginal,prefTax:prefTax,
+    niit:niit,taxable:taxable,ordBase:ordBase,at0:at0,at15:at15,at20:at20,
+    lossUsed:lossUsed,carryforward:carryforward,netLoss:netLoss,
+    headroom:Math.max(0,zeroCap-taxable),magi:magi,agi:agi};
+}
+
+var dedEdited=false,lastSummary="",lastRows=[];
+
+function readInputs(){
+  return {year:$("year").value,status:$("status").value,
+    other:parseNum($("other").value),st:parseNum($("st").value),lt:parseNum($("lt").value),
+    ordinary:parseNum($("ordinary").value),carry:parseNum($("carry").value),ded:parseNum($("ded").value)};
+}
+
+function render(){
+  var inp=readInputs();
+  var withC=compute(inp,true),withoutC=compute(inp,false);
+  var incremental=withC.tax-withoutC.tax;
+  var cryptoProfit=inp.st+inp.lt+inp.ordinary;
+
+  $("bigTax").textContent=(incremental<0?"−":"")+fmt(Math.abs(incremental)).replace("−","");
+  $("bigTax").className="big"+(incremental<0?" neg":"");
+  $("bigLabel").textContent=incremental<0
+    ?"Estimated federal tax your crypto saves you"
+    :"Estimated federal tax caused by your crypto";
+  $("effRate").textContent=cryptoProfit>0
+    ?"Effective rate on crypto profit: "+pct(incremental/cryptoProfit)
+    :(withC.netLoss>0?"Net capital loss: "+fmt(withC.netLoss):"Enter a gain, loss or staking income to see the effect");
+
+  /* stacking bar */
+  var segs=[
+    {v:withC.ordBase,c:"var(--bar-ord)",label:"Ordinary income "+fmt(withC.ordBase)},
+    {v:withC.at0,c:"var(--bar0)",label:"Long-term at 0%: "+fmt(withC.at0)},
+    {v:withC.at15,c:"var(--bar15)",label:"Long-term at 15%: "+fmt(withC.at15)},
+    {v:withC.at20,c:"var(--bar20)",label:"Long-term at 20%: "+fmt(withC.at20)}];
+  var total=Math.max(1,withC.taxable);
+  $("stackBar").innerHTML=segs.filter(function(s){return s.v>0;}).map(function(s){
+    return '<div style="width:'+(100*s.v/total)+'%;background:'+s.c+'"></div>';}).join("");
+  $("stackLegend").innerHTML=withC.taxable>0
+    ?segs.filter(function(s){return s.v>0;}).map(function(s){
+        return '<span><i style="background:'+s.c+'"></i>'+s.label+'</span>';}).join("")
+    :"<span>Taxable income is $0 after deductions.</span>";
+
+  var rows=[
+    ["Taxable income (after deduction)",fmt(withC.taxable)],
+    ["Ordinary-rate tax"+(withC.marginal?" (top bracket "+pct(withC.marginal)+")":""),fmt(withC.ordTax)],
+    ["Long-term gain tax (0% / 15% / 20%)",fmt(withC.prefTax)],
+    ["Net investment income tax (3.8%)",fmt(withC.niit)]];
+  if(withC.lossUsed>0)rows.push(["Capital loss used against other income","−"+fmt(withC.lossUsed)]);
+  if(withC.carryforward>0)rows.push(["Loss carried forward to future years",fmt(withC.carryforward)]);
+  rows.push(["Total estimated federal tax",fmt(withC.tax),"total"]);
+  rows.push(["Tax without the crypto",fmt(withoutC.tax)]);
+  $("breakdown").innerHTML=rows.map(function(r){
+    return '<tr'+(r[2]?' class="total"':'')+'><td>'+r[0]+'</td><td class="num">'+r[1]+"</td></tr>";}).join("");
+  lastRows=rows;
+
+  /* callouts */
+  var notes=[];
+  if(inp.st>0){
+    var alt=Object.assign({},inp,{st:0,lt:inp.lt+inp.st});
+    var saving=withC.tax-compute(alt,true).tax;
+    if(saving>1)notes.push({cls:"good",html:"<strong>Hold it past one year:</strong> if that "+fmt(inp.st)+" short-term gain were long-term instead, the estimate drops by about <strong>"+fmt(saving)+"</strong>."});
+  }
+  if(withC.headroom>0&&(inp.lt!==0||cryptoProfit>0))
+    notes.push({cls:"",html:"<strong>0% headroom:</strong> you could realize about <strong>"+fmt(withC.headroom)+"</strong> more long-term gain this year before any of it is taxed above 0%."});
+  if(withC.niit>0)
+    notes.push({cls:"",html:"<strong>NIIT applies:</strong> modified AGI of about "+fmt(withC.magi)+" is over the "+fmt(NIIT_THRESH[inp.status])+" threshold, adding 3.8% on part of the gain."});
+  if(withC.carryforward>0)
+    notes.push({cls:"",html:"<strong>Loss carryforward:</strong> "+fmt(withC.lossUsed)+" offsets other income this year; "+fmt(withC.carryforward)+" carries forward to offset future gains."});
+  $("callouts").innerHTML=notes.map(function(n){return '<div class="callout '+n.cls+'">'+n.html+"</div>";}).join("");
+
+  /* rates table for selected year */
+  var t=TAX[inp.year];
+  $("ratesTitle").textContent=inp.year+" long-term capital-gains thresholds";
+  $("ratesBody").innerHTML=Object.keys(STATUS_LABEL).map(function(s){
+    return "<tr"+(s===inp.status?' style="font-weight:700"':"")+"><td>"+STATUS_LABEL[s]+"</td>"+
+      '<td class="num">'+fmt(t.cg[s][0])+'</td><td class="num">'+fmt(t.cg[s][1])+
+      '</td><td class="num">over '+fmt(t.cg[s][1])+'</td><td class="num">'+fmt(t.std[s])+"</td></tr>";
+  }).join("");
+  $("ratesSource").textContent="Taxable-income thresholds, "+inp.year+" · IRS "+t.rev;
+  $("dedHint").textContent="Standard deduction "+inp.year+", "+STATUS_LABEL[inp.status].toLowerCase()+": "+fmt(t.std[inp.status])+". Edit it if you itemize.";
+
+  lastSummary="Crypto tax estimate ("+inp.year+", "+STATUS_LABEL[inp.status]+")\n"+
+    "Other income "+fmt(inp.other)+" · short-term "+fmt(inp.st)+" · long-term "+fmt(inp.lt)+
+    " · staking/mining "+fmt(inp.ordinary)+"\n"+
+    rows.map(function(r){return r[0]+": "+r[1];}).join("\n")+
+    "\nTax caused by crypto: "+fmt(incremental)+" (federal estimate only, not tax advice)";
+}
+
+function syncDeduction(){
+  if(!dedEdited)$("ded").value=TAX[$("year").value].std[$("status").value];
+}
+["year","status"].forEach(function(id){$(id).addEventListener("change",function(){syncDeduction();render();});});
+["other","st","lt","ordinary","carry"].forEach(function(id){$(id).addEventListener("input",render);});
+$("ded").addEventListener("input",function(){dedEdited=true;render();});
+$("resetDed").addEventListener("click",function(){dedEdited=false;syncDeduction();render();});
+
+var PRESETS={
+  lt:{other:70000,st:0,lt:25000,ordinary:0,carry:0},
+  st:{other:90000,st:40000,lt:0,ordinary:0,carry:0},
+  loss:{other:85000,st:-12000,lt:5000,ordinary:0,carry:0},
+  stake:{other:60000,st:0,lt:0,ordinary:8000,carry:0},
+  big:{other:320000,st:0,lt:150000,ordinary:0,carry:0}};
+document.querySelectorAll("[data-preset]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var p=PRESETS[btn.getAttribute("data-preset")];
+    Object.keys(p).forEach(function(k){$(k).value=p[k];});
+    render();
+  });
+});
+
+function copyText(text,msgEl){
+  function done(){msgEl.textContent="Copied.";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback();});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){msgEl.textContent="Copy failed — select the text manually.";}
+    document.body.removeChild(ta);
+  }
+}
+$("copyBtn").addEventListener("click",function(){copyText(lastSummary,$("copyMsg"));});
+$("copyWf").addEventListener("click",function(){copyText($("workflow").textContent,$("wfMsg"));});
+$("csvBtn").addEventListener("click",function(){
+  var csv="Item,Amount\n"+lastRows.map(function(r){
+    return '"'+r[0].replace(/"/g,'""')+'","'+r[1]+'"';}).join("\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="crypto-tax-estimate.csv";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+
+syncDeduction();
+render();
+</script>
+</body>
+</html>

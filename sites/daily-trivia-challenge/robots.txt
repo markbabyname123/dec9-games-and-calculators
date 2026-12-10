@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://daily-trivia-challenge.pages.dev/sitemap.xml

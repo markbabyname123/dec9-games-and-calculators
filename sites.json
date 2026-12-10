@@ -1,0 +1,87 @@
+{
+ "daily-home-price-game": {
+  "url": "https://daily-home-price-game.pages.dev",
+  "title": "Daily Home Price Guessing Game",
+  "kind": "game"
+ },
+ "daily-city-guess-game": {
+  "url": "https://daily-city-guess-game.pages.dev",
+  "title": "Daily City Guessing Game",
+  "kind": "game"
+ },
+ "landlord-idle-tycoon": {
+  "url": "https://landlord-idle-tycoon.pages.dev",
+  "title": "Landlord Idle Tycoon",
+  "kind": "game"
+ },
+ "solitaire-sudoku-minesweeper": {
+  "url": "https://solitaire-sudoku-minesweeper.pages.dev",
+  "title": "Solitaire, Sudoku and Minesweeper",
+  "kind": "game"
+ },
+ "daily-market-prediction-game": {
+  "url": "https://daily-market-prediction-game.pages.dev",
+  "title": "Daily Market Prediction Game",
+  "kind": "game"
+ },
+ "crypto-mining-idle-game": {
+  "url": "https://crypto-mining-idle-game.pages.dev",
+  "title": "Crypto Mining Idle Game",
+  "kind": "game"
+ },
+ "merge-houses-game": {
+  "url": "https://merge-houses-game.pages.dev",
+  "title": "Merge Houses",
+  "kind": "game"
+ },
+ "daily-trivia-challenge": {
+  "url": "https://daily-trivia-challenge.pages.dev",
+  "title": "Daily Trivia Challenge",
+  "kind": "game"
+ },
+ "mini-games-hub": {
+  "url": "https://mini-games-hub-84k.pages.dev",
+  "title": "Mini Games Hub",
+  "kind": "game"
+ },
+ "hue-code-game": {
+  "url": "https://hue-code-game.pages.dev",
+  "title": "Hue Code",
+  "kind": "game"
+ },
+ "crypto-tax-calculator-usa": {
+  "url": "https://crypto-tax-calculator-usa.pages.dev",
+  "title": "Crypto Tax Calculator",
+  "kind": "calculator"
+ },
+ "ev-gas-savings-calculator": {
+  "url": "https://ev-gas-savings-calculator.pages.dev",
+  "title": "EV vs Gas Savings Calculator",
+  "kind": "calculator"
+ },
+ "rent-rip-off-calculator": {
+  "url": "https://rent-rip-off-calculator.pages.dev",
+  "title": "Is Your Rent a Rip-Off?",
+  "kind": "calculator"
+ },
+ "rent-vs-buy-by-city": {
+  "url": "https://rent-vs-buy-by-city.pages.dev",
+  "title": "Rent vs Buy Calculator by City",
+  "kind": "calculator"
+ },
+ "social-security-age-calculator": {
+  "url": "https://social-security-age-calculator.pages.dev",
+  "title": "Social Security Claiming Age Calculator",
+  "kind": "calculator"
+ },
+ "paycheck-tax-calculator-by-state": {
+  "url": "https://paycheck-tax-calculator-by-state.pages.dev",
+  "title": "State Tax and Paycheck Calculator",
+  "kind": "calculator"
+ },
+ "what-if-you-bought-a-house": {
+  "url": "https://what-if-you-bought-a-house.pages.dev",
+  "title": "What If You Bought a House Calculator",
+  "kind": "calculator"
+ }
+}

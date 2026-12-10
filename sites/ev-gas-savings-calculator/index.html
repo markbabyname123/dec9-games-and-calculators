@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>EV vs Gas Savings Calculator by State</title>
+<meta content="How much would you save switching to an EV in your state? Real fueleconomy.gov vehicle efficiency and EIA gas and electricity prices." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&amp;family=IBM+Plex+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#eef2ee; --panel:#ffffff; --ink:#10231e; --muted:#5a6d66; --line:#d7e0d8;
+  --petrol:#0c2b26; --volt:#b8e62e; --volt-ink:#2c4a00; --gas:#e85d1f; --gas-soft:#fdeee6;
+  --ev-soft:#eef7d8; --chip:#e3ebe3;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0a1512;--panel:#12211c;--ink:#e9f2ec;--muted:#9db3a8;--line:#24382f;
+  --petrol:#071a16;--volt:#c4f04a;--volt-ink:#223c00;--gas:#ff8a4d;--gas-soft:#2c1c12;
+  --ev-soft:#1d2f14;--chip:#1b2d26;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:40px;font:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 64px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.dateline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:14px}
+.dateline .dot{width:8px;height:8px;border-radius:50%;background:var(--volt);border:1px solid var(--volt-ink)}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.02;font-weight:900;letter-spacing:-.02em;margin:0 0 10px;max-width:15ch}
+h1 .hl{background:var(--volt);color:#16290a;padding:0 .14em;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lede{font-size:17px;line-height:1.5;color:var(--muted);max-width:62ch;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:1.05fr .95fr;align-items:start}
+  .result{position:sticky;top:16px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{margin:0 0 4px;font-size:20px;font-weight:800}
+.card .sub{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.45}
+label{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;margin:16px 0 6px}
+label:first-of-type{margin-top:0}
+select,input[type=number]{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.hint{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
+input[type=range]{width:100%;accent-color:#5c8a00}
+.rangeval{font-family:"IBM Plex Mono",monospace;font-weight:700}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.presets button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px;font-weight:700}
+.presets button[aria-pressed=true]{background:var(--petrol);color:#eaffd0;border-color:var(--petrol)}
+/* result */
+.result{background:var(--petrol);color:#eef7ee;border:none}
+.result .verdict{font-size:15px;line-height:1.5;color:#cfe3d2;margin:0}
+.result .big{font-size:clamp(44px,8vw,66px);font-weight:900;letter-spacing:-.02em;line-height:1;margin:8px 0 2px;color:var(--volt)}
+.result .big.neg{color:#ff9d6b}
+.result .per{color:#cfe3d2;font-size:15px;margin:0 0 18px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vs .box{border-radius:14px;padding:14px}
+.vs .gasbox{background:rgba(255,138,77,.14);border:1px solid rgba(255,138,77,.45)}
+.vs .evbox{background:rgba(196,240,74,.12);border:1px solid rgba(196,240,74,.45)}
+.vs .who{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.vs .amt{font-size:28px;font-weight:900;margin:4px 0 2px}
+.vs .detail{font-size:13px;line-height:1.5;color:#cfe3d2}
+.bar{height:12px;border-radius:6px;background:rgba(255,255,255,.14);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+.gasbox .bar i{background:#ff8a4d}.evbox .bar i{background:var(--volt)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}
+.stat .v{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:17px}
+.stat .k{font-size:12px;color:#b9d2bf;line-height:1.35;margin-top:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.actions button{border-radius:12px;padding:10px 18px;font-weight:800;cursor:pointer;border:1px solid transparent}
+.btn-volt{background:var(--volt);color:#1d3300}
+.btn-ghost{background:transparent;color:#eef7ee;border-color:rgba(255,255,255,.4)}
+.feedback{font-size:14px;color:#cfe3d2;margin-top:10px;min-height:20px}
+/* leaderboard */
+section{margin-top:34px}
+section>h2{font-size:clamp(24px,4vw,34px);font-weight:900;letter-spacing:-.01em;margin:0 0 6px}
+section>.sub{color:var(--muted);line-height:1.55;max-width:68ch;margin:0 0 16px}
+.board{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:820px){.board{grid-template-columns:1fr 1fr;column-gap:28px}}
+.state-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer;color:var(--ink)}
+.state-row:hover{border-color:#8fae97}
+.state-row.sel{outline:2px solid #5c8a00;outline-offset:-2px}
+.state-row .rank{font-family:"IBM Plex Mono",monospace;color:var(--muted);font-size:14px}
+.state-row .nm{font-weight:700;font-size:15px}
+.state-row .pr{font-size:12.5px;color:var(--muted);line-height:1.4}
+.state-row .save{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:16px;text-align:right}
+.state-row .save small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.minibar{grid-column:2/4;height:6px;background:var(--chip);border-radius:3px;overflow:hidden}
+.minibar i{display:block;height:100%;background:#7ab648}
+.minibar i.neg{background:var(--gas)}
+/* sensitivity + method */
+.sens{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.sens{grid-template-columns:repeat(3,1fr)}}
+.sens .card{text-align:left}
+.sens .amt{font-size:26px;font-weight:900;margin:4px 0}
+.sens .lbl{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.method{line-height:1.65;color:var(--muted);max-width:72ch}
+.method strong{color:var(--ink)}
+.method a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+details{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 18px}
+summary{cursor:pointer;font-weight:800;padding:12px 0;min-height:40px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:12.5px;line-height:1.55}
+.copybtn{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;margin-bottom:14px}
+footer{margin-top:40px;font-size:13px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="dateline"><span class="dot"></span><span>Snapshot built <strong>Dec 9, 2026</strong> · Gas: EIA week of Dec 7, 2026 · Electricity: EIA Sep 2026 · Vehicles: fueleconomy.gov (DOE/EPA)</span></div>
+<h1>Would an EV actually save you money in <span class="hl" id="h1state">Florida</span>?</h1>
+<p class="lede">Pick your state, your current car, and the EV you'd switch to. The math uses your state's real EIA gas and electricity prices and EPA-rated efficiency for each vehicle — no national averages hiding the answer.</p>
+<div class="grid">
+<div class="card">
+<h2>Your switch</h2>
+<p class="sub">Everything recalculates instantly. Pick “Custom MPG…” or “Custom efficiency…” to enter your own vehicle numbers.</p>
+<label for="state">State</label>
+<select id="state"></select>
+<div class="hint" id="priceHint"></div>
+<label for="gasCar">Your gas car</label>
+<select id="gasCar"></select>
+<div hidden="" id="customMpgWrap">
+<label for="customMpg">Your car's combined MPG</label>
+<input id="customMpg" max="80" min="5" step="1" type="number" value="25"/>
+</div>
+<div class="hint" id="gasHint"></div>
+<label for="evCar">The EV you'd switch to</label>
+<select id="evCar"></select>
+<div hidden="" id="customKwhWrap">
+<label for="customKwh">EV efficiency (kWh per 100 miles; most EVs: 25–40)</label>
+<input id="customKwh" max="80" min="10" step="1" type="number" value="30"/>
+</div>
+<div class="hint" id="evHint"></div>
+<label for="miles">Miles you drive a year: <span class="rangeval" id="milesVal"></span></label>
+<input id="miles" max="40000" min="3000" step="500" type="range" value="12000"/>
+<div class="presets" id="milePresets">
+<button data-m="8000" type="button">8,000 · light</button>
+<button data-m="12000" type="button">12,000 · typical</button>
+<button data-m="20000" type="button">20,000 · commuter</button>
+<button data-m="30000" type="button">30,000 · road warrior</button>
+</div>
+<label for="homePct">Share of charging at home: <span class="rangeval" id="homeVal"></span></label>
+<input id="homePct" max="100" min="0" step="5" type="range" value="90"/>
+<div class="row2">
+<div>
+<label for="pubPrice">Public charging price (¢/kWh)</label>
+<input id="pubPrice" max="200" min="0" step="1" type="number" value="45"/>
+</div>
+<div>
+<label for="years">Years you'll keep it</label>
+<input id="years" max="20" min="1" step="1" type="number" value="8"/>
+</div>
+</div>
+<div class="hint">Public-charging price is your input — networks set their own rates, so check the one you'd actually use. Home charging uses your state's EIA residential average.</div>
+</div>
+<div aria-live="polite" class="card result">
+<p class="verdict" id="verdict"></p>
+<div class="big" id="bigSave"></div>
+<p class="per" id="perLine"></p>
+<div class="vs">
+<div class="box gasbox">
+<div class="who">⛽ Gas</div>
+<div class="amt" id="gasAmt"></div>
+<div class="detail" id="gasDetail"></div>
+<div class="bar"><i id="gasBar"></i></div>
+</div>
+<div class="box evbox">
+<div class="who">⚡ Electric</div>
+<div class="amt" id="evAmt"></div>
+<div class="detail" id="evDetail"></div>
+<div class="bar"><i id="evBar"></i></div>
+</div>
+</div>
+<div class="stats">
+<div class="stat"><div class="v" id="stLife"></div><div class="k" id="stLifeK"></div></div>
+<div class="stat"><div class="v" id="stMonth"></div><div class="k">saved per month</div></div>
+<div class="stat"><div class="v" id="stGal"></div><div class="k">gallons not bought / yr</div></div>
+<div class="stat"><div class="v" id="stRank"></div><div class="k" id="stRankK"></div></div>
+</div>
+<div class="actions">
+<button class="btn-volt" id="dlCard" type="button">Download result card</button>
+<button class="btn-ghost" id="copyText" type="button">Copy summary</button>
+</div>
+<div class="feedback" id="feedback"></div>
+</div>
+</div>
+<section>
+<h2>Every state, ranked by what you'd save</h2>
+<p class="sub" id="boardSub"></p>
+<div class="board" id="board"></div>
+<p class="hint" style="margin-top:12px">Tap any state to run the calculator there. EIA publishes a weekly gas price for nine states; the rest use their EIA regional (PADD) average, marked “regional.” Electricity is each state's own EIA residential average. Charging mix and public price follow your settings above.</p>
+</section>
+<section>
+<h2>What if gas moves?</h2>
+<p class="sub">Your annual saving in <span id="sensState">Florida</span> if pump prices shift a dollar either way — everything else held steady.</p>
+<div class="sens" id="sens"></div>
+</section>
+<section>
+<h2>How the numbers work</h2>
+<div class="method">
+<p><strong>Gas cost</strong> = miles ÷ EPA combined MPG × EIA regular-gas price. <strong>EV cost</strong> = miles × (kWh per 100 miles ÷ 100) × your blended electricity price, where home charging is priced at your state's EIA residential average (September 2026, the latest EIA has published; preliminary) and public charging at the rate you entered.</p>
+<p><strong>Sources — all U.S. government, public domain, free for commercial use:</strong>
+      vehicle efficiency and range from <a href="https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip">fueleconomy.gov's vehicle dataset</a> (DOE/EPA, file dated Nov 20, 2026);
+      gas prices from the <a href="https://www.eia.gov/petroleum/gasdiesel/">EIA weekly retail gasoline survey</a>, week of Dec 7, 2026 (U.S. average $3.464/gal);
+      electricity from <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?+t=epmt_5_6_a">EIA Electric Power Monthly Table 5.6.A</a>, September 2026 (U.S. residential average 18.17¢/kWh).</p>
+<p><strong>What this leaves out:</strong> purchase price and incentives, insurance, maintenance (EVs usually cost less), home-charger installation, battery degradation, and resale. It's a fuel-cost comparison — the part that repeats every week you own the car. EPA ratings are lab numbers; your right foot will differ. EIA state electricity figures are averages across all utilities and rate plans, not the rate on your bill — if you know your per-kWh price, the state ranking still tells you where the switch pays most.</p>
+</div>
+<div aria-hidden="true" hidden=""><button id="copyWorkflow"></button><pre id="workflow"></pre></div>
+</section>
+<footer>Fuel-cost estimates only — not financial advice. Vehicle data: DOE/EPA via fueleconomy.gov. Prices: U.S. Energy Information Administration. Snapshot Dec 9, 2026.</footer>
+</div>
+<script>
+// [abbr, name, electricity cents/kWh (EIA Sep 2026), gas $/gal (EIA wk of Dec 7 2026), gas basis]
+var STATES=[
+["AL","Alabama",16.64,3.003,"Gulf Coast region"],["AK","Alaska",28.00,4.037,"West Coast ex-CA region"],
+["AZ","Arizona",14.92,4.037,"West Coast ex-CA region"],["AR","Arkansas",14.54,3.003,"Gulf Coast region"],
+["CA","California",30.86,5.132,"state"],["CO","Colorado",17.88,3.104,"state"],
+["CT","Connecticut",27.09,3.511,"New England region"],["DE","Delaware",18.89,3.704,"Central Atlantic region"],
+["DC","District of Columbia",25.82,3.704,"Central Atlantic region"],["FL","Florida",14.74,3.358,"state"],
+["GA","Georgia",16.27,3.232,"Lower Atlantic region"],["HI","Hawaii",48.31,4.037,"West Coast ex-CA region"],
+["ID","Idaho",14.39,3.260,"Rocky Mountain region"],["IL","Illinois",19.14,3.166,"Midwest region"],
+["IN","Indiana",17.05,3.166,"Midwest region"],["IA","Iowa",14.99,3.166,"Midwest region"],
+["KS","Kansas",15.83,3.166,"Midwest region"],["KY","Kentucky",13.54,3.166,"Midwest region"],
+["LA","Louisiana",13.33,3.003,"Gulf Coast region"],["ME","Maine",31.29,3.511,"New England region"],
+["MD","Maryland",21.54,3.704,"Central Atlantic region"],["MA","Massachusetts",30.97,3.449,"state"],
+["MI","Michigan",23.17,3.166,"Midwest region"],["MN","Minnesota",17.37,3.181,"state"],
+["MS","Mississippi",14.47,3.003,"Gulf Coast region"],["MO","Missouri",16.01,3.166,"Midwest region"],
+["MT","Montana",15.69,3.260,"Rocky Mountain region"],["NE","Nebraska",13.87,3.166,"Midwest region"],
+["NV","Nevada",13.25,4.037,"West Coast ex-CA region"],["NH","New Hampshire",29.17,3.511,"New England region"],
+["NJ","New Jersey",24.64,3.704,"Central Atlantic region"],["NM","New Mexico",16.96,3.003,"Gulf Coast region"],
+["NY","New York",28.42,3.677,"state"],["NC","North Carolina",15.41,3.232,"Lower Atlantic region"],
+["ND","North Dakota",14.29,3.166,"Midwest region"],["OH","Ohio",19.09,2.824,"state"],
+["OK","Oklahoma",15.22,3.003,"Gulf Coast region"],["OR","Oregon",15.73,4.037,"West Coast ex-CA region"],
+["PA","Pennsylvania",22.20,3.704,"Central Atlantic region"],["RI","Rhode Island",29.93,3.511,"New England region"],
+["SC","South Carolina",16.50,3.232,"Lower Atlantic region"],["SD","South Dakota",16.31,3.166,"Midwest region"],
+["TN","Tennessee",13.29,3.232,"Lower Atlantic region"],["TX","Texas",15.91,2.948,"state"],
+["UT","Utah",13.41,3.260,"Rocky Mountain region"],["VT","Vermont",24.83,3.511,"New England region"],
+["VA","Virginia",17.74,3.232,"Lower Atlantic region"],["WA","Washington",15.00,4.281,"state"],
+["WV","West Virginia",16.23,3.232,"Lower Atlantic region"],["WI","Wisconsin",19.42,3.166,"Midwest region"],
+["WY","Wyoming",14.96,3.260,"Rocky Mountain region"]];
+// Tennessee/Oklahoma note: TN is PADD1C Lower Atlantic, OK is PADD3 Gulf Coast — as listed.
+// [name, EPA combined MPG] — fueleconomy.gov
+var GAS_CARS=[
+["2025 Toyota RAV4 AWD",29],["2025 Honda CR-V AWD",28],["2025 Nissan Rogue AWD",31],
+["2025 Hyundai Tucson AWD",26],["2025 Toyota Corolla",35],["2025 Honda Civic",36],
+["2025 Ford F-150 Pickup 4WD",20],["2025 Chevrolet Silverado 4WD",18],
+["2025 Jeep Wrangler 4dr 4WD",20],["2025 Toyota RAV4 Hybrid AWD",39],
+["2025 Toyota Camry Hybrid LE",51],["2025 Toyota Prius",57],["Custom MPG…",0]];
+// [name, kWh/100mi, MPGe, range mi] — fueleconomy.gov
+var EVS=[
+["2026 Tesla Model Y Long Range RWD",25.2,134,357],["2026 Tesla Model 3 Premium RWD",24.6,137,363],
+["2026 Chevrolet Equinox EV FWD",31.1,108,319],["2026 Hyundai Ioniq 5 RWD",30.0,114,318],
+["2026 Ford Mustang Mach-E RWD Extended",30.7,110,320],["2026 Kia EV6 Long Range RWD",29.6,114,319],
+["2026 Nissan LEAF 75 kWh",27.8,121,303],["2025 Volkswagen ID.4 Pro",29.8,113,291],
+["2026 Kia EV9 Long Range RWD",38.0,89,305],["2026 Cadillac LYRIQ",36.8,92,326],
+["2026 Rivian R1T Dual Max",38.8,87,420],["2025 Ford F-150 Lightning ER",47.9,70,320],
+["Custom efficiency…",0,0,0]];
+
+var $=function(id){return document.getElementById(id)};
+var money=function(n){return (n<0?"−$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US")};
+var stateSel=$("state"),gasSel=$("gasCar"),evSel=$("evCar");
+STATES.forEach(function(s,i){var o=document.createElement("option");o.value=i;o.textContent=s[1];stateSel.appendChild(o)});
+GAS_CARS.forEach(function(c,i){var o=document.createElement("option");o.value=i;o.textContent=c[0]+(c[1]?" — "+c[1]+" MPG":"");gasSel.appendChild(o)});
+EVS.forEach(function(c,i){var o=document.createElement("option");o.value=i;o.textContent=c[0]+(c[1]?" — "+c[2]+" MPGe":"");evSel.appendChild(o)});
+stateSel.value=9; // Florida
+
+function inputs(){
+  var st=STATES[+stateSel.value];
+  var mpg=GAS_CARS[+gasSel.value][1]||(+$("customMpg").value||25);
+  var kwh=EVS[+evSel.value][1]||(+$("customKwh").value||30);
+  return {st:st,mpg:mpg,kwh:kwh,miles:+$("miles").value,
+    homePct:+$("homePct").value,pub:+$("pubPrice").value||0,
+    years:Math.max(1,+$("years").value||1)};
+}
+function calc(st,inp,gasOverride){
+  var gasPrice=gasOverride!=null?gasOverride:st[3];
+  var blendCents=(inp.homePct/100)*st[2]+(1-inp.homePct/100)*inp.pub;
+  var gasCost=inp.miles/inp.mpg*gasPrice;
+  var evCost=inp.miles*(inp.kwh/100)*(blendCents/100);
+  return {gasCost:gasCost,evCost:evCost,save:gasCost-evCost,blend:blendCents,
+    gallons:inp.miles/inp.mpg};
+}
+var last=null;
+function render(){
+  var inp=inputs(),st=inp.st,r=calc(st,inp);
+  last={inp:inp,r:r};
+  $("h1state").textContent=st[1];
+  $("sensState").textContent=st[1];
+  $("milesVal").textContent=inp.miles.toLocaleString()+" mi";
+  $("homeVal").textContent=inp.homePct+"% home";
+  $("priceHint").textContent=st[1]+": gas $"+st[3].toFixed(3)+"/gal ("+(st[4]==="state"?"EIA state price":"EIA "+st[4])+", week of Dec 7, 2026) · electricity "+st[2].toFixed(2)+"¢/kWh residential (EIA, Sep 2026).";
+  var gc=GAS_CARS[+gasSel.value];
+  $("gasHint").textContent=gc[1]?("EPA combined "+gc[1]+" MPG (fueleconomy.gov)."):"Using your custom "+inp.mpg+" MPG.";
+  var ev=EVS[+evSel.value];
+  $("evHint").textContent=ev[1]?(ev[1]+" kWh/100 mi · "+ev[2]+" MPGe · "+ev[3]+"-mile EPA range (fueleconomy.gov)."):"Using your custom "+inp.kwh+" kWh/100 mi.";
+  var ranked=STATES.map(function(s){return {s:s,save:calc(s,inp).save}}).sort(function(a,b){return b.save-a.save});
+  var rank=ranked.findIndex(function(x){return x.s[0]===st[0]})+1;
+  var pct=Math.max(2,Math.round(rank/51*100));
+  if(r.save>=0){
+    $("verdict").textContent="Switching from the "+shortName(gc[0])+" to the "+shortName(ev[0])+" in "+st[1]+" saves you about";
+    $("bigSave").textContent=money(r.save);$("bigSave").className="big";
+    $("perLine").textContent="a year in fuel — "+money(r.save*inp.years)+" over "+inp.years+" years at today's prices.";
+  }else{
+    $("verdict").textContent="In "+st[1]+", the "+shortName(ev[0])+" would cost you about";
+    $("bigSave").textContent=money(-r.save);$("bigSave").className="big neg";
+    $("perLine").textContent="MORE a year in fuel than the "+shortName(gc[0])+" — pricey electricity or cheap gas flips the math here.";
+  }
+  $("gasAmt").textContent=money(r.gasCost)+"/yr";
+  $("gasDetail").textContent=Math.round(r.gallons).toLocaleString()+" gal × $"+st[3].toFixed(2)+" · "+(r.gasCost/inp.miles*100).toFixed(1)+"¢/mile";
+  $("evAmt").textContent=money(r.evCost)+"/yr";
+  $("evDetail").textContent=Math.round(inp.miles*inp.kwh/100).toLocaleString()+" kWh × "+r.blend.toFixed(1)+"¢ blended · "+(r.evCost/inp.miles*100).toFixed(1)+"¢/mile";
+  var mx=Math.max(r.gasCost,r.evCost,1);
+  $("gasBar").style.width=(r.gasCost/mx*100)+"%";
+  $("evBar").style.width=(r.evCost/mx*100)+"%";
+  $("stLife").textContent=money(r.save*5);$("stLifeK").textContent="saved over 5 years";
+  $("stMonth").textContent=money(r.save/12);
+  $("stGal").textContent=Math.round(r.gallons).toLocaleString();
+  $("stRank").textContent="#"+rank+" of 51";
+  $("stRankK").textContent=st[1]+" ranks here for EV savings (top "+pct+"%)";
+  // leaderboard
+  $("boardSub").textContent="Same switch — "+shortName(gc[0])+" ("+inp.mpg+" MPG) to "+shortName(ev[0])+" ("+inp.kwh+" kWh/100 mi), "+inp.miles.toLocaleString()+" miles a year — priced state by state. Best: "+ranked[0].s[1]+" ("+money(ranked[0].save)+"/yr). Worst: "+ranked[50].s[1]+" ("+money(ranked[50].save)+"/yr).";
+  var maxSave=Math.max.apply(null,ranked.map(function(x){return Math.abs(x.save)}))||1;
+  $("board").innerHTML=ranked.map(function(x,i){
+    var s=x.s,sel=s[0]===st[0]?" sel":"";
+    return '<button type="button" class="state-row'+sel+'" data-abbr="'+s[0]+'">'
+      +'<span class="rank">'+(i+1)+'</span>'
+      +'<span><span class="nm">'+s[1]+'</span><br><span class="pr">gas $'+s[3].toFixed(2)+(s[4]==="state"?"":" regional")+' · elec '+s[2].toFixed(1)+'¢</span></span>'
+      +'<span class="save">'+money(x.save)+'<small>per year</small></span>'
+      +'<span class="minibar"><i class="'+(x.save<0?"neg":"")+'" style="width:'+Math.round(Math.abs(x.save)/maxSave*100)+'%"></i></span>'
+      +'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".state-row"),function(b){
+    b.addEventListener("click",function(){
+      var idx=STATES.findIndex(function(s){return s[0]===b.getAttribute("data-abbr")});
+      stateSel.value=idx;render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+  // sensitivity
+  var scen=[["Gas $1 cheaper",st[3]-1],["Gas today",st[3]],["Gas $1 pricier",st[3]+1]];
+  $("sens").innerHTML=scen.map(function(sc){
+    var rr=calc(st,inp,Math.max(0.5,sc[1]));
+    return '<div class="card"><div class="lbl">'+sc[0]+' · $'+Math.max(0.5,sc[1]).toFixed(2)+'/gal</div>'
+      +'<div class="amt">'+money(rr.save)+'<span style="font-size:14px;color:var(--muted)"> /yr saved</span></div>'
+      +'<div class="hint">Gas '+money(rr.gasCost)+'/yr vs EV '+money(rr.evCost)+'/yr</div></div>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#milePresets button"),function(b){
+    b.setAttribute("aria-pressed",+b.getAttribute("data-m")===inp.miles?"true":"false");
+  });
+}
+function shortName(n){return n.replace(/^20\d\d /,"").replace(/…$/,"custom car")}
+["state","gasCar","evCar","miles","homePct","pubPrice","years","customMpg","customKwh"].forEach(function(id){
+  $(id).addEventListener("input",render);$(id).addEventListener("change",render);
+});
+Array.prototype.forEach.call(document.querySelectorAll("#milePresets button"),function(b){
+  b.addEventListener("click",function(){$("miles").value=b.getAttribute("data-m");render()});
+});
+gasSel.addEventListener("change",function(){$("customMpgWrap").hidden=!!GAS_CARS[+gasSel.value][1]});
+evSel.addEventListener("change",function(){$("customKwhWrap").hidden=!!EVS[+evSel.value][1]});
+function summaryText(){
+  var inp=last.inp,r=last.r,st=inp.st;
+  return "EV vs gas in "+st[1]+": switching from a "+inp.mpg+"-MPG gas car to an EV ("+inp.kwh+" kWh/100 mi) at "+inp.miles.toLocaleString()+" mi/yr "
+    +(r.save>=0?("saves "+money(r.save)+"/yr"):("costs "+money(-r.save)+"/yr more"))
+    +" — gas "+money(r.gasCost)+"/yr vs electric "+money(r.evCost)+"/yr. EIA gas $"+st[3].toFixed(2)+"/gal, electricity "+st[2].toFixed(1)+"¢/kWh. (EIA + fueleconomy.gov data, Dec 2026)";
+}
+$("copyText").addEventListener("click",function(){
+  var t=summaryText();
+  function done(){$("feedback").textContent="Summary copied — paste it anywhere."}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback()})}
+  else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done()}catch(e){$("feedback").textContent=t}
+    document.body.removeChild(ta);
+  }
+});
+$("copyWorkflow").addEventListener("click",function(){
+  var t=$("workflow").textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(t);
+  $("copyWorkflow").textContent="Copied ✓";
+  setTimeout(function(){$("copyWorkflow").textContent="Copy GitHub Actions workflow"},2000);
+});
+$("dlCard").addEventListener("click",function(){
+  var inp=last.inp,r=last.r,st=inp.st;
+  var c=document.createElement("canvas");c.width=1200;c.height=630;
+  var x=c.getContext("2d");
+  x.fillStyle="#0c2b26";x.fillRect(0,0,1200,630);
+  x.fillStyle="#b8e62e";x.fillRect(0,0,1200,14);
+  x.fillStyle="#cfe3d2";x.font="700 34px Archivo, sans-serif";
+  x.fillText("EV vs GAS · "+st[1].toUpperCase(),70,105);
+  x.fillStyle="#ffffff";x.font="500 36px Archivo, sans-serif";
+  x.fillText(shortName(GAS_CARS[+gasSel.value][0])+" ("+inp.mpg+" MPG)  →  "+shortName(EVS[+evSel.value][0]),70,175);
+  x.fillStyle=r.save>=0?"#b8e62e":"#ff9d6b";x.font="900 150px Archivo, sans-serif";
+  x.fillText(money(Math.abs(r.save)),66,345);
+  x.fillStyle="#ffffff";x.font="700 40px Archivo, sans-serif";
+  x.fillText(r.save>=0?"saved per year on fuel":"MORE per year on fuel",70,410);
+  x.font="500 34px Archivo, sans-serif";x.fillStyle="#cfe3d2";
+  x.fillText("Gas "+money(r.gasCost)+"/yr   ·   Electric "+money(r.evCost)+"/yr   ·   "+inp.miles.toLocaleString()+" mi/yr",70,480);
+  x.font="500 28px Archivo, sans-serif";
+  x.fillText("EIA gas $"+st[3].toFixed(2)+"/gal · electricity "+st[2].toFixed(1)+"¢/kWh · fueleconomy.gov ratings · Dec 2026",70,545);
+  var a=document.createElement("a");
+  a.download="ev-vs-gas-"+st[0].toLowerCase()+".png";
+  a.href=c.toDataURL("image/png");a.click();
+  $("feedback").textContent="Result card downloaded (1200×630 PNG).";
+});
+render();
+</script>
+</body>
+</html>

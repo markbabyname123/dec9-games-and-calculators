@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>Solitaire, Sudoku &amp; Minesweeper — Free Daily Classic Games</title>
+<meta content="Play free Klondike Solitaire, daily Sudoku, and Minesweeper in your browser. New daily puzzles, no sign-up, no downloads." name="description"/>
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e9ede6; --panel:#fbfcfa; --panel2:#f0f3ee; --ink:#182119; --muted:#5c6a5e;
+    --line:#cfd8cc; --accent:#b45309; --accent-ink:#ffffff; --felt:#17603a; --felt2:#0f4c2d;
+    --felt-line:rgba(255,255,255,.35); --good:#15803d; --bad:#b91c1c; --sel:#f59e0b;
+    --card:#ffffff; --card-ink:#1c2430; --red:#c0272d; --shadow:0 10px 28px rgba(20,40,25,.14);
+    --sudoku-given:#182119; --sudoku-user:#1d4ed8; --sudoku-peer:#e3ecdf; --sudoku-same:#fde68a;
+    --mine-cell:#d7ded2; --mine-open:#f4f6f1;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101511; --panel:#1a211b; --panel2:#222b23; --ink:#edf2ec; --muted:#a7b5a8;
+      --line:#334034; --accent:#f59e0b; --accent-ink:#1c1405; --felt:#0e4a2b; --felt2:#093a20;
+      --shadow:0 10px 28px rgba(0,0,0,.4);
+      --sudoku-given:#f3f6f2; --sudoku-user:#93c5fd; --sudoku-peer:#27352a; --sudoku-same:#715c14;
+      --mine-cell:#39463b; --mine-open:#1e2820;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+  h1,h2,h3{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;line-height:1.12;margin:0}
+  h1{font-size:clamp(1.7rem,4.5vw,2.6rem);letter-spacing:-.01em}
+  h2{font-size:1.35rem;margin-bottom:8px}
+  h3{font-size:1.05rem;margin-bottom:6px}
+  p{margin:0 0 10px}
+  .lede{color:var(--muted);max-width:68ch;margin-top:8px;font-size:1.02rem}
+  .dateline{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:5px 12px;font-size:.86rem;color:var(--muted)}
+  .pill strong{color:var(--ink)}
+  /* Ad slots: replace the inner placeholder with your AdSense / AdMob code. */
+  .ad-slot{border:1.5px dashed var(--line);border-radius:12px;background:var(--panel2);
+    color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:2px;padding:10px;margin:16px 0;font-size:.8rem}
+  .ad-slot b{letter-spacing:.14em;text-transform:uppercase;font-size:.68rem;font-weight:700}
+  .ad-leaderboard{min-height:96px}
+  .ad-rect{min-height:250px;margin:0}
+  /* Tabs */
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+  .tab{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:14px;padding:12px 10px;cursor:pointer;text-align:left;min-height:64px}
+  .tab .t-name{font-family:Georgia,serif;font-size:1.15rem;font-weight:700;display:block}
+  .tab .t-sub{font-size:.82rem;color:var(--muted);display:block;margin-top:2px}
+  .tab[aria-selected="true"]{background:var(--felt);border-color:var(--felt);color:#fff}
+  .tab[aria-selected="true"] .t-sub{color:rgba(255,255,255,.82)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  @media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)} .ad-rect{min-height:120px}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:16px}
+  .panel[hidden]{display:none}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .toolbar .spacer{flex:1}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:10px;padding:8px 14px;font-size:.92rem;font-weight:600;cursor:pointer;min-height:40px}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn[aria-pressed="true"]{background:var(--felt);border-color:var(--felt);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{appearance:none;border:0;background:var(--panel2);color:var(--ink);padding:8px 12px;
+    font-size:.9rem;font-weight:600;cursor:pointer;min-height:40px}
+  .seg button[aria-pressed="true"]{background:var(--felt);color:#fff}
+  .stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.92rem;color:var(--muted);margin-bottom:10px}
+  .stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .msg{min-height:1.5em;font-size:.95rem;margin:10px 2px 0;color:var(--muted)}
+  .msg.win{color:var(--good);font-weight:700}
+  .msg.lose{color:var(--bad);font-weight:700}
+  details.rules{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  details.rules summary{cursor:pointer;font-weight:600;padding:6px 0}
+  details.rules p, details.rules li{color:var(--muted);font-size:.93rem}
+  details.rules ul{margin:6px 0;padding-left:20px}
+  /* ---------- Solitaire ---------- */
+  .felt{background:radial-gradient(120% 140% at 50% 0%,var(--felt) 0%,var(--felt2) 78%);
+    border-radius:14px;padding:14px 12px 18px;--cw:84px;--ch:118px;--gap:8px}
+  .sol-top,.sol-tab{display:grid;grid-template-columns:repeat(7,var(--cw));gap:var(--gap);
+    justify-content:center}
+  .sol-tab{margin-top:16px;align-items:start}
+  .slot{width:var(--cw);height:var(--ch);border:1.5px dashed var(--felt-line);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);
+    font-size:calc(var(--cw)*.34);cursor:pointer;position:relative}
+  .pile{position:relative;width:var(--cw)}
+  .card{position:absolute;left:0;width:var(--cw);height:var(--ch);background:var(--card);
+    color:var(--card-ink);border-radius:8px;border:1px solid #c9ced6;cursor:pointer;
+    box-shadow:0 2px 5px rgba(0,0,0,.28);user-select:none;-webkit-user-select:none;
+    font-family:Georgia,serif}
+  .card.red{color:var(--red)}
+  .card .corner{position:absolute;top:4px;left:6px;font-size:calc(var(--cw)*.24);font-weight:700;
+    line-height:1;text-align:center}
+  .card .corner small{display:block;font-size:calc(var(--cw)*.2)}
+  .card .corner.br{top:auto;left:auto;bottom:4px;right:6px;transform:rotate(180deg)}
+  .card .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:calc(var(--cw)*.52)}
+  .card .face-letter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:calc(var(--cw)*.5);font-weight:700}
+  .card.down{background:
+      repeating-linear-gradient(45deg,#1e4f8f 0 6px,#1a4378 6px 12px);
+    border-color:#dbe4f0;box-shadow:inset 0 0 0 4px #fff,0 2px 5px rgba(0,0,0,.28)}
+  .card.selected{outline:3px solid var(--sel);outline-offset:1px;transform:translateY(-4px)}
+  .card.hintflash{outline:3px solid #38bdf8;outline-offset:1px}
+  .stock-count{position:absolute;bottom:-20px;left:-8px;right:-8px;text-align:center;
+    color:rgba(255,255,255,.8);font-size:.72rem;font-family:inherit;white-space:nowrap}
+  /* ---------- Sudoku ---------- */
+  .sudoku-wrap{display:grid;grid-template-columns:minmax(0,520px) 1fr;gap:18px;align-items:start}
+  @media (max-width:720px){.sudoku-wrap{grid-template-columns:minmax(0,1fr)}}
+  .sudoku{display:grid;grid-template-columns:repeat(9,1fr);width:100%;max-width:520px;margin:0 auto;
+    border:2.5px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--panel)}
+  .cell{aspect-ratio:1;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:transparent;color:var(--sudoku-user);font-size:clamp(1.05rem,4.6vw,1.6rem);
+    font-weight:600;cursor:pointer;padding:0;position:relative;font-variant-numeric:tabular-nums;
+    display:flex;align-items:center;justify-content:center;min-height:0}
+  .cell:nth-child(9n){border-right:0}
+  .cell:nth-child(n+73){border-bottom:0}
+  .cell.b-r{border-right:2.5px solid var(--ink)}
+  .cell.b-b{border-bottom:2.5px solid var(--ink)}
+  .cell.given{color:var(--sudoku-given);font-weight:800}
+  .cell.peer{background:var(--sudoku-peer)}
+  .cell.same{background:var(--sudoku-same)}
+  .cell.sel{background:var(--sel);color:#1c1405}
+  .cell.err{color:var(--bad)}
+  .cell .notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;
+    font-size:clamp(.5rem,1.8vw,.68rem);color:var(--muted);font-weight:500;line-height:1;
+    align-items:center;justify-items:center;padding:2px}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px}
+  @media (max-width:720px){.pad{grid-template-columns:repeat(9,1fr);max-width:none;gap:5px}}
+  .pad button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:10px;font-size:1.25rem;font-weight:700;cursor:pointer;min-height:52px;position:relative;
+    font-variant-numeric:tabular-nums}
+  .pad button small{position:absolute;top:3px;right:6px;font-size:.62rem;color:var(--muted);font-weight:600}
+  .pad button:disabled{opacity:.35}
+  .pad-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  /* ---------- Minesweeper ---------- */
+  .mine-board{display:grid;gap:2px;width:100%;margin:0 auto;background:var(--panel2);
+    padding:8px;border:1px solid var(--line);border-radius:12px}
+  .mcell{aspect-ratio:1;border:0;border-radius:4px;background:var(--mine-cell);cursor:pointer;
+    font-weight:800;padding:0;display:flex;align-items:center;justify-content:center;min-height:0;
+    font-variant-numeric:tabular-nums;line-height:1;color:var(--ink)}
+  .mcell.open{background:var(--mine-open);cursor:default}
+  .mcell.boom{background:var(--bad);color:#fff}
+  .mcell.flagged{color:var(--bad)}
+  .n1{color:#2563eb}.n2{color:#15803d}.n3{color:#dc2626}.n4{color:#1e3a8a}
+  .n5{color:#92400e}.n6{color:#0e7490}.n7{color:#111827}.n8{color:#6b7280}
+  @media (prefers-color-scheme:dark){
+    .n1{color:#60a5fa}.n2{color:#4ade80}.n3{color:#f87171}.n4{color:#93c5fd}
+    .n5{color:#fbbf24}.n6{color:#22d3ee}.n7{color:#e5e7eb}.n8{color:#9ca3af}
+  }
+  /* Aside + footer sections */
+  .aside{display:grid;gap:16px}
+  .aside .panel{padding:14px 16px}
+  .score-table{width:100%;border-collapse:collapse;font-size:.92rem}
+  .score-table td,.score-table th{padding:6px 2px;border-bottom:1px solid var(--line);text-align:left}
+  .score-table td:last-child,.score-table th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .score-table tr:last-child td{border-bottom:0}
+  .own{margin-top:22px}
+  .own-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
+  @media (max-width:820px){.own-grid{grid-template-columns:1fr}}
+  .own-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .own-card p,.own-card li{color:var(--muted);font-size:.93rem}
+  .own-card ul{margin:6px 0;padding-left:18px}
+  .own-card li{margin-bottom:5px}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px;
+    font-size:.86em}
+  footer{margin-top:26px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
+    padding-top:14px}
+  @media (max-width:560px){
+    .wrap{padding:14px 10px 34px}
+    .panel{padding:12px}
+    .tab .t-name{font-size:1rem}
+    .tab .t-sub{display:none}
+    .tab{min-height:48px;text-align:center}
+    .felt{padding:10px 6px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Solitaire, Sudoku &amp; Minesweeper</h1>
+<p class="lede">Three evergreen classics in one place — Klondike solitaire, a fresh Sudoku
+      every day, and Minesweeper from beginner to expert. Free to play, no sign-up, nothing to install.</p>
+<div class="dateline">
+<span class="pill">Daily puzzles: <strong id="todayLabel"></strong></span>
+<span class="pill">New daily deal, Sudoku &amp; board at midnight</span>
+<span class="pill">Works on phone &amp; desktop</span>
+</div>
+</header>
+<!-- AD SLOT: leaderboard. Replace this div's contents with your AdSense unit. -->
+<div aria-hidden="true" class="ad-slot ad-leaderboard" data-hidden-ad="1" hidden="" style="display:none!important">
+<b>Advertisement</b><span>Leaderboard ad space · 728×90 / responsive</span>
+</div>
+<nav aria-label="Choose a game" class="tabs" role="tablist">
+<button aria-selected="true" class="tab" data-game="sol" id="tab-sol" role="tab">
+<span class="t-name">♠ Solitaire</span><span class="t-sub">Klondike · daily deal · draw 1 or 3</span>
+</button>
+<button aria-selected="false" class="tab" data-game="sud" id="tab-sud" role="tab">
+<span class="t-name">Sudoku</span><span class="t-sub">Daily puzzle · 4 difficulties · notes</span>
+</button>
+<button aria-selected="false" class="tab" data-game="min" id="tab-min" role="tab">
+<span class="t-name">Minesweeper</span><span class="t-sub">Beginner to expert · daily board</span>
+</button>
+</nav>
+<div class="layout">
+<main>
+<!-- ============ SOLITAIRE ============ -->
+<section aria-labelledby="tab-sol" class="panel" id="panel-sol" role="tabpanel">
+<div class="toolbar">
+<button class="btn primary" id="solNew">New game</button>
+<button class="btn" id="solDaily">Daily deal</button>
+<span aria-label="Cards to draw" class="seg" role="group">
+<button aria-pressed="true" id="draw1">Draw 1</button>
+<button aria-pressed="false" id="draw3">Draw 3</button>
+</span>
+<span class="spacer"></span>
+<button class="btn" id="solHint">Hint</button>
+<button class="btn" id="solUndo">Undo</button>
+<button class="btn" id="solAuto">Auto-finish</button>
+</div>
+<div class="stats">
+<span>Time <b id="solTime">0:00</b></span>
+<span>Moves <b id="solMoves">0</b></span>
+<span>Score <b id="solScore">0</b></span>
+<span>Foundations <b id="solFound">0 / 52</b></span>
+<span id="solMode"></span>
+</div>
+<div class="felt" id="solBoard">
+<div class="sol-top" id="solTop"></div>
+<div class="sol-tab" id="solTab"></div>
+</div>
+<p aria-live="polite" class="msg" id="solMsg"></p>
+<details class="rules">
+<summary>How to play Klondike</summary>
+<ul>
+<li>Build the four foundations up by suit, Ace to King.</li>
+<li>On the tableau, stack cards down in alternating colours. Only a King (or a stack headed by one) can move into an empty column.</li>
+<li>Tap a card or stack to pick it up, then tap where it should go. Double-tap a card to send it to a foundation.</li>
+<li>Tap the stock (top left) to deal to the waste pile. When the stock runs out, tap it again to recycle the waste.</li>
+<li>The daily deal is the same shuffle for everyone today — compare your time and score.</li>
+</ul>
+</details>
+</section>
+<!-- ============ SUDOKU ============ -->
+<section aria-labelledby="tab-sud" class="panel" hidden="" id="panel-sud" role="tabpanel">
+<div class="toolbar">
+<button class="btn primary" id="sudDaily">Daily puzzle</button>
+<button class="btn" id="sudNew">New puzzle</button>
+<span aria-label="Difficulty" class="seg" id="sudDiff" role="group">
+<button aria-pressed="true" data-diff="easy">Easy</button>
+<button aria-pressed="false" data-diff="medium">Medium</button>
+<button aria-pressed="false" data-diff="hard">Hard</button>
+<button aria-pressed="false" data-diff="expert">Expert</button>
+</span>
+</div>
+<div class="stats">
+<span>Time <b id="sudTime">0:00</b></span>
+<span>Mistakes <b id="sudMistakes">0</b></span>
+<span>Hints <b id="sudHints">0</b></span>
+<span id="sudMode"></span>
+</div>
+<div class="sudoku-wrap">
+<div aria-label="Sudoku grid" class="sudoku" id="sudGrid" role="grid"></div>
+<div>
+<div aria-label="Number pad" class="pad" id="sudPad"></div>
+<div class="pad-actions">
+<button aria-pressed="false" class="btn" id="sudNotes">Notes: off</button>
+<button class="btn" id="sudErase">Erase</button>
+<button class="btn" id="sudHintBtn">Hint</button>
+<button class="btn" id="sudCheck">Check</button>
+<button class="btn" id="sudUndo">Undo</button>
+</div>
+<p aria-live="polite" class="msg" id="sudMsg"></p>
+</div>
+</div>
+<details class="rules">
+<summary>How to play Sudoku</summary>
+<ul>
+<li>Fill every row, column, and 3×3 box with the digits 1–9, each exactly once.</li>
+<li>Tap a cell, then tap a number (or type 1–9 on a keyboard). Turn Notes on to pencil in candidates.</li>
+<li>Every puzzle here has exactly one solution. The daily puzzle is identical for everyone at your chosen difficulty.</li>
+</ul>
+</details>
+</section>
+<!-- ============ MINESWEEPER ============ -->
+<section aria-labelledby="tab-min" class="panel" hidden="" id="panel-min" role="tabpanel">
+<div class="toolbar">
+<button class="btn primary" id="minNew">New game</button>
+<button class="btn" id="minDaily">Daily board</button>
+<span aria-label="Difficulty" class="seg" id="minDiff" role="group">
+<button aria-pressed="true" data-diff="beginner">Beginner</button>
+<button aria-pressed="false" data-diff="intermediate">Intermediate</button>
+<button aria-pressed="false" data-diff="expert">Expert</button>
+</span>
+<span class="spacer"></span>
+<button aria-pressed="false" class="btn" id="minFlagMode">Flag mode: off</button>
+</div>
+<div class="stats">
+<span>Mines left <b id="minLeft">10</b></span>
+<span>Time <b id="minTime">0:00</b></span>
+<span id="minMode"></span>
+</div>
+<div aria-label="Minesweeper board" class="mine-board" id="minBoard" role="grid"></div>
+<p aria-live="polite" class="msg" id="minMsg"></p>
+<details class="rules">
+<summary>How to play Minesweeper</summary>
+<ul>
+<li>Tap a square to reveal it. A number tells you how many of the eight neighbouring squares hide mines.</li>
+<li>Flag squares you believe are mines: right-click, long-press, or turn on Flag mode and tap.</li>
+<li>Tap a revealed number whose flags are all placed to clear the rest of its neighbours at once.</li>
+<li>Your first tap is always safe. Clear every safe square to win. Expert is best on a larger screen.</li>
+</ul>
+</details>
+</section>
+</main>
+<aside class="aside">
+<!-- AD SLOT: rectangle. Replace this div's contents with your AdSense unit. -->
+<div aria-hidden="true" class="ad-slot ad-rect" data-hidden-ad="1" hidden="" style="display:none!important">
+<b>Advertisement</b><span>Rectangle ad space · 300×250</span>
+</div>
+<div class="panel">
+<h3>Your session</h3>
+<table class="score-table">
+<tr><th>Game</th><th>Won</th><th>Best time</th></tr>
+<tr><td>Solitaire</td><td id="stSolWon">0</td><td id="stSolBest">—</td></tr>
+<tr><td>Sudoku</td><td id="stSudWon">0</td><td id="stSudBest">—</td></tr>
+<tr><td>Minesweeper</td><td id="stMinWon">0</td><td id="stMinBest">—</td></tr>
+</table>
+<p style="color:var(--muted);font-size:.85rem;margin:8px 0 0">Session scores reset when you leave the page.</p>
+</div>
+<div class="panel">
+<h3>Daily challenge</h3>
+<p style="color:var(--muted);font-size:.93rem;margin:0">All three games deal the same
+          daily puzzle to every player, generated from the date — no server, no database.
+          Beat yesterday's time, then come back tomorrow for a fresh set.</p>
+</div>
+</aside>
+</div>
+<div aria-hidden="true" hidden=""></div>
+<footer>
+    Free classic games — Klondike Solitaire, Sudoku, and Minesweeper. Daily puzzles refresh at
+    midnight local time. No account, no downloads, no data collected by the games themselves.
+  </footer>
+</div>
+<script>
+"use strict";
+/* ---------- shared utilities ---------- */
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function fmtTime(s){const m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+document.getElementById("todayLabel").textContent =
+  new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+
+const session={sol:{won:0,best:null},sud:{won:0,best:null},min:{won:0,best:null}};
+function recordWin(game,seconds){
+  const s=session[game];s.won++;
+  if(s.best===null||seconds<s.best)s.best=seconds;
+  const cap=game.charAt(0).toUpperCase()+game.slice(1);
+  document.getElementById("st"+cap+"Won").textContent=s.won;
+  document.getElementById("st"+cap+"Best").textContent=fmtTime(s.best);
+}
+
+/* ---------- tabs ---------- */
+let activeGame="sol";
+const tabs=document.querySelectorAll(".tab");
+tabs.forEach(function(tab){
+  tab.addEventListener("click",function(){
+    activeGame=tab.dataset.game;
+    tabs.forEach(function(t){t.setAttribute("aria-selected",t===tab?"true":"false")});
+    ["sol","sud","min"].forEach(function(g){
+      document.getElementById("panel-"+g).hidden=(g!==activeGame);
+    });
+    if(activeGame==="sol")renderSol();
+  });
+});
+
+/* ================================================================
+   SOLITAIRE (Klondike)
+   ================================================================ */
+const SUITS=["♠","♥","♦","♣"], RANKS=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const isRed=function(c){return c.suit===1||c.suit===2};
+let sol=null;
+function solSnapshot(){
+  return JSON.stringify({stock:sol.stock,waste:sol.waste,found:sol.found,tab:sol.tab,
+    moves:sol.moves,score:sol.score,seconds:sol.seconds});
+}
+function newSolitaire(seed,label){
+  const rng=mulberry32(seed);
+  let deck=[];
+  for(let s=0;s<4;s++)for(let r=1;r<=13;r++)deck.push({suit:s,rank:r,up:false});
+  deck=shuffled(deck,rng);
+  const tab=[[],[],[],[],[],[],[]];
+  for(let col=0;col<7;col++)for(let i=0;i<=col;i++){
+    const c=deck.pop();c.up=(i===col);tab[col].push(c);
+  }
+  sol={stock:deck,waste:[],found:[[],[],[],[]],tab:tab,sel:null,moves:0,score:0,
+    seconds:0,started:false,won:false,history:[],label:label,
+    drawCount:(sol?sol.drawCount:1)};
+  setSolMsg(label==="Daily deal"
+    ? "Today's daily deal — same shuffle for everyone. Tap a card to pick it up."
+    : "Tap a card or stack to pick it up, then tap its destination.");
+  renderSol();
+}
+function setSolMsg(text,cls){
+  const el=document.getElementById("solMsg");
+  el.textContent=text;el.className="msg"+(cls?" "+cls:"");
+}
+function pushSolHistory(){sol.history.push(solSnapshot());if(sol.history.length>200)sol.history.shift()}
+function cardEl(card,attrs){
+  const d=document.createElement("div");
+  d.className="card"+(card.up?(isRed(card)?" red":""):" down");
+  if(attrs)for(const k in attrs)d.dataset[k]=attrs[k];
+  if(card.up){
+    const label=RANKS[card.rank]+SUITS[card.suit];
+    d.setAttribute("role","button");
+    d.setAttribute("aria-label",label);
+    d.innerHTML='<span class="corner">'+RANKS[card.rank]+"<small>"+SUITS[card.suit]+
+      '</small></span>'+(card.rank>10
+        ? '<span class="face-letter">'+RANKS[card.rank]+"</span>"
+        : '<span class="pip">'+SUITS[card.suit]+"</span>")+
+      '<span class="corner br">'+RANKS[card.rank]+"<small>"+SUITS[card.suit]+"</small></span>";
+  }else{
+    d.setAttribute("aria-label","Face-down card");
+  }
+  return d;
+}
+function renderSol(){
+  const board=document.getElementById("solBoard");
+  const top=document.getElementById("solTop"), tabEl=document.getElementById("solTab");
+  if(!sol||!board.clientWidth)return;
+  const gap=window.innerWidth<=560?5:8;
+  const cw=Math.max(38,Math.floor((board.clientWidth-24-gap*6)/7));
+  board.style.setProperty("--cw",cw+"px");
+  board.style.setProperty("--ch",Math.round(cw*1.4)+"px");
+  board.style.setProperty("--gap",gap+"px");
+  const ch=Math.round(cw*1.4);
+  top.innerHTML="";tabEl.innerHTML="";
+
+  /* stock */
+  const stockSlot=document.createElement("div");
+  stockSlot.className="slot";stockSlot.dataset.zone="stock";
+  stockSlot.setAttribute("role","button");
+  stockSlot.setAttribute("aria-label",sol.stock.length?"Deal from stock":"Recycle waste pile");
+  if(sol.stock.length){
+    const c=cardEl(sol.stock[sol.stock.length-1],{zone:"stock"});
+    c.style.position="absolute";c.style.top="0";stockSlot.appendChild(c);
+  }else{
+    stockSlot.textContent="↻";
+  }
+  const sc=document.createElement("span");sc.className="stock-count";
+  sc.textContent=sol.stock.length?sol.stock.length+" left":"recycle";
+  stockSlot.appendChild(sc);
+  top.appendChild(stockSlot);
+
+  /* waste (show up to 3 fanned) */
+  const wasteSlot=document.createElement("div");
+  wasteSlot.className="slot";wasteSlot.dataset.zone="waste";
+  const fan=sol.waste.slice(-3);
+  fan.forEach(function(card,i){
+    const isTop=(i===fan.length-1);
+    const c=cardEl(card,isTop?{zone:"waste"}:null);
+    c.style.top="0";c.style.left=(i*Math.min(14,cw*0.16))+"px";
+    if(isTop&&sol.sel&&sol.sel.type==="waste")c.classList.add("selected");
+    wasteSlot.appendChild(c);
+  });
+  top.appendChild(wasteSlot);
+
+  const spacer=document.createElement("div");top.appendChild(spacer);
+
+  /* foundations */
+  sol.found.forEach(function(pile,f){
+    const slot=document.createElement("div");
+    slot.className="slot";slot.dataset.zone="found";slot.dataset.pile=f;
+    slot.setAttribute("role","button");
+    slot.setAttribute("aria-label","Foundation "+SUITS[f]);
+    if(pile.length){
+      const c=cardEl(pile[pile.length-1],{zone:"found",pile:f});
+      c.style.top="0";
+      if(sol.sel&&sol.sel.type==="found"&&sol.sel.pile===f)c.classList.add("selected");
+      slot.appendChild(c);
+    }else{
+      slot.textContent=SUITS[f];
+    }
+    top.appendChild(slot);
+  });
+
+  /* tableau */
+  sol.tab.forEach(function(pile,col){
+    const pileEl=document.createElement("div");
+    pileEl.className="pile";
+    if(!pile.length){
+      const slot=document.createElement("div");
+      slot.className="slot";slot.dataset.zone="tab";slot.dataset.pile=col;
+      slot.textContent="K";pileEl.appendChild(slot);
+      pileEl.style.height=ch+"px";
+    }else{
+      let y=0;
+      pile.forEach(function(card,i){
+        const c=cardEl(card,{zone:"tab",pile:col,index:i});
+        c.style.top=y+"px";c.style.zIndex=i+1;
+        if(sol.sel&&sol.sel.type==="tab"&&sol.sel.pile===col&&i>=sol.sel.index)
+          c.classList.add("selected");
+        pileEl.appendChild(c);
+        y+=card.up?Math.max(18,cw*0.34):Math.max(9,cw*0.17);
+      });
+      pileEl.style.height=(y-Math.max(18,cw*0.34)+ch)+"px";
+    }
+    tabEl.appendChild(pileEl);
+  });
+
+  document.getElementById("solTime").textContent=fmtTime(sol.seconds);
+  document.getElementById("solMoves").textContent=sol.moves;
+  document.getElementById("solScore").textContent=sol.score;
+  const foundCount=sol.found.reduce(function(n,p){return n+p.length},0);
+  document.getElementById("solFound").textContent=foundCount+" / 52";
+  document.getElementById("solMode").textContent=sol.label+" · draw "+sol.drawCount;
+  document.getElementById("solUndo").disabled=!sol.history.length;
+  const allUp=sol.tab.every(function(p){return p.every(function(c){return c.up})});
+  document.getElementById("solAuto").disabled=!(allUp&&!sol.won);
+}
+function solSelectedCards(){
+  if(!sol.sel)return null;
+  if(sol.sel.type==="waste")return sol.waste.slice(-1);
+  if(sol.sel.type==="found")return sol.found[sol.sel.pile].slice(-1);
+  return sol.tab[sol.sel.pile].slice(sol.sel.index);
+}
+function canStackOnTab(card,pile){
+  if(!pile.length)return card.rank===13;
+  const t=pile[pile.length-1];
+  return t.up&&isRed(t)!==isRed(card)&&t.rank===card.rank+1;
+}
+function canStackOnFound(card,pile){
+  if(!pile.length)return card.rank===1;
+  const t=pile[pile.length-1];
+  return t.suit===card.suit&&t.rank===card.rank-1;
+}
+function removeSelected(){
+  if(sol.sel.type==="waste")sol.waste.pop();
+  else if(sol.sel.type==="found")sol.found[sol.sel.pile].pop();
+  else{
+    sol.tab[sol.sel.pile].splice(sol.sel.index);
+    const pile=sol.tab[sol.sel.pile];
+    if(pile.length&&!pile[pile.length-1].up){pile[pile.length-1].up=true;sol.score+=5}
+  }
+}
+function afterSolMove(){
+  sol.moves++;sol.started=true;sol.sel=null;
+  if(sol.score<0)sol.score=0;
+  const total=sol.found.reduce(function(n,p){return n+p.length},0);
+  if(total===52&&!sol.won){
+    sol.won=true;recordWin("sol",sol.seconds);
+    setSolMsg("You win! Cleared in "+fmtTime(sol.seconds)+" with "+sol.moves+
+      " moves and a score of "+sol.score+".","win");
+  }
+  renderSol();
+}
+function tryMoveToTab(col){
+  const cards=solSelectedCards();if(!cards||!cards.length)return false;
+  if(sol.sel.type==="tab"&&sol.sel.pile===col)return false;
+  if(!canStackOnTab(cards[0],sol.tab[col]))return false;
+  pushSolHistory();
+  const from=sol.sel.type;
+  removeSelected();
+  cards.forEach(function(c){sol.tab[col].push(c)});
+  if(from==="waste")sol.score+=5;
+  if(from==="found")sol.score-=15;
+  afterSolMove();return true;
+}
+function tryMoveToFound(f){
+  const cards=solSelectedCards();if(!cards||cards.length!==1)return false;
+  if(sol.sel.type==="found")return false;
+  if(f===undefined||f===null){
+    f=sol.found.findIndex(function(p){return canStackOnFound(cards[0],p)});
+    if(f<0)return false;
+  }
+  if(!canStackOnFound(cards[0],sol.found[f]))return false;
+  pushSolHistory();
+  removeSelected();
+  sol.found[f].push(cards[0]);
+  sol.score+=10;
+  afterSolMove();return true;
+}
+function dealStock(){
+  if(sol.won)return;
+  pushSolHistory();
+  if(sol.stock.length){
+    for(let i=0;i<sol.drawCount&&sol.stock.length;i++){
+      const c=sol.stock.pop();c.up=true;sol.waste.push(c);
+    }
+  }else if(sol.waste.length){
+    sol.stock=sol.waste.reverse().map(function(c){c.up=false;return c});
+    sol.waste=[];
+    sol.score=Math.max(0,sol.score-(sol.drawCount===1?20:0));
+  }else{sol.history.pop();return}
+  sol.moves++;sol.started=true;sol.sel=null;
+  renderSol();
+}
+document.getElementById("solBoard").addEventListener("click",function(e){
+  if(!sol||sol.won)return;
+  const el=e.target.closest("[data-zone]");
+  if(!el){sol.sel=null;renderSol();return}
+  const zone=el.dataset.zone;
+  if(zone==="stock"){dealStock();return}
+  if(zone==="waste"){
+    if(!sol.waste.length)return;
+    sol.sel=(sol.sel&&sol.sel.type==="waste")?null:{type:"waste"};
+    renderSol();return;
+  }
+  if(zone==="found"){
+    const f=+el.dataset.pile;
+    if(sol.sel){if(tryMoveToFound(f))return;sol.sel=null;renderSol();return}
+    if(sol.found[f].length){sol.sel={type:"found",pile:f};renderSol()}
+    return;
+  }
+  if(zone==="tab"){
+    const col=+el.dataset.pile;
+    const pile=sol.tab[col];
+    if(sol.sel&&!(sol.sel.type==="tab"&&sol.sel.pile===col)){
+      if(tryMoveToTab(col))return;
+      /* fall through: maybe they meant to select this pile instead */
+    }
+    if(el.dataset.index!==undefined){
+      const idx=+el.dataset.index;
+      if(pile[idx]&&pile[idx].up){
+        if(sol.sel&&sol.sel.type==="tab"&&sol.sel.pile===col&&sol.sel.index===idx)sol.sel=null;
+        else sol.sel={type:"tab",pile:col,index:idx};
+        renderSol();return;
+      }
+    }
+    sol.sel=null;renderSol();
+  }
+});
+document.getElementById("solBoard").addEventListener("dblclick",function(e){
+  if(!sol||sol.won)return;
+  const el=e.target.closest("[data-zone]");
+  if(!el)return;
+  if(el.dataset.zone==="waste"&&sol.waste.length){
+    sol.sel={type:"waste"};tryMoveToFound(null);
+  }else if(el.dataset.zone==="tab"){
+    const col=+el.dataset.pile,pile=sol.tab[col];
+    if(pile.length&&+el.dataset.index===pile.length-1){
+      sol.sel={type:"tab",pile:col,index:pile.length-1};
+      if(!tryMoveToFound(null)){sol.sel=null;renderSol()}
+    }
+  }
+});
+function solHint(){
+  if(!sol||sol.won)return;
+  const name=function(c){return RANKS[c.rank]+SUITS[c.suit]};
+  const tops=[];
+  if(sol.waste.length)tops.push({c:sol.waste[sol.waste.length-1],from:"the waste pile"});
+  sol.tab.forEach(function(p,i){if(p.length)tops.push({c:p[p.length-1],from:"column "+(i+1)})});
+  for(const t of tops){
+    if(sol.found.some(function(p){return canStackOnFound(t.c,p)})){
+      setSolMsg("Hint: move the "+name(t.c)+" from "+t.from+" to a foundation.");return;
+    }
+  }
+  /* tableau-to-tableau (skip pointless King shuffles between empty columns) */
+  for(let i=0;i<7;i++){
+    const pile=sol.tab[i];
+    for(let idx=0;idx<pile.length;idx++){
+      if(!pile[idx].up)continue;
+      if(idx===0&&pile[idx].rank===13)continue;
+      for(let j=0;j<7;j++){
+        if(j===i)continue;
+        if(canStackOnTab(pile[idx],sol.tab[j])){
+          setSolMsg("Hint: move the "+name(pile[idx])+" from column "+(i+1)+
+            " onto column "+(j+1)+".");return;
+        }
+      }
+    }
+  }
+  if(sol.waste.length){
+    const c=sol.waste[sol.waste.length-1];
+    for(let j=0;j<7;j++)if(canStackOnTab(c,sol.tab[j])){
+      setSolMsg("Hint: move the "+name(c)+" from the waste pile onto column "+(j+1)+".");return;
+    }
+  }
+  if(sol.stock.length){setSolMsg("Hint: no moves on the board — deal from the stock.");return}
+  if(sol.waste.length){setSolMsg("Hint: recycle the waste pile and look again.");return}
+  setSolMsg("No moves left. Undo a few steps or start a new game.");
+}
+document.getElementById("solHint").addEventListener("click",solHint);
+document.getElementById("solUndo").addEventListener("click",function(){
+  if(!sol||!sol.history.length)return;
+  const s=JSON.parse(sol.history.pop());
+  sol.stock=s.stock;sol.waste=s.waste;sol.found=s.found;sol.tab=s.tab;
+  sol.moves=s.moves;sol.score=s.score;sol.seconds=s.seconds;
+  sol.sel=null;sol.won=false;setSolMsg("Undone.");renderSol();
+});
+document.getElementById("solAuto").addEventListener("click",function(){
+  const step=function(){
+    let moved=false;
+    const sources=[];
+    if(sol.waste.length)sources.push({type:"waste"});
+    sol.tab.forEach(function(p,i){if(p.length)sources.push({type:"tab",pile:i,index:p.length-1})});
+    for(const src of sources){
+      sol.sel=src;
+      if(tryMoveToFound(null)){moved=true;break}
+    }
+    sol.sel=null;
+    if(moved&&!sol.won)setTimeout(step,110);
+    else renderSol();
+  };
+  step();
+});
+document.getElementById("solNew").addEventListener("click",function(){
+  newSolitaire((Math.random()*4294967296)>>>0,"Random deal");
+});
+document.getElementById("solDaily").addEventListener("click",function(){
+  newSolitaire(hashSeed("solitaire-"+todayKey()),"Daily deal");
+});
+function setDraw(n){
+  if(sol)sol.drawCount=n;
+  document.getElementById("draw1").setAttribute("aria-pressed",n===1?"true":"false");
+  document.getElementById("draw3").setAttribute("aria-pressed",n===3?"true":"false");
+  if(sol)renderSol();
+}
+document.getElementById("draw1").addEventListener("click",function(){setDraw(1)});
+document.getElementById("draw3").addEventListener("click",function(){setDraw(3)});
+let resizeTimer=null;
+window.addEventListener("resize",function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){if(activeGame==="sol")renderSol()},120);
+});
+</script>
+<script>
+"use strict";
+/* ================================================================
+   SUDOKU
+   ================================================================ */
+const SUD_REMOVALS={easy:40,medium:47,hard:52,expert:56};
+let sud=null, sudDiff="easy";
+function sudPeers(i){
+  const r=Math.floor(i/9),c=i%9,out=new Set();
+  for(let k=0;k<9;k++){out.add(r*9+k);out.add(k*9+c)}
+  const br=r-r%3,bc=c-c%3;
+  for(let dr=0;dr<3;dr++)for(let dc=0;dc<3;dc++)out.add((br+dr)*9+bc+dc);
+  out.delete(i);return out;
+}
+function sudCandidates(grid,i){
+  const used=new Set();
+  sudPeers(i).forEach(function(p){if(grid[p])used.add(grid[p])});
+  const out=[];
+  for(let n=1;n<=9;n++)if(!used.has(n))out.push(n);
+  return out;
+}
+function sudSolveCount(grid,limit){
+  /* MRV backtracking; counts solutions up to limit */
+  let best=-1,bestCands=null;
+  for(let i=0;i<81;i++){
+    if(grid[i])continue;
+    const cands=sudCandidates(grid,i);
+    if(!cands.length)return 0;
+    if(!bestCands||cands.length<bestCands.length){best=i;bestCands=cands;if(cands.length===1)break}
+  }
+  if(best===-1)return 1;
+  let total=0;
+  for(const n of bestCands){
+    grid[best]=n;
+    total+=sudSolveCount(grid,limit-total);
+    grid[best]=0;
+    if(total>=limit)return total;
+  }
+  return total;
+}
+function sudFullGrid(rng){
+  const grid=new Array(81).fill(0);
+  function fill(pos){
+    if(pos===81)return true;
+    const r=Math.floor(pos/9),c=pos%9;
+    const nums=shuffled([1,2,3,4,5,6,7,8,9],rng);
+    for(const n of nums){
+      let ok=true;
+      for(let k=0;k<9;k++){
+        if(grid[r*9+k]===n||grid[k*9+c]===n){ok=false;break}
+      }
+      if(ok){
+        const br=r-r%3,bc=c-c%3;
+        for(let dr=0;dr<3&&ok;dr++)for(let dc=0;dc<3;dc++)
+          if(grid[(br+dr)*9+bc+dc]===n){ok=false;break}
+      }
+      if(!ok)continue;
+      grid[pos]=n;
+      if(fill(pos+1))return true;
+      grid[pos]=0;
+    }
+    return false;
+  }
+  fill(0);return grid;
+}
+function newSudoku(seed,label){
+  const rng=mulberry32(seed);
+  const solution=sudFullGrid(rng);
+  const puzzle=solution.slice();
+  const order=shuffled(Array.from({length:81},function(_,i){return i}),rng);
+  let removed=0;
+  for(const i of order){
+    if(removed>=SUD_REMOVALS[sudDiff])break;
+    const backup=puzzle[i];
+    puzzle[i]=0;
+    if(sudSolveCount(puzzle.slice(),2)!==1){puzzle[i]=backup}
+    else removed++;
+  }
+  sud={solution:solution,given:puzzle.map(function(v){return v!==0}),
+    values:puzzle.slice(),notes:Array.from({length:81},function(){return []}),
+    sel:-1,notesMode:false,mistakes:0,hints:0,seconds:0,started:false,won:false,
+    history:[],label:label};
+  document.getElementById("sudNotes").textContent="Notes: off";
+  document.getElementById("sudNotes").setAttribute("aria-pressed","false");
+  setSudMsg(label==="Daily puzzle"
+    ? "Today's "+sudDiff+" puzzle — the same grid for everyone. Tap a cell to begin."
+    : "Tap a cell, then a number. Notes mode pencils in candidates.");
+  renderSud();
+}
+function setSudMsg(text,cls){
+  const el=document.getElementById("sudMsg");
+  el.textContent=text;el.className="msg"+(cls?" "+cls:"");
+}
+function renderSud(){
+  if(!sud)return;
+  const gridEl=document.getElementById("sudGrid");
+  gridEl.innerHTML="";
+  const peers=sud.sel>=0?sudPeers(sud.sel):new Set();
+  const selVal=sud.sel>=0?sud.values[sud.sel]:0;
+  for(let i=0;i<81;i++){
+    const r=Math.floor(i/9),c=i%9;
+    const b=document.createElement("button");
+    b.className="cell";
+    if(c===2||c===5)b.classList.add("b-r");
+    if(r===2||r===5)b.classList.add("b-b");
+    if(sud.given[i])b.classList.add("given");
+    if(i===sud.sel)b.classList.add("sel");
+    else if(selVal&&sud.values[i]===selVal)b.classList.add("same");
+    else if(peers.has(i))b.classList.add("peer");
+    if(sud.values[i]&&!sud.given[i]&&sud.values[i]!==sud.solution[i])b.classList.add("err");
+    b.dataset.i=i;
+    b.setAttribute("role","gridcell");
+    b.setAttribute("aria-label","Row "+(r+1)+" column "+(c+1)+
+      (sud.values[i]?", "+sud.values[i]:(sud.given[i]?"":" , empty")));
+    if(sud.values[i])b.textContent=sud.values[i];
+    else if(sud.notes[i].length){
+      const n=document.createElement("span");n.className="notes";
+      for(let d=1;d<=9;d++){
+        const s=document.createElement("span");
+        s.textContent=sud.notes[i].indexOf(d)>=0?d:"";
+        n.appendChild(s);
+      }
+      b.appendChild(n);
+    }
+    gridEl.appendChild(b);
+  }
+  /* number pad with remaining counts */
+  const pad=document.getElementById("sudPad");
+  pad.innerHTML="";
+  for(let n=1;n<=9;n++){
+    const placed=sud.values.filter(function(v,i){return v===n&&sud.solution[i]===n}).length;
+    const b=document.createElement("button");
+    b.innerHTML=n+"<small>"+(9-placed)+"</small>";
+    b.dataset.n=n;
+    b.disabled=placed>=9||sud.won;
+    b.setAttribute("aria-label","Enter "+n+", "+(9-placed)+" remaining");
+    pad.appendChild(b);
+  }
+  document.getElementById("sudTime").textContent=fmtTime(sud.seconds);
+  document.getElementById("sudMistakes").textContent=sud.mistakes;
+  document.getElementById("sudHints").textContent=sud.hints;
+  document.getElementById("sudMode").textContent=
+    sud.label+" · "+sudDiff.charAt(0).toUpperCase()+sudDiff.slice(1);
+  document.getElementById("sudUndo").disabled=!sud.history.length;
+}
+function sudPushHistory(){
+  sud.history.push(JSON.stringify({values:sud.values,notes:sud.notes,mistakes:sud.mistakes}));
+  if(sud.history.length>200)sud.history.shift();
+}
+function sudCheckWin(){
+  for(let i=0;i<81;i++)if(sud.values[i]!==sud.solution[i])return false;
+  sud.won=true;recordWin("sud",sud.seconds);
+  setSudMsg("Solved! "+sudDiff+" puzzle finished in "+fmtTime(sud.seconds)+
+    " with "+sud.mistakes+" mistake"+(sud.mistakes===1?"":"s")+".","win");
+  return true;
+}
+function sudInput(n){
+  if(!sud||sud.won||sud.sel<0)return;
+  const i=sud.sel;
+  if(sud.given[i])return;
+  sudPushHistory();sud.started=true;
+  if(sud.notesMode){
+    if(sud.values[i]){sud.history.pop();return}
+    const idx=sud.notes[i].indexOf(n);
+    if(idx>=0)sud.notes[i].splice(idx,1);else sud.notes[i].push(n);
+  }else{
+    if(sud.values[i]===n){sud.history.pop();return}
+    sud.values[i]=n;sud.notes[i]=[];
+    if(n!==sud.solution[i]){
+      sud.mistakes++;
+      setSudMsg("That "+n+" doesn't belong there — mistake "+sud.mistakes+".");
+    }else{
+      sudPeers(i).forEach(function(p){
+        const k=sud.notes[p].indexOf(n);
+        if(k>=0)sud.notes[p].splice(k,1);
+      });
+      setSudMsg("");
+    }
+  }
+  renderSud();
+  if(!sud.notesMode)sudCheckWin(),renderSud();
+}
+document.getElementById("sudGrid").addEventListener("click",function(e){
+  const b=e.target.closest(".cell");if(!b||!sud)return;
+  sud.sel=+b.dataset.i;renderSud();
+});
+document.getElementById("sudPad").addEventListener("click",function(e){
+  const b=e.target.closest("button[data-n]");if(!b)return;
+  sudInput(+b.dataset.n);
+});
+document.getElementById("sudNotes").addEventListener("click",function(){
+  if(!sud)return;
+  sud.notesMode=!sud.notesMode;
+  this.textContent="Notes: "+(sud.notesMode?"on":"off");
+  this.setAttribute("aria-pressed",sud.notesMode?"true":"false");
+});
+document.getElementById("sudErase").addEventListener("click",function(){
+  if(!sud||sud.won||sud.sel<0||sud.given[sud.sel])return;
+  if(!sud.values[sud.sel]&&!sud.notes[sud.sel].length)return;
+  sudPushHistory();
+  sud.values[sud.sel]=0;sud.notes[sud.sel]=[];
+  renderSud();
+});
+document.getElementById("sudHintBtn").addEventListener("click",function(){
+  if(!sud||sud.won)return;
+  let target=-1;
+  if(sud.sel>=0&&!sud.given[sud.sel]&&sud.values[sud.sel]!==sud.solution[sud.sel])target=sud.sel;
+  else{
+    const open=[];
+    for(let i=0;i<81;i++)if(sud.values[i]!==sud.solution[i])open.push(i);
+    if(!open.length)return;
+    target=open[Math.floor(Math.random()*open.length)];
+  }
+  sudPushHistory();sud.started=true;sud.hints++;
+  sud.values[target]=sud.solution[target];sud.notes[target]=[];sud.sel=target;
+  setSudMsg("Hint used — that cell is a "+sud.solution[target]+".");
+  renderSud();sudCheckWin();renderSud();
+});
+document.getElementById("sudCheck").addEventListener("click",function(){
+  if(!sud||sud.won)return;
+  let wrong=0,empty=0;
+  for(let i=0;i<81;i++){
+    if(!sud.values[i])empty++;
+    else if(sud.values[i]!==sud.solution[i])wrong++;
+  }
+  if(!wrong&&!empty){sudCheckWin();renderSud();return}
+  setSudMsg(wrong
+    ? wrong+" filled cell"+(wrong===1?" is":"s are")+" wrong (shown in red), "+empty+" still empty."
+    : "Everything filled in so far is correct — "+empty+" cells to go.");
+});
+document.getElementById("sudUndo").addEventListener("click",function(){
+  if(!sud||!sud.history.length)return;
+  const s=JSON.parse(sud.history.pop());
+  sud.values=s.values;sud.notes=s.notes;sud.mistakes=s.mistakes;sud.won=false;
+  renderSud();
+});
+document.querySelectorAll("#sudDiff button").forEach(function(b){
+  b.addEventListener("click",function(){
+    sudDiff=b.dataset.diff;
+    document.querySelectorAll("#sudDiff button").forEach(function(x){
+      x.setAttribute("aria-pressed",x===b?"true":"false");
+    });
+    if(sud&&sud.label==="Daily puzzle")
+      newSudoku(hashSeed("sudoku-"+todayKey()+"-"+sudDiff),"Daily puzzle");
+    else
+      newSudoku((Math.random()*4294967296)>>>0,"Random puzzle");
+  });
+});
+document.getElementById("sudNew").addEventListener("click",function(){
+  newSudoku((Math.random()*4294967296)>>>0,"Random puzzle");
+});
+document.getElementById("sudDaily").addEventListener("click",function(){
+  newSudoku(hashSeed("sudoku-"+todayKey()+"-"+sudDiff),"Daily puzzle");
+});
+document.addEventListener("keydown",function(e){
+  if(activeGame!=="sud"||!sud)return;
+  if(e.key>="1"&&e.key<="9")sudInput(+e.key);
+  else if(e.key==="Backspace"||e.key==="Delete")
+    document.getElementById("sudErase").click();
+  else if(e.key==="n"||e.key==="N")
+    document.getElementById("sudNotes").click();
+  else if(e.key.indexOf("Arrow")===0&&sud.sel>=0){
+    e.preventDefault();
+    let r=Math.floor(sud.sel/9),c=sud.sel%9;
+    if(e.key==="ArrowUp")r=Math.max(0,r-1);
+    if(e.key==="ArrowDown")r=Math.min(8,r+1);
+    if(e.key==="ArrowLeft")c=Math.max(0,c-1);
+    if(e.key==="ArrowRight")c=Math.min(8,c+1);
+    sud.sel=r*9+c;renderSud();
+  }
+});
+
+/* ================================================================
+   MINESWEEPER
+   ================================================================ */
+const MINE_LEVELS={
+  beginner:{rows:9,cols:9,mines:10,label:"Beginner 9×9 · 10 mines"},
+  intermediate:{rows:16,cols:16,mines:40,label:"Intermediate 16×16 · 40 mines"},
+  expert:{rows:16,cols:30,mines:99,label:"Expert 30×16 · 99 mines"}
+};
+let min=null, minDiff="beginner";
+function newMines(seed,label){
+  const lv=MINE_LEVELS[minDiff];
+  min={rows:lv.rows,cols:lv.cols,mines:lv.mines,seed:seed,label:label,
+    cells:Array.from({length:lv.rows*lv.cols},function(){
+      return{mine:false,open:false,flag:false,count:0};
+    }),
+    generated:false,flags:0,opened:0,seconds:0,started:false,over:false,won:false,
+    flagMode:(min?min.flagMode:false)};
+  setMinMsg(label==="Daily board"
+    ? "Today's "+minDiff+" board. Your first tap is always safe."
+    : "Tap a square to start — the first tap is always safe.");
+  renderMin();
+}
+function setMinMsg(text,cls){
+  const el=document.getElementById("minMsg");
+  el.textContent=text;el.className="msg"+(cls?" "+cls:"");
+}
+function minNeighbors(i){
+  const r=Math.floor(i/min.cols),c=i%min.cols,out=[];
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    if(!dr&&!dc)continue;
+    const nr=r+dr,nc=c+dc;
+    if(nr>=0&&nr<min.rows&&nc>=0&&nc<min.cols)out.push(nr*min.cols+nc);
+  }
+  return out;
+}
+function minGenerate(first){
+  const rng=mulberry32(min.seed);
+  const safe=new Set([first].concat(minNeighbors(first)));
+  const spots=[];
+  for(let i=0;i<min.cells.length;i++)if(!safe.has(i))spots.push(i);
+  shuffled(spots,rng).slice(0,min.mines).forEach(function(i){min.cells[i].mine=true});
+  min.cells.forEach(function(cell,i){
+    cell.count=minNeighbors(i).filter(function(n){return min.cells[n].mine}).length;
+  });
+  min.generated=true;
+}
+function renderMin(){
+  if(!min)return;
+  const board=document.getElementById("minBoard");
+  board.style.gridTemplateColumns="repeat("+min.cols+",1fr)";
+  board.style.maxWidth=(min.cols<=9?"430px":min.cols<=16?"620px":"860px");
+  const fontSize=min.cols<=9?"1.15rem":min.cols<=16?"0.95rem":"0.8rem";
+  board.innerHTML="";
+  min.cells.forEach(function(cell,i){
+    const b=document.createElement("button");
+    b.className="mcell";b.dataset.i=i;b.style.fontSize=fontSize;
+    const r=Math.floor(i/min.cols)+1,c=(i%min.cols)+1;
+    if(cell.open){
+      b.classList.add("open");
+      if(cell.mine){b.textContent="✸";if(cell.boom)b.classList.add("boom")}
+      else if(cell.count){b.textContent=cell.count;b.classList.add("n"+cell.count)}
+      b.setAttribute("aria-label","Row "+r+" column "+c+
+        (cell.mine?", mine":cell.count?", "+cell.count+" neighbouring mines":", clear"));
+    }else if(cell.flag){
+      b.textContent="⚑";b.classList.add("flagged");
+      b.setAttribute("aria-label","Row "+r+" column "+c+", flagged");
+    }else{
+      b.setAttribute("aria-label","Row "+r+" column "+c+", hidden");
+    }
+    board.appendChild(b);
+  });
+  document.getElementById("minLeft").textContent=min.mines-min.flags;
+  document.getElementById("minTime").textContent=fmtTime(min.seconds);
+  document.getElementById("minMode").textContent=
+    min.label+" · "+MINE_LEVELS[minDiff].label;
+}
+function minReveal(i){
+  const cell=min.cells[i];
+  if(cell.open||cell.flag)return;
+  cell.open=true;min.opened++;
+  if(cell.count===0&&!cell.mine)
+    minNeighbors(i).forEach(function(n){if(!min.cells[n].open)minReveal(n)});
+}
+function minCheckWin(){
+  if(min.opened===min.cells.length-min.mines&&!min.over){
+    min.over=true;min.won=true;recordWin("min",min.seconds);
+    min.cells.forEach(function(cell){if(cell.mine)cell.flag=true});
+    min.flags=min.mines;
+    setMinMsg("You win! Board cleared in "+fmtTime(min.seconds)+".","win");
+  }
+}
+function minOpen(i){
+  if(min.over)return;
+  const cell=min.cells[i];
+  if(cell.flag)return;
+  if(!min.generated){minGenerate(i);min.started=true}
+  if(cell.open){
+    /* chord: open neighbours when flags match the number */
+    if(!cell.count)return;
+    const nb=minNeighbors(i);
+    const flags=nb.filter(function(n){return min.cells[n].flag}).length;
+    if(flags!==cell.count)return;
+    for(const n of nb){
+      if(!min.cells[n].open&&!min.cells[n].flag){
+        if(min.cells[n].mine){minLose(n);renderMin();return}
+        minReveal(n);
+      }
+    }
+    minCheckWin();renderMin();return;
+  }
+  if(cell.mine){minLose(i);renderMin();return}
+  minReveal(i);minCheckWin();renderMin();
+}
+function minLose(i){
+  min.over=true;
+  min.cells[i].boom=true;
+  min.cells.forEach(function(cell){if(cell.mine)cell.open=true});
+  setMinMsg("Boom — that was a mine. Start a new game and try again.","lose");
+}
+function minToggleFlag(i){
+  if(min.over||min.cells[i].open)return;
+  min.cells[i].flag=!min.cells[i].flag;
+  min.flags+=min.cells[i].flag?1:-1;
+  if(!min.generated)min.started=true;
+  renderMin();
+}
+let longPressTimer=null,longPressFired=false;
+const minBoardEl=document.getElementById("minBoard");
+minBoardEl.addEventListener("contextmenu",function(e){e.preventDefault()});
+minBoardEl.addEventListener("pointerdown",function(e){
+  const b=e.target.closest(".mcell");if(!b||!min)return;
+  longPressFired=false;
+  const i=+b.dataset.i;
+  longPressTimer=setTimeout(function(){
+    longPressFired=true;minToggleFlag(i);
+  },450);
+});
+["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+  minBoardEl.addEventListener(ev,function(){clearTimeout(longPressTimer)});
+});
+minBoardEl.addEventListener("click",function(e){
+  const b=e.target.closest(".mcell");if(!b||!min)return;
+  if(longPressFired){longPressFired=false;return}
+  const i=+b.dataset.i;
+  if(min.flagMode&&!min.cells[i].open)minToggleFlag(i);
+  else minOpen(i);
+});
+minBoardEl.addEventListener("contextmenu",function(e){
+  const b=e.target.closest(".mcell");if(!b||!min)return;
+  minToggleFlag(+b.dataset.i);
+});
+document.querySelectorAll("#minDiff button").forEach(function(b){
+  b.addEventListener("click",function(){
+    minDiff=b.dataset.diff;
+    document.querySelectorAll("#minDiff button").forEach(function(x){
+      x.setAttribute("aria-pressed",x===b?"true":"false");
+    });
+    if(min&&min.label==="Daily board")
+      newMines(hashSeed("mines-"+todayKey()+"-"+minDiff),"Daily board");
+    else
+      newMines((Math.random()*4294967296)>>>0,"Random board");
+  });
+});
+document.getElementById("minNew").addEventListener("click",function(){
+  newMines((Math.random()*4294967296)>>>0,"Random board");
+});
+document.getElementById("minDaily").addEventListener("click",function(){
+  newMines(hashSeed("mines-"+todayKey()+"-"+minDiff),"Daily board");
+});
+document.getElementById("minFlagMode").addEventListener("click",function(){
+  if(!min)return;
+  min.flagMode=!min.flagMode;
+  this.textContent="Flag mode: "+(min.flagMode?"on":"off");
+  this.setAttribute("aria-pressed",min.flagMode?"true":"false");
+});
+
+/* ---------- timers (only the visible, started, unfinished game ticks) ---------- */
+setInterval(function(){
+  if(activeGame==="sol"&&sol&&sol.started&&!sol.won){
+    sol.seconds++;document.getElementById("solTime").textContent=fmtTime(sol.seconds);
+  }
+  if(activeGame==="sud"&&sud&&sud.started&&!sud.won){
+    sud.seconds++;document.getElementById("sudTime").textContent=fmtTime(sud.seconds);
+  }
+  if(activeGame==="min"&&min&&min.started&&!min.over){
+    min.seconds++;document.getElementById("minTime").textContent=fmtTime(min.seconds);
+  }
+},1000);
+
+/* ---------- first games: today's dailies ---------- */
+newSolitaire(hashSeed("solitaire-"+todayKey()),"Daily deal");
+newSudoku(hashSeed("sudoku-"+todayKey()+"-"+sudDiff),"Daily puzzle");
+newMines(hashSeed("mines-"+todayKey()+"-"+minDiff),"Daily board");
+</script>
+</body>
+</html>

@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>Landlord Idle Tycoon</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;700;800;900&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#bfe6f7; --bg2:#e8f7ff; --panel:#ffffff; --panel2:#eef7fd; --ink:#12304a; --muted:#527089;
+    --line:#c9e2f0; --gold:#ffb703; --gold-ink:#5c3d00; --teal:#06b98a; --teal-dark:#04805f;
+    --coral:#ff6b5e; --navy:#123a5c; --sky:#35a7e8; --shadow:0 10px 28px rgba(18,58,92,.16);
+    --locked:#dbeaf3;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#081627; --bg2:#0d2138; --panel:#122a44; --panel2:#0e2238; --ink:#eef7ff; --muted:#a9c4da;
+      --line:#244763; --gold:#ffc233; --gold-ink:#4a3000; --teal:#16d69f; --teal-dark:#0aa87a;
+      --coral:#ff7d70; --navy:#d9efff; --sky:#4db8f5; --shadow:0 10px 28px rgba(0,0,0,.4);
+      --locked:#0a1d31;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,var(--bg) 0,var(--bg2) 420px,var(--bg2) 100%);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit; cursor:pointer; min-height:44px}
+  button:disabled{cursor:not-allowed; opacity:.45}
+  h1,h2,h3,.display{font-family:"Fredoka","Nunito",sans-serif; letter-spacing:.01em}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 14px 48px}
+
+  /* ---------- sticky cash bar ---------- */
+  .cashbar{
+    position:sticky; top:0; z-index:40; margin:0 -14px; padding:10px 14px;
+    background:color-mix(in srgb, var(--panel) 88%, transparent);
+    backdrop-filter:blur(10px); border-bottom:2px solid var(--line);
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .cash-main{min-width:0}
+  .cash-label{font-size:.72rem; font-weight:900; text-transform:uppercase; letter-spacing:.12em; color:var(--muted)}
+  .cash-amount{font-family:"Fredoka",sans-serif; font-size:clamp(1.7rem,5vw,2.4rem); font-weight:700; line-height:1; color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ .cash-amount{color:var(--teal)} }
+  .cash-sub{font-weight:800; color:var(--muted); font-size:.92rem}
+  .cash-sub b{color:var(--ink)}
+  .bar-spacer{flex:1}
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px;
+    background:var(--panel2); border:2px solid var(--line); font-weight:900; font-size:.85rem; min-height:38px;
+  }
+  .icon-btn{
+    width:44px; height:44px; border-radius:14px; border:2px solid var(--line);
+    background:var(--panel2); color:var(--ink); font-size:1.15rem; display:grid; place-items:center;
+  }
+  .remove-ads-btn{
+    border:0; border-radius:14px; padding:10px 14px; font-weight:900; font-size:.9rem;
+    background:linear-gradient(180deg,#ffd34d,var(--gold)); color:var(--gold-ink);
+    box-shadow:0 4px 0 #c98a00;
+  }
+  .remove-ads-btn:active{transform:translateY(2px); box-shadow:0 2px 0 #c98a00}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid; grid-template-columns:372px 1fr; gap:18px; margin-top:16px; align-items:start}
+  @media (max-width:880px){ .layout{grid-template-columns:1fr} }
+  .panel{background:var(--panel); border:2px solid var(--line); border-radius:22px; box-shadow:var(--shadow)}
+  .left-col{position:sticky; top:96px; display:grid; gap:14px}
+  @media (max-width:880px){ .left-col{position:static} }
+
+  .tap-panel{overflow:hidden; position:relative}
+  .skyline-box{position:relative; background:linear-gradient(180deg,#7fd0f7 0,#c9efff 70%,#eafaff 100%); min-height:190px}
+  @media (prefers-color-scheme: dark){ .skyline-box{background:linear-gradient(180deg,#0a2c4d 0,#123c63 70%,#1a4a74 100%)} }
+  .skyline-box svg{display:block; width:100%; height:190px}
+  .sun{position:absolute; top:14px; right:18px; width:44px; height:44px; border-radius:50%;
+    background:radial-gradient(circle at 40% 40%,#fff3b0,#ffd34d 65%,#ffb703); box-shadow:0 0 28px rgba(255,183,3,.75)}
+  .boost-banner{
+    position:absolute; top:12px; left:12px; padding:7px 12px; border-radius:999px; font-weight:900; font-size:.85rem;
+    background:var(--coral); color:#fff; display:none; box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .boost-banner.on{display:block}
+  .tap-body{padding:16px}
+  .tap-title{margin:0; font-size:1.45rem; font-weight:700}
+  .tap-sub{margin:4px 0 14px; color:var(--muted); font-weight:700}
+  .collect-btn{
+    width:100%; border:0; border-radius:18px; padding:16px; font-size:1.2rem; font-weight:900; color:#fff;
+    background:linear-gradient(180deg,#14c795,var(--teal-dark)); box-shadow:0 6px 0 #035c44;
+    font-family:"Fredoka",sans-serif; letter-spacing:.02em; position:relative; overflow:visible;
+  }
+  .collect-btn:active{transform:translateY(3px); box-shadow:0 3px 0 #035c44}
+  .collect-btn small{display:block; font-family:"Nunito",sans-serif; font-size:.85rem; font-weight:800; opacity:.92}
+  .float-plus{
+    position:absolute; font-family:"Fredoka",sans-serif; font-weight:700; color:var(--teal-dark);
+    pointer-events:none; animation:floatUp 900ms ease-out forwards; font-size:1.15rem; z-index:5;
+    text-shadow:0 1px 0 var(--panel);
+  }
+  @keyframes floatUp{ from{opacity:1; transform:translateY(0) scale(1)} to{opacity:0; transform:translateY(-64px) scale(1.15)} }
+  @media (prefers-reduced-motion: reduce){ .float-plus{animation:none; opacity:0} html{scroll-behavior:auto} }
+
+  .ad-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+  .ad-btn{
+    border:2px dashed var(--gold); background:color-mix(in srgb, var(--gold) 14%, var(--panel));
+    color:var(--ink); border-radius:16px; padding:10px; font-weight:900; font-size:.9rem; line-height:1.25;
+  }
+  .ad-btn small{display:block; color:var(--muted); font-weight:800; font-size:.76rem; margin-top:2px}
+  .ad-btn .ad-tag{font-size:.64rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold-ink);
+    background:var(--gold); border-radius:6px; padding:2px 6px; display:inline-block; margin-bottom:5px}
+  .banner-ad{
+    margin-top:12px; border:2px dashed var(--line); border-radius:12px; min-height:56px;
+    display:grid; place-items:center; color:var(--muted); font-weight:800; font-size:.8rem; text-align:center; padding:8px;
+    background:var(--panel2);
+  }
+  .golden-key{
+    position:absolute; z-index:6; width:56px; height:56px; border-radius:50%; border:3px solid #c98a00;
+    background:radial-gradient(circle at 35% 35%,#fff3b0,#ffd34d 60%,#ffb703); font-size:1.5rem;
+    display:grid; place-items:center; box-shadow:0 6px 18px rgba(0,0,0,.3); animation:keyPulse 900ms ease-in-out infinite alternate;
+  }
+  @keyframes keyPulse{ from{transform:scale(1) rotate(-6deg)} to{transform:scale(1.12) rotate(6deg)} }
+
+  .goal-panel{padding:14px 16px}
+  .goal-panel h3{margin:0 0 2px; font-size:1.05rem}
+  .goal-text{font-weight:800; color:var(--muted); margin:0 0 10px}
+  .goal-text b{color:var(--ink)}
+  .progress{height:14px; border-radius:999px; background:var(--panel2); border:2px solid var(--line); overflow:hidden}
+  .progress > div{height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--sky),var(--teal)); transition:width .35s ease}
+  .howto{padding:14px 16px; color:var(--muted); font-weight:700; font-size:.92rem; line-height:1.55}
+  .howto b{color:var(--ink)}
+
+  /* ---------- tabs & content ---------- */
+  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  .tab-btn{
+    border:2px solid var(--line); background:var(--panel); color:var(--muted); border-radius:999px;
+    padding:10px 18px; font-weight:900; font-size:.95rem;
+  }
+  .tab-btn.active{background:var(--navy); color:var(--panel); border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .tab-btn.active{background:var(--gold); color:var(--gold-ink); border-color:var(--gold)} }
+  .tab-page{display:none}
+  .tab-page.active{display:block}
+
+  .controls-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+  .controls-row .label{font-weight:900; color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.08em}
+  .seg{display:inline-flex; background:var(--panel); border:2px solid var(--line); border-radius:999px; padding:3px; gap:2px}
+  .seg button{border:0; background:transparent; color:var(--muted); font-weight:900; border-radius:999px; padding:7px 14px; min-height:38px}
+  .seg button.active{background:var(--teal); color:#fff}
+  .chip{
+    border:2px solid var(--line); background:var(--panel); color:var(--muted); border-radius:999px;
+    padding:8px 14px; font-weight:900; font-size:.88rem; min-height:40px;
+  }
+  .chip.active{background:var(--sky); border-color:var(--sky); color:#fff}
+  .chip.locked-chip{opacity:.65}
+
+  .city-head{display:flex; align-items:baseline; gap:10px; margin:20px 2px 10px; flex-wrap:wrap}
+  .city-head:first-child{margin-top:2px}
+  .city-head h2{margin:0; font-size:1.35rem}
+  .city-head .city-note{color:var(--muted); font-weight:800; font-size:.88rem}
+  .city-head .city-rent{margin-left:auto; font-weight:900; color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){ .city-head .city-rent{color:var(--teal)} }
+
+  .prop-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:12px}
+  .prop-card{background:var(--panel); border:2px solid var(--line); border-radius:20px; padding:14px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:8px}
+  .prop-top{display:flex; gap:12px; align-items:center}
+  .prop-art{width:64px; height:64px; border-radius:16px; flex:0 0 64px; display:grid; place-items:end center; overflow:hidden; position:relative}
+  .prop-art svg{display:block}
+  .prop-name{font-family:"Fredoka",sans-serif; font-weight:600; font-size:1.08rem; line-height:1.15}
+  .prop-city{color:var(--muted); font-weight:800; font-size:.82rem}
+  .owned-badge{margin-left:auto; text-align:center; background:var(--panel2); border:2px solid var(--line); border-radius:14px; padding:5px 10px; min-width:56px}
+  .owned-badge .n{font-family:"Fredoka",sans-serif; font-size:1.25rem; font-weight:700; line-height:1}
+  .owned-badge .t{font-size:.64rem; font-weight:900; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+  .prop-stats{font-weight:800; color:var(--muted); font-size:.9rem; line-height:1.45}
+  .prop-stats b{color:var(--ink)}
+  .reno-row{display:flex; align-items:center; gap:8px; font-size:.85rem; font-weight:800; color:var(--muted)}
+  .pips{display:inline-flex; gap:3px}
+  .pip{width:16px; height:8px; border-radius:99px; background:var(--line)}
+  .pip.on{background:var(--gold)}
+  .card-actions{display:grid; grid-template-columns:1.25fr 1fr; gap:8px; margin-top:auto}
+  .buy-btn{
+    border:0; border-radius:14px; padding:11px 8px; font-weight:900; color:#fff; font-size:.98rem;
+    background:linear-gradient(180deg,#14c795,var(--teal-dark)); box-shadow:0 4px 0 #035c44; line-height:1.2;
+  }
+  .buy-btn small{display:block; font-size:.78rem; opacity:.92; font-weight:800}
+  .buy-btn:active:not(:disabled){transform:translateY(2px); box-shadow:0 2px 0 #035c44}
+  .reno-btn{
+    border:2px solid var(--gold); border-radius:14px; padding:11px 8px; font-weight:900; font-size:.92rem;
+    background:color-mix(in srgb, var(--gold) 16%, var(--panel)); color:var(--ink); line-height:1.2;
+  }
+  .reno-btn small{display:block; font-size:.76rem; color:var(--muted); font-weight:800}
+  .locked-card{
+    background:var(--locked); border:2px dashed var(--line); border-radius:20px; padding:20px; text-align:center; color:var(--muted);
+  }
+  .locked-card h3{margin:0 0 4px; color:var(--ink); font-size:1.2rem}
+  .locked-card p{margin:0 0 12px; font-weight:800}
+  .locked-card .progress{max-width:420px; margin:0 auto}
+
+  .upgrade-list{display:grid; gap:10px}
+  .upgrade-card{background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:14px 16px; display:flex; gap:14px; align-items:center; box-shadow:var(--shadow)}
+  .upgrade-card.owned{opacity:.72}
+  .upgrade-ico{width:52px; height:52px; flex:0 0 52px; border-radius:16px; display:grid; place-items:center; font-size:1.45rem; background:var(--panel2); border:2px solid var(--line)}
+  .upgrade-card h3{margin:0; font-size:1.05rem}
+  .upgrade-card p{margin:2px 0 0; color:var(--muted); font-weight:700; font-size:.92rem}
+  .upgrade-buy{margin-left:auto; flex:0 0 auto}
+  .section-intro{color:var(--muted); font-weight:700; margin:0 2px 14px; line-height:1.55}
+  .section-intro b{color:var(--ink)}
+
+  .refi-hero{padding:22px; text-align:center}
+  .refi-hero h2{margin:0 0 6px; font-size:1.7rem}
+  .refi-hero p{color:var(--muted); font-weight:700; line-height:1.6; max-width:560px; margin:0 auto 16px}
+  .refi-nums{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:16px 0}
+  .stat-box{background:var(--panel2); border:2px solid var(--line); border-radius:16px; padding:14px 10px}
+  .stat-box .v{font-family:"Fredoka",sans-serif; font-size:1.5rem; font-weight:700; line-height:1.1}
+  .stat-box .t{font-size:.74rem; font-weight:900; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-top:3px}
+  .big-gold-btn{
+    border:0; border-radius:18px; padding:16px 28px; font-family:"Fredoka",sans-serif; font-size:1.15rem; font-weight:700;
+    background:linear-gradient(180deg,#ffd34d,var(--gold)); color:var(--gold-ink); box-shadow:0 6px 0 #c98a00;
+  }
+  .big-gold-btn:active:not(:disabled){transform:translateY(3px); box-shadow:0 3px 0 #c98a00}
+
+  .stats-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:16px}
+  .ach-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; margin-bottom:20px}
+  .ach{background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:12px 14px; display:flex; gap:10px; align-items:center}
+  .ach.locked{opacity:.55}
+  .ach .ico{font-size:1.4rem}
+  .ach h4{margin:0; font-size:.98rem}
+  .ach p{margin:1px 0 0; color:var(--muted); font-weight:700; font-size:.85rem}
+  .save-panel{padding:18px}
+  .save-panel h3{margin:0 0 6px}
+  .save-panel p{color:var(--muted); font-weight:700; line-height:1.55; margin:0 0 12px}
+  .save-panel textarea{
+    width:100%; min-height:76px; border:2px solid var(--line); border-radius:14px; padding:10px;
+    font-family:ui-monospace,monospace; font-size:.78rem; background:var(--panel2); color:var(--ink); resize:vertical;
+  }
+  .btn-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .plain-btn{
+    border:2px solid var(--line); background:var(--panel); color:var(--ink); border-radius:14px;
+    padding:10px 16px; font-weight:900;
+  }
+  .plain-btn.primary{background:var(--teal); border-color:var(--teal); color:#fff}
+  .plain-btn.danger{border-color:var(--coral); color:var(--coral)}
+
+  /* ---------- blueprint ---------- */
+  .blueprint{margin-top:26px; padding:6px 20px}
+  .blueprint summary{cursor:pointer; font-family:"Fredoka",sans-serif; font-weight:600; font-size:1.15rem; padding:14px 0; min-height:44px}
+  .blueprint .bp-body{padding-bottom:18px; color:var(--muted); font-weight:700; line-height:1.65}
+  .blueprint h4{color:var(--ink); margin:18px 0 6px; font-family:"Fredoka",sans-serif}
+  .blueprint ul,.blueprint ol{margin:6px 0; padding-left:22px}
+  .blueprint table{width:100%; border-collapse:collapse; margin:8px 0; font-size:.92rem}
+  .blueprint th,.blueprint td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+  .blueprint th{color:var(--ink)}
+  .blueprint code{background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:.85em; color:var(--ink)}
+  @media (max-width:560px){
+    .blueprint table,.blueprint tbody,.blueprint tr,.blueprint td,.blueprint th{display:block}
+    .blueprint thead{display:none}
+    .blueprint tr{border-bottom:1px solid var(--line); padding:6px 0}
+    .blueprint td{border:0; padding:3px 0}
+  }
+
+  /* ---------- modal & toast ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:80; background:rgba(6,24,40,.62); display:none;
+    align-items:center; justify-content:center; padding:18px;
+    padding-bottom:max(18px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .overlay.open{display:flex}
+  .modal{background:var(--panel); color:var(--ink); border-radius:24px; max-width:460px; width:100%; padding:24px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.4); max-height:88vh; overflow:auto}
+  .modal h2{margin:0 0 8px; font-size:1.55rem}
+  .modal p{color:var(--muted); font-weight:700; line-height:1.6; margin:0 0 14px}
+  .modal .big-amount{font-family:"Fredoka",sans-serif; font-size:2.3rem; font-weight:700; color:var(--teal-dark); margin:6px 0}
+  @media (prefers-color-scheme: dark){ .modal .big-amount{color:var(--teal)} }
+  .modal .btn-row{justify-content:center}
+  .ad-creative{
+    border:3px dashed var(--gold); border-radius:18px; padding:26px 16px; margin:14px 0;
+    background:linear-gradient(160deg, color-mix(in srgb, var(--sky) 25%, var(--panel)), var(--panel2));
+  }
+  .ad-creative .ad-house{font-size:2.6rem; line-height:1}
+  .ad-creative h3{margin:8px 0 2px}
+  .ad-creative p{margin:0; font-size:.88rem}
+  .ad-progress{height:12px; border-radius:99px; background:var(--panel2); border:2px solid var(--line); overflow:hidden; margin:12px 0}
+  .ad-progress > div{height:100%; width:0; background:var(--gold)}
+  .toast-box{position:fixed; top:100px; left:50%; transform:translateX(-50%); z-index:90; display:grid; gap:8px; width:min(92vw,440px); pointer-events:none}
+  @media (max-width:880px){ .toast-box{top:176px} }
+  .toast{
+    background:var(--navy); color:var(--panel); border-radius:16px; padding:12px 16px; font-weight:900; text-align:center;
+    box-shadow:0 12px 30px rgba(0,0,0,.3); animation:toastIn .25s ease;
+  }
+  @media (prefers-color-scheme: dark){ .toast{background:var(--gold); color:var(--gold-ink)} }
+  @keyframes toastIn{ from{opacity:0; transform:translateY(-8px)} to{opacity:1; transform:none} }
+  .footer-note{text-align:center; color:var(--muted); font-weight:700; font-size:.85rem; margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cashbar">
+<div class="cash-main">
+<div class="cash-label">Cash</div>
+<div class="cash-amount" id="cashAmount">$250</div>
+<div class="cash-sub"><b id="rentRate">$0/sec</b> rent · net worth <b id="netWorth">$250</b></div>
+</div>
+<div class="bar-spacer"></div>
+<span class="pill" id="equityPill" title="Permanent rent bonus from refinancing">Equity bonus +0%</span>
+<button aria-label="Toggle sound" class="icon-btn" id="muteBtn">🔊</button>
+<button class="remove-ads-btn" data-hidden-ad="1" hidden="" id="removeAdsBtn" style="display:none!important">Remove Ads · $4.99</button>
+</header>
+<div class="layout">
+<!-- ===== left: tap / boosts ===== -->
+<div class="left-col">
+<section class="panel tap-panel">
+<div class="skyline-box" id="skylineBox">
+<div aria-hidden="true" class="sun"></div>
+<div class="boost-banner" id="boostBanner">2x rent</div>
+<div aria-hidden="true" id="skylineArt"></div>
+</div>
+<div class="tap-body">
+<h1 class="tap-title">Landlord Idle Tycoon</h1>
+<p class="tap-sub">Buy properties, collect rent while you idle, renovate, unlock new cities, then refinance for a permanent bonus.</p>
+<button class="collect-btn" id="collectBtn">
+            Knock &amp; Collect Rent
+            <small id="tapValueLabel">+$15 per tap</small>
+</button>
+<div class="ad-actions" data-hidden-ad="1" hidden="" style="display:none!important">
+<button class="ad-btn" id="adBoostBtn">
+<span class="ad-tag">Rewarded ad</span><br/>
+              2x rent for 2 min
+              <small id="adBoostSub">Watch a short ad</small>
+</button>
+<button class="ad-btn" id="adCashBtn">
+<span class="ad-tag">Rewarded ad</span><br/>
+              Instant cash
+              <small id="adCashSub">Watch a short ad</small>
+</button>
+</div>
+<div class="banner-ad" data-hidden-ad="1" hidden="" id="bannerAd" style="display:none!important">Banner ad placement (320×50)<br/>AdSense on web · AdMob in the app</div>
+</div>
+</section>
+<section class="panel goal-panel">
+<h3>Next goal</h3>
+<p class="goal-text" id="goalText">Own your first property</p>
+<div class="progress"><div id="goalBar"></div></div>
+</section>
+<section class="panel howto">
+<b>How it plays:</b> tap to collect early rent, buy properties for automatic income,
+        renovate to double a property’s rent, unlock pricier cities as you earn, and
+        <b>refinance</b> to restart with a permanent equity bonus. A golden key appears now
+        and then — grab it for a free boost.
+      </section>
+</div>
+<!-- ===== right: tabs ===== -->
+<main>
+<nav aria-label="Game sections" class="tabs" role="tablist">
+<button class="tab-btn active" data-tab="properties" role="tab">Properties</button>
+<button class="tab-btn" data-tab="upgrades" role="tab">Upgrades</button>
+<button class="tab-btn" data-tab="refinance" role="tab">Refinance</button>
+<button class="tab-btn" data-tab="stats" role="tab">Stats &amp; Save</button>
+</nav>
+<section class="tab-page active" id="tab-properties">
+<div class="controls-row">
+<span class="label">Buy</span>
+<div class="seg" id="buyModeSeg">
+<button class="active" data-mode="1">x1</button>
+<button data-mode="10">x10</button>
+<button data-mode="100">x100</button>
+<button data-mode="max">Max</button>
+</div>
+</div>
+<div aria-label="Filter by city" class="controls-row" id="cityChips"></div>
+<div id="propertyList"></div>
+</section>
+<section class="tab-page" id="tab-upgrades">
+<p class="section-intro">One-time purchases that stack for the whole run. They reset when you refinance — your equity bonus doesn’t.</p>
+<div class="upgrade-list" id="upgradeList"></div>
+</section>
+<section class="tab-page" id="tab-refinance">
+<div class="panel refi-hero">
+<h2>Refinance &amp; Rebuild</h2>
+<p>Cash out your portfolio and start again in Cleveland. You lose your properties, renovations
+             and upgrades — but every <b>Equity Point</b> permanently adds <b>+8% rent</b>, forever,
+             across every future run. The further you push before refinancing, the more points you bank.</p>
+<div class="refi-nums">
+<div class="stat-box"><div class="v" id="refiLifetime">$0</div><div class="t">Earned this run</div></div>
+<div class="stat-box"><div class="v" id="refiGain">+0</div><div class="t">Equity points if you refinance now</div></div>
+<div class="stat-box"><div class="v" id="refiBonus">+0%</div><div class="t">Current permanent bonus</div></div>
+</div>
+<div class="progress" style="max-width:460px;margin:0 auto 8px"><div id="refiBar"></div></div>
+<p id="refiHint" style="margin-bottom:16px">Earn $1.00M this run to unlock your first refinance.</p>
+<button class="big-gold-btn" disabled="" id="refinanceBtn">Refinance now</button>
+</div>
+</section>
+<section class="tab-page" id="tab-stats">
+<div class="stats-grid" id="statsGrid"></div>
+<h2 style="margin:4px 2px 10px">Achievements</h2>
+<div class="ach-list" id="achList"></div>
+<div class="panel save-panel">
+<h3>Save &amp; restore</h3>
+<p>This demo doesn’t store your progress for you. Export a save code to keep your empire,
+             then import it later — rent earned while you were away (up to 8 hours at 50%) is paid
+             out when you restore.</p>
+<textarea aria-label="Save code" id="saveCode" placeholder="Your save code appears here. Paste a code here to import it."></textarea>
+<div class="btn-row">
+<button class="plain-btn primary" id="exportBtn">Export save code</button>
+<button class="plain-btn" id="copySaveBtn">Copy code</button>
+<button class="plain-btn" id="downloadSaveBtn">Download .txt</button>
+<button class="plain-btn" id="importBtn">Import code above</button>
+<button class="plain-btn danger" id="resetBtn">Reset game</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- ===== owner blueprint ===== -->
+<div aria-hidden="true" hidden=""><div id="blueprint"></div><button id="simulateOfflineBtn"></button><button id="simulateInterstitialBtn"></button></div>
+<p class="footer-note">A free-to-run idle game: no server, no data feeds, wrappable for the App Store with Capacitor.</p>
+</div>
+<div aria-live="polite" class="toast-box" id="toastBox"></div>
+<div class="overlay" id="overlay">
+<div aria-modal="true" class="modal" id="modalBox" role="dialog"></div>
+</div>
+<script>
+"use strict";
+/* ============================================================
+   LANDLORD IDLE TYCOON
+   Owner/Grok: everything tunable lives in CONFIG + the data
+   tables below. To monetize the wrapped app, fill in your real
+   AdMob unit IDs, set simulatedAds:false, and wire showRewardedAd()
+   / showInterstitial() to the AdMob plugin. No server or data
+   feed is required anywhere.
+   ============================================================ */
+var CONFIG = {
+  simulatedAds: true,                 // false once real AdMob/AdSense is wired
+  simulatedAdSeconds: 5,              // demo countdown (real rewarded ads run ~30s)
+  removeAdsProductId: "remove_ads",   // StoreKit / Play Billing product id
+  removeAdsPrice: "$4.99",
+  admobRewardedUnitId: "ca-app-pub-XXXX/YYYY",   // <-- your rewarded unit
+  admobBannerUnitId: "ca-app-pub-XXXX/YYYY",     // <-- your banner unit
+  admobInterstitialUnitId: "ca-app-pub-XXXX/YYYY",
+  offlineCapHours: 8,
+  offlineRate: 0.5,                   // fraction of rent paid while away
+  costGrowth: 1.15,                   // each unit costs 15% more than the last
+  equityBonusPerPoint: 0.08           // +8% rent per equity point, permanent
+};
+
+var CITIES = [
+  { id:"cleveland",  name:"Cleveland",  unlock:0,        color:"#e07a5f", note:"Cheap houses, steady rent. Where every empire starts." },
+  { id:"pittsburgh", name:"Pittsburgh", unlock:8000,     color:"#3d8bfd", note:"Rowhouses and garden apartments." },
+  { id:"kansascity", name:"Kansas City",unlock:400000,   color:"#06b98a", note:"Suburban sprawl, townhome rows." },
+  { id:"atlanta",    name:"Atlanta",    unlock:20000000, color:"#f4a261", note:"Mid-rise lofts in a booming metro." },
+  { id:"phoenix",    name:"Phoenix",    unlock:1000000000, color:"#e76f51", note:"Desert villas and resort condos." },
+  { id:"austin",     name:"Austin",     unlock:50000000000, color:"#9b5de5", note:"Tech-worker lofts at tech-worker rents." },
+  { id:"miami",      name:"Miami",      unlock:2500000000000, color:"#00b4d8", note:"Beach condos and marina penthouses." },
+  { id:"newyork",    name:"New York",   unlock:125000000000000, color:"#ffb703", note:"The final boss of real estate." }
+];
+var cityById = {}; CITIES.forEach(function(c){ cityById[c.id]=c; });
+
+/* baseCost / baseRent per second. Payback ~100s before multipliers. */
+var PROPERTIES = [
+  ["cleveland","Studio Condo",100,1],["cleveland","Duplex",600,6],["cleveland","Brick Fourplex",3200,32],
+  ["pittsburgh","Rowhouse",15000,150],["pittsburgh","Garden Apartments",80000,750],["pittsburgh","Historic Brownstone",420000,3800],
+  ["kansascity","Suburban Ranch",2200000,19000],["kansascity","Townhome Row",12000000,100000],["kansascity","Mid-Rise Lofts",65000000,520000],
+  ["atlanta","Peachtree Condos",350000000,2700000],["atlanta","Midtown High-Rise",1900000000,14000000],["atlanta","Buckhead Estate",10000000000,72000000],
+  ["phoenix","Desert Villa",55000000000,370000000],["phoenix","Resort Condos",300000000000,1900000000],["phoenix","Skyline Tower",1600000000000,10000000000],
+  ["austin","Tech Loft Building",9000000000000,55000000000],["austin","Live-Work Campus",50000000000000,300000000000],["austin","Innovation Tower",280000000000000,1600000000000],
+  ["miami","Beach Condo Tower",1500000000000000,8500000000000],["miami","Marina Penthouse",8000000000000000,45000000000000],["miami","Oceanfront Resort",45000000000000000,240000000000000],
+  ["newyork","Manhattan Brownstone",250000000000000000,1300000000000000],["newyork","Fifth Avenue Tower",1400000000000000000,7000000000000000],["newyork","Empire Penthouse",8000000000000000000,38000000000000000]
+].map(function(r,i){ return { id:"p"+i, city:r[0], name:r[1], baseCost:r[2], baseRent:r[3] }; });
+var propById = {}; PROPERTIES.forEach(function(p){ propById[p.id]=p; });
+
+var RENO_NAMES = ["Original","Fresh Paint","New Kitchens","Smart Home","Luxury Finish","Landmark"];
+var RENO_REQ   = [5,10,20,35,50];           // units owned needed for each level
+function renoCost(prop, level){ return prop.baseCost * 8 * Math.pow(5, level); }
+
+var UPGRADES = [
+  { id:"u1",  icon:"\u{1F4F1}", name:"Online Listings",        cost:500,        desc:"Tap value x2. Tenants find you faster.",            tap:2 },
+  { id:"u2",  icon:"\u{1F527}", name:"Handyman on Call",       cost:4000,       desc:"All rent +25%. Fewer vacancy days.",                global:1.25 },
+  { id:"u3",  icon:"\u{1F4B3}", name:"Rent Collection App",    cost:20000,      desc:"Tap value x2. Rent day, automated.",                tap:2 },
+  { id:"u4",  icon:"\u{1F3E0}", name:"Section 8 Contracts",    cost:90000,      desc:"Cleveland & Pittsburgh rent x2. Guaranteed checks.", cities:["cleveland","pittsburgh"], cityMult:2 },
+  { id:"u5",  icon:"\u{1F6E0}\uFE0F", name:"In-House Maintenance", cost:450000,  desc:"All rent x1.5. Your own crew, your own prices.",    global:1.5 },
+  { id:"u6",  icon:"\u{1F91D}", name:"Leasing Team",           cost:2500000,    desc:"Tap value x3. Doors knocked for you.",              tap:3 },
+  { id:"u7",  icon:"\u{1F510}", name:"Smart Locks & Thermostats", cost:15000000, desc:"All rent x1.5. Charge for the tech.",              global:1.5 },
+  { id:"u8",  icon:"\u{1F3E2}", name:"Corporate Housing Deals",cost:90000000,   desc:"Atlanta & Phoenix rent x2. Companies pay top dollar.", cities:["atlanta","phoenix"], cityMult:2 },
+  { id:"u9",  icon:"\u2728",    name:"Luxury Brand",           cost:600000000,  desc:"All rent x2. Your name on the building.",           global:2 },
+  { id:"u10", icon:"\u{1F4C8}", name:"REIT Partnership",       cost:4000000000, desc:"All rent x2. Institutional money, retail hustle.",  global:2 },
+  { id:"u11", icon:"\u{1F310}", name:"National Property Group",cost:30000000000,desc:"Tap value x5 and all rent x1.5.",                   tap:5, global:1.5 },
+  { id:"u12", icon:"\u{1F451}", name:"Empire Management Co.",  cost:250000000000,desc:"All rent x3. You are the market now.",             global:3 }
+];
+
+var ACHIEVEMENTS = [
+  { id:"a1", icon:"\u{1F511}", name:"First Keys",        desc:"Own your first property",        test:function(s,d){return d.totalOwned>=1;} },
+  { id:"a2", icon:"\u{1F3D8}\uFE0F", name:"Small Portfolio", desc:"Own 10 properties",            test:function(s,d){return d.totalOwned>=10;} },
+  { id:"a3", icon:"\u{1F3D9}\uFE0F", name:"City Block",    desc:"Own 50 properties",              test:function(s,d){return d.totalOwned>=50;} },
+  { id:"a4", icon:"\u{1F306}", name:"Skyline",           desc:"Own 150 properties",             test:function(s,d){return d.totalOwned>=150;} },
+  { id:"a5", icon:"\u{1F528}", name:"First Renovation",  desc:"Renovate any property",          test:function(s,d){return d.totalReno>=1;} },
+  { id:"a6", icon:"\u{1F4B8}", name:"Rent Machine",      desc:"Reach $1,000/sec rent",          test:function(s,d){return d.rps>=1000;} },
+  { id:"a7", icon:"\u{1F680}", name:"Millionaire Landlord", desc:"Earn $1.00M in one run",     test:function(s,d){return s.lifetimeRun>=1e6;} },
+  { id:"a8", icon:"\u{1F3E6}", name:"First Refinance",   desc:"Refinance your portfolio",       test:function(s,d){return s.refinances>=1;} },
+  { id:"a9", icon:"\u{1F334}", name:"Miami Vice",        desc:"Unlock Miami",                   test:function(s,d){return s.lifetimeRun>=cityById.miami.unlock;} },
+  { id:"a10",icon:"\u{1F5FD}", name:"Empire State",      desc:"Unlock New York",                test:function(s,d){return s.lifetimeRun>=cityById.newyork.unlock;} },
+  { id:"a11",icon:"\u{1F44A}", name:"Door Knocker",      desc:"Tap collect 250 times",          test:function(s,d){return s.taps>=250;} },
+  { id:"a12",icon:"\u{1F947}", name:"Golden Key",        desc:"Grab 5 golden keys",             test:function(s,d){return s.goldenKeys>=5;} }
+];
+
+var GOALS = [
+  { text:"Own your first property",        reward:100,     test:function(s,d){return d.totalOwned>=1;},    progress:function(s,d){return [d.totalOwned,1];} },
+  { text:"Reach $25/sec in rent",          reward:1000,    test:function(s,d){return d.rps>=25;},        progress:function(s,d){return [d.rps,25];} },
+  { text:"Own 10 properties",              reward:5000,    test:function(s,d){return d.totalOwned>=10;},   progress:function(s,d){return [d.totalOwned,10];} },
+  { text:"Renovate a property (own 5 of one kind first)", reward:25000, test:function(s,d){return d.totalReno>=1;}, progress:function(s,d){return [d.totalReno,1];} },
+  { text:"Unlock Pittsburgh (earn $8.00K this run)", reward:50000, test:function(s){return s.lifetimeRun>=8000;}, progress:function(s){return [s.lifetimeRun,8000];} },
+  { text:"Reach $1,000/sec in rent",       reward:250000,  test:function(s,d){return d.rps>=1000;},      progress:function(s,d){return [d.rps,1000];} },
+  { text:"Own 50 properties",              reward:1000000, test:function(s,d){return d.totalOwned>=50;},  progress:function(s,d){return [d.totalOwned,50];} },
+  { text:"Refinance once (earn $1.00M this run)", reward:5000000, test:function(s){return s.refinances>=1;}, progress:function(s){return [s.lifetimeRun,1e6];} },
+  { text:"Unlock Miami",                   reward:1e12,    test:function(s){return s.lifetimeRun>=cityById.miami.unlock;}, progress:function(s){return [s.lifetimeRun,cityById.miami.unlock];} },
+  { text:"Own 150 properties",             reward:1e14,    test:function(s,d){return d.totalOwned>=150;}, progress:function(s,d){return [d.totalOwned,150];} },
+  { text:"Unlock New York",                reward:1e16,    test:function(s){return s.lifetimeRun>=cityById.newyork.unlock;}, progress:function(s){return [s.lifetimeRun,cityById.newyork.unlock];} }
+];
+
+/* ---------------- state ---------------- */
+function defaultState(){
+  return {
+    cash:250, lifetimeRun:0, lifetimeTotal:0, taps:0, goldenKeys:0,
+    owned:{}, reno:{}, upgrades:[], equityPoints:0, refinances:0,
+    achievements:[], goalIndex:0, removeAds:false,
+    boostMult:1, boostUntil:0, adCashReadyAt:0,
+    playSeconds:0, muted:false, lastSeen:Date.now()
+  };
+}
+var state = defaultState();
+var buyMode = 1;            // 1 | 10 | 100 | "max"
+var cityFilter = "all";
+var knownUnlocked = {};     // for interstitial-on-unlock detection
+CITIES.forEach(function(c){ knownUnlocked[c.id] = (c.unlock===0); });
+
+/* ---------------- formatting ---------------- */
+var SUFFIXES = ["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
+function fmt(n){
+  if (!isFinite(n)) return "$\u221E";
+  var sign = n<0 ? "-" : ""; n = Math.abs(n);
+  if (n < 10000) return sign + "$" + Math.floor(n).toLocaleString("en-US");
+  var tier = Math.floor(Math.log10(n)/3);
+  if (tier >= SUFFIXES.length) tier = SUFFIXES.length-1;
+  var v = n / Math.pow(10, tier*3);
+  var str = v>=100 ? v.toFixed(0) : (v>=10 ? v.toFixed(1) : v.toFixed(2));
+  return sign + "$" + str + SUFFIXES[tier];
+}
+function fmtNum(n){ return Math.floor(n).toLocaleString("en-US"); }
+function fmtTime(sec){
+  sec = Math.floor(sec);
+  if (sec < 60) return sec + "s";
+  if (sec < 3600) return Math.floor(sec/60) + "m " + (sec%60) + "s";
+  if (sec < 86400) return Math.floor(sec/3600) + "h " + Math.floor((sec%3600)/60) + "m";
+  return Math.floor(sec/86400) + "d " + Math.floor((sec%86400)/3600) + "h";
+}
+
+/* ---------------- derived values ---------------- */
+function upgradeMults(){
+  var m = { global:1, tap:1, city:{} };
+  state.upgrades.forEach(function(id){
+    var u = UPGRADES.filter(function(x){return x.id===id;})[0];
+    if (!u) return;
+    if (u.global) m.global *= u.global;
+    if (u.tap) m.tap *= u.tap;
+    if (u.cities) u.cities.forEach(function(c){ m.city[c] = (m.city[c]||1) * u.cityMult; });
+  });
+  return m;
+}
+function equityMult(){ return 1 + state.equityPoints * CONFIG.equityBonusPerPoint; }
+function boostActive(){ return Date.now() < state.boostUntil; }
+function currentBoost(){ return boostActive() ? state.boostMult : 1; }
+
+function propRentEach(prop, mults){
+  var lvl = state.reno[prop.id]||0;
+  return prop.baseRent * Math.pow(2,lvl) * (mults.city[prop.city]||1) * mults.global * equityMult();
+}
+function rentPerSec(){
+  var mults = upgradeMults(), total = 0;
+  PROPERTIES.forEach(function(p){
+    var n = state.owned[p.id]||0;
+    if (n) total += n * propRentEach(p, mults);
+  });
+  return total * currentBoost();
+}
+function tapValue(){
+  var mults = upgradeMults();
+  return (15 + rentPerSec()/currentBoost() * 0.25) * mults.tap;
+}
+function totalOwned(){
+  var t=0; for (var k in state.owned) t += state.owned[k]; return t;
+}
+function totalReno(){
+  var t=0; for (var k in state.reno) t += state.reno[k]; return t;
+}
+function buyCost(prop, n){
+  var owned = state.owned[prop.id]||0, g = CONFIG.costGrowth;
+  return prop.baseCost * Math.pow(g, owned) * (Math.pow(g,n)-1)/(g-1);
+}
+function maxAffordable(prop){
+  var owned = state.owned[prop.id]||0, g = CONFIG.costGrowth;
+  var first = prop.baseCost * Math.pow(g, owned);
+  if (state.cash < first) return 0;
+  var n = Math.floor(Math.log(state.cash*(g-1)/first + 1) / Math.log(g));
+  return Math.max(0, n);
+}
+function buyCountFor(prop){
+  if (buyMode === "max") return Math.max(1, maxAffordable(prop));
+  return buyMode;
+}
+function portfolioValue(){
+  var g = CONFIG.costGrowth, total = 0;
+  PROPERTIES.forEach(function(p){
+    var n = state.owned[p.id]||0;
+    if (n) total += p.baseCost * (Math.pow(g,n)-1)/(g-1);
+    var lvl = state.reno[p.id]||0;
+    for (var i=0;i<lvl;i++) total += renoCost(p,i);
+  });
+  return total;
+}
+function netWorth(){ return state.cash + portfolioValue(); }
+function cityUnlocked(city){ return state.lifetimeRun >= city.unlock; }
+function equityGain(){
+  if (state.lifetimeRun < 1e6) return 0;
+  return Math.floor(5 * Math.sqrt(state.lifetimeRun/1e6));
+}
+function derived(){
+  return { rps:rentPerSec(), totalOwned:totalOwned(), totalReno:totalReno() };
+}
+function addCash(amount){
+  state.cash += amount;
+  if (amount > 0){ state.lifetimeRun += amount; state.lifetimeTotal += amount; }
+}
+
+/* ---------------- sound (tiny, optional) ---------------- */
+var audioCtx = null;
+function beep(freq, dur){
+  if (state.muted) return;
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){ /* sound is decoration */ }
+}
+
+/* ---------------- toast & modal ---------------- */
+var $ = function(id){ return document.getElementById(id); };
+function toast(msg){
+  var box = $("toastBox"), el = document.createElement("div");
+  el.className = "toast"; el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 4200);
+  while (box.children.length > 3) box.firstChild.remove();
+}
+var modalOpen = false;
+function openModal(html){
+  $("modalBox").innerHTML = html;
+  $("overlay").classList.add("open");
+  modalOpen = true;
+}
+function closeModal(){
+  $("overlay").classList.remove("open");
+  $("modalBox").innerHTML = "";
+  modalOpen = false;
+}
+$("overlay").addEventListener("click", function(e){
+  if (e.target === $("overlay") && !$("overlay").dataset.locked) closeModal();
+});
+</script>
+<script>
+"use strict";
+/* ---------------- artwork (procedural SVG buildings) ---------------- */
+function buildingArt(prop, owned){
+  var city = cityById[prop.city];
+  var tier = PROPERTIES.filter(function(p){return p.city===prop.city;}).indexOf(prop);
+  var h = 34 + tier*12, w = 30 + tier*5, x = (64-w)/2, y = 64-h;
+  var wins = "";
+  var cols = 3 + tier, rows = 3 + tier*2, lit = Math.min(owned, cols*rows), idx = 0;
+  for (var r=0;r<rows;r++) for (var c=0;c<cols;c++){
+    var wx = x + 5 + c*((w-10)/cols), wy = y + 6 + r*((h-12)/rows);
+    wins += '<rect x="'+wx.toFixed(1)+'" y="'+wy.toFixed(1)+'" width="4.5" height="5.5" rx="1" fill="'+(idx<lit?"#ffd34d":"rgba(255,255,255,.45)")+'"/>';
+    idx++;
+  }
+  return '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">'
+    + '<rect width="64" height="64" fill="'+city.color+'" opacity="0.22"/>'
+    + '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+city.color+'"/>'
+    + '<rect x="'+(x-2)+'" y="'+(y-4)+'" width="'+(w+4)+'" height="5" rx="2" fill="'+city.color+'"/>'
+    + wins + '</svg>';
+}
+function renderSkyline(){
+  var owned = totalOwned();
+  var palette = ["#2a6f97","#3d8bfd","#06b98a","#e07a5f","#9b5de5","#00b4d8","#f4a261","#ffb703"];
+  var unlockedCount = CITIES.filter(cityUnlocked).length;
+  var seed = 7, buildings = "", litBudget = Math.min(owned*2, 220);
+  function rnd(){ seed = (seed*16807) % 2147483647; return seed/2147483647; }
+  var x = -6;
+  while (x < 380){
+    var w = 26 + rnd()*30;
+    var maxH = 60 + unlockedCount*13;
+    var h = 42 + rnd()*maxH;
+    var color = palette[Math.floor(rnd()*palette.length)];
+    var y = 190 - h;
+    buildings += '<rect x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'" width="'+w.toFixed(0)+'" height="'+h.toFixed(0)+'" rx="3" fill="'+color+'"/>';
+    for (var wy=y+8; wy<182; wy+=11){
+      for (var wx=x+5; wx<x+w-6; wx+=10){
+        var lit = litBudget > 0 && rnd() > 0.45;
+        if (lit) litBudget--;
+        buildings += '<rect x="'+wx.toFixed(0)+'" y="'+wy.toFixed(0)+'" width="5" height="6" rx="1" fill="'+(lit?"#ffd34d":"rgba(255,255,255,.35)")+'"/>';
+      }
+    }
+    x += w + 4 + rnd()*8;
+  }
+  $("skylineArt").innerHTML =
+    '<svg viewBox="0 0 372 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+    + buildings
+    + '<rect x="0" y="184" width="372" height="6" fill="#2f9e6e"/></svg>';
+}
+
+/* ---------------- rendering ---------------- */
+function renderHeader(){
+  $("cashAmount").textContent = fmt(state.cash);
+  $("rentRate").textContent = fmt(rentPerSec()) + "/sec";
+  $("netWorth").textContent = fmt(netWorth());
+  $("equityPill").textContent = "Equity bonus +" + Math.round(state.equityPoints*CONFIG.equityBonusPerPoint*100) + "%";
+  $("tapValueLabel").textContent = "+" + fmt(tapValue()) + " per tap";
+  var bb = $("boostBanner");
+  if (boostActive()){
+    bb.classList.add("on");
+    bb.textContent = state.boostMult + "x rent \u00B7 " + fmtTime((state.boostUntil-Date.now())/1000) + " left";
+  } else bb.classList.remove("on");
+}
+function renderGoal(){
+  var g = GOALS[state.goalIndex];
+  if (!g){ $("goalText").innerHTML = "<b>All goals complete.</b> You are the market."; $("goalBar").style.width = "100%"; return; }
+  var p = g.progress(state, derived());
+  var pct = Math.min(100, p[1] > 0 ? (p[0]/p[1]*100) : 0);
+  $("goalText").innerHTML = "<b>" + g.text + "</b> &mdash; reward " + fmt(g.reward);
+  $("goalBar").style.width = pct.toFixed(1) + "%";
+}
+function renderCityChips(){
+  var html = '<button class="chip' + (cityFilter==="all"?" active":"") + '" data-city="all">All cities</button>';
+  CITIES.forEach(function(c){
+    var un = cityUnlocked(c);
+    html += '<button class="chip' + (cityFilter===c.id?" active":"") + (un?"":" locked-chip") + '" data-city="' + c.id + '">'
+      + (un ? "" : "\u{1F512} ") + c.name + '</button>';
+  });
+  $("cityChips").innerHTML = html;
+}
+function renderProperties(){
+  var mults = upgradeMults(), html = "";
+  CITIES.forEach(function(city){
+    if (cityFilter !== "all" && cityFilter !== city.id) return;
+    var props = PROPERTIES.filter(function(p){return p.city===city.id;});
+    var cityRent = props.reduce(function(sum,p){ return sum + (state.owned[p.id]||0)*propRentEach(p,mults); },0) * currentBoost();
+    html += '<div class="city-head"><h2>' + city.name + '</h2><span class="city-note">' + city.note + '</span>'
+      + (cityRent>0 ? '<span class="city-rent">' + fmt(cityRent) + '/sec</span>' : '') + '</div>';
+    if (!cityUnlocked(city)){
+      var pct = Math.min(100, state.lifetimeRun/city.unlock*100);
+      html += '<div class="locked-card"><h3>\u{1F512} ' + city.name + ' is locked</h3>'
+        + '<p>Earn ' + fmt(city.unlock) + ' this run to unlock &mdash; you are at ' + fmt(state.lifetimeRun) + '.</p>'
+        + '<div class="progress"><div style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+      return;
+    }
+    html += '<div class="prop-grid">';
+    props.forEach(function(p){
+      var owned = state.owned[p.id]||0, lvl = state.reno[p.id]||0;
+      var count = buyCountFor(p), cost = buyCost(p, count);
+      var each = propRentEach(p, mults) * currentBoost();
+      var pips = "";
+      for (var i=0;i<5;i++) pips += '<span class="pip' + (i<lvl?" on":"") + '"></span>';
+      var renoHtml;
+      if (lvl >= 5){
+        renoHtml = '<button class="reno-btn" disabled>Landmark<small>fully renovated</small></button>';
+      } else if (owned < RENO_REQ[lvl]){
+        renoHtml = '<button class="reno-btn" disabled>Renovate<small>own ' + RENO_REQ[lvl] + ' to unlock</small></button>';
+      } else {
+        var rc = renoCost(p, lvl);
+        renoHtml = '<button class="reno-btn" data-action="reno" data-id="' + p.id + '" data-cost="' + rc + '">'
+          + 'Renovate: ' + RENO_NAMES[lvl+1] + '<small>' + fmt(rc) + ' &middot; rent x2</small></button>';
+      }
+      html += '<article class="prop-card">'
+        + '<div class="prop-top"><div class="prop-art">' + buildingArt(p, owned) + '</div>'
+        + '<div><div class="prop-name">' + p.name + '</div><div class="prop-city">' + city.name + '</div></div>'
+        + '<div class="owned-badge"><div class="n">' + owned + '</div><div class="t">owned</div></div></div>'
+        + '<div class="prop-stats">Rent <b>' + fmt(each) + '/sec</b> each'
+        + (owned ? ' &middot; <b>' + fmt(each*owned) + '/sec</b> total' : '')
+        + '<br>Next unit ' + fmt(buyCost(p,1)) + '</div>'
+        + '<div class="reno-row"><span>' + RENO_NAMES[lvl] + '</span><span class="pips">' + pips + '</span></div>'
+        + '<div class="card-actions">'
+        + '<button class="buy-btn" data-action="buy" data-id="' + p.id + '" data-cost="' + cost + '">Buy x' + count
+        + '<small>' + fmt(cost) + '</small></button>'
+        + renoHtml
+        + '</div></article>';
+    });
+    html += '</div>';
+  });
+  $("propertyList").innerHTML = html;
+  updateAffordability();
+}
+function renderUpgrades(){
+  var html = "";
+  UPGRADES.forEach(function(u){
+    var owned = state.upgrades.indexOf(u.id) >= 0;
+    html += '<div class="upgrade-card' + (owned?" owned":"") + '">'
+      + '<div class="upgrade-ico" aria-hidden="true">' + u.icon + '</div>'
+      + '<div><h3>' + u.name + '</h3><p>' + u.desc + '</p></div>'
+      + '<div class="upgrade-buy">'
+      + (owned
+          ? '<button class="plain-btn" disabled>Owned \u2713</button>'
+          : '<button class="buy-btn" style="padding:11px 18px" data-action="upgrade" data-id="' + u.id + '" data-cost="' + u.cost + '">Buy<small>' + fmt(u.cost) + '</small></button>')
+      + '</div></div>';
+  });
+  $("upgradeList").innerHTML = html;
+  updateAffordability();
+}
+function renderRefinance(){
+  var gain = equityGain();
+  $("refiLifetime").textContent = fmt(state.lifetimeRun);
+  $("refiGain").textContent = "+" + gain;
+  $("refiBonus").textContent = "+" + Math.round(state.equityPoints*CONFIG.equityBonusPerPoint*100) + "%";
+  $("refiBar").style.width = Math.min(100, state.lifetimeRun/1e6*100).toFixed(1) + "%";
+  $("refinanceBtn").disabled = gain < 1;
+  $("refiHint").textContent = gain < 1
+    ? "Earn " + fmt(1e6) + " this run to unlock your first refinance (" + fmt(state.lifetimeRun) + " so far)."
+    : "Refinancing now banks " + gain + " equity points. Pushing further banks more \u2014 points grow with the square root of earnings.";
+}
+function renderStats(){
+  var items = [
+    [fmt(netWorth()), "Net worth"], [fmt(rentPerSec())+"/sec", "Rent income"],
+    [fmtNum(totalOwned()), "Properties owned"],
+    [CITIES.filter(cityUnlocked).length + " / " + CITIES.length, "Cities unlocked"],
+    [fmt(state.lifetimeRun), "Earned this run"], [fmt(state.lifetimeTotal), "Earned all time"],
+    [fmtNum(state.equityPoints), "Equity points"], [fmtNum(state.refinances), "Refinances"],
+    [fmt(tapValue()), "Per tap"], [fmtNum(state.taps), "Taps"],
+    [fmtNum(state.goldenKeys), "Golden keys"], [fmtTime(state.playSeconds), "Time played"]
+  ];
+  $("statsGrid").innerHTML = items.map(function(it){
+    return '<div class="stat-box"><div class="v">' + it[0] + '</div><div class="t">' + it[1] + '</div></div>';
+  }).join("");
+  $("achList").innerHTML = ACHIEVEMENTS.map(function(a){
+    var got = state.achievements.indexOf(a.id) >= 0;
+    return '<div class="ach' + (got?"":" locked") + '"><div class="ico" aria-hidden="true">' + (got?a.icon:"\u{1F512}") + '</div>'
+      + '<div><h4>' + a.name + '</h4><p>' + a.desc + (got?" \u00B7 done":"") + '</p></div></div>';
+  }).join("");
+}
+function renderAdState(){
+  $("bannerAd").style.display = state.removeAds ? "none" : "";
+  var btn = $("removeAdsBtn");
+  btn.textContent = state.removeAds ? "Ads removed \u2713" : "Remove Ads \u00B7 " + CONFIG.removeAdsPrice;
+  updateAdLabels();
+}
+function instantCashReward(){
+  return Math.max(500, rentPerSec()*900, tapValue()*50);
+}
+function updateAdLabels(){
+  $("adBoostSub").textContent = boostActive()
+    ? "Active \u00B7 " + fmtTime((state.boostUntil-Date.now())/1000) + " left"
+    : (state.removeAds ? "Instant claim (ads removed)" : "Watch a short ad");
+  var wait = state.adCashReadyAt - Date.now();
+  $("adCashSub").textContent = wait > 0
+    ? "Ready in " + fmtTime(wait/1000)
+    : fmt(instantCashReward()) + (state.removeAds ? " \u00B7 instant claim" : " \u00B7 watch a short ad");
+  $("adCashBtn").disabled = wait > 0;
+}
+function updateAffordability(){
+  var btns = document.querySelectorAll("[data-cost]");
+  for (var i=0;i<btns.length;i++){
+    btns[i].disabled = state.cash < parseFloat(btns[i].dataset.cost);
+  }
+}
+function renderAll(){
+  renderHeader(); renderGoal(); renderSkyline(); renderCityChips();
+  renderProperties(); renderUpgrades(); renderRefinance(); renderStats(); renderAdState();
+  $("muteBtn").textContent = state.muted ? "\u{1F507}" : "\u{1F50A}";
+}
+
+/* ---------------- progress: goals, achievements, unlocks ---------------- */
+function checkProgress(){
+  var guard = 0, changed = false;
+  while (guard++ < 25){
+    var d = derived(), progressed = false;
+    var g = GOALS[state.goalIndex];
+    if (g && g.test(state, d)){
+      state.goalIndex++;
+      addCash(g.reward);
+      toast("\u{1F3AF} Goal complete: " + g.text + "  +" + fmt(g.reward));
+      beep(880, 0.18);
+      progressed = true; changed = true;
+    }
+    ACHIEVEMENTS.forEach(function(a){
+      if (state.achievements.indexOf(a.id) < 0 && a.test(state, derived())){
+        state.achievements.push(a.id);
+        toast(a.icon + " Achievement: " + a.name);
+        changed = true;
+      }
+    });
+    if (!progressed) break;
+  }
+  CITIES.forEach(function(c){
+    if (!knownUnlocked[c.id] && cityUnlocked(c)){
+      knownUnlocked[c.id] = true;
+      toast("\u{1F389} " + c.name + " unlocked!");
+      beep(1046, 0.25);
+      renderCityChips(); renderProperties(); renderSkyline();
+      changed = true;
+      if (!state.removeAds && !modalOpen) setTimeout(showInterstitial, 600);
+    }
+  });
+  if (changed){ renderGoal(); renderStats(); renderHeader(); }
+}
+</script>
+<script>
+"use strict";
+/* ---------------- ads (simulated placements) ----------------
+   In the wrapped app, replace the bodies of showRewardedAd /
+   showInterstitial with the AdMob plugin calls using the unit
+   IDs in CONFIG, then set CONFIG.simulatedAds = false.       */
+function adCreativeHtml(title, sub){
+  return '<div class="ad-creative"><div class="ad-house" aria-hidden="true">\u{1F3E1}</div>'
+    + '<h3>' + title + '</h3><p>' + sub + '</p></div>';
+}
+function showRewardedAd(rewardLabel, onReward){
+  if (state.removeAds){
+    onReward();
+    toast("Ads removed \u2014 reward claimed instantly.");
+    return;
+  }
+  if (!CONFIG.simulatedAds){ onReward(); return; } /* real SDK hooks in here */
+  var secs = CONFIG.simulatedAdSeconds;
+  openModal(
+    '<h2>Rewarded ad</h2><p>Simulated placement &mdash; in the live app this is a real rewarded video (AdMob on mobile, H5 rewarded on web).</p>'
+    + adCreativeHtml("Your Ad Here", "Reward: " + rewardLabel)
+    + '<div class="ad-progress"><div id="adBar"></div></div>'
+    + '<p id="adCountdown">Reward in ' + secs + 's\u2026</p>'
+    + '<div class="btn-row"><button class="plain-btn primary" id="adClaimBtn">Claim reward</button></div>'
+  );
+  $("overlay").dataset.locked = "1";
+  var started = Date.now();
+  var timer = setInterval(function(){
+    var elapsed = (Date.now()-started)/1000;
+    var bar = $("adBar"), cd = $("adCountdown"), btn = $("adClaimBtn");
+    if (!bar){ clearInterval(timer); return; }
+    bar.style.width = Math.min(100, elapsed/secs*100) + "%";
+    if (elapsed >= secs){
+      clearInterval(timer);
+      cd.textContent = "Reward earned!";
+      btn.disabled = false;
+    } else {
+      cd.textContent = "Reward in " + Math.ceil(secs-elapsed) + "s\u2026";
+    }
+  }, 100);
+  $("adClaimBtn").addEventListener("click", function(){
+    /* Check elapsed time directly, not just the interval, so a throttled
+       background timer can never strand the reward. */
+    var elapsed = (Date.now()-started)/1000;
+    if (elapsed < secs){
+      var cd = $("adCountdown");
+      if (cd) cd.textContent = "Reward in " + Math.ceil(secs-elapsed) + "s\u2026";
+      return;
+    }
+    clearInterval(timer);
+    delete $("overlay").dataset.locked;
+    closeModal();
+    onReward();
+  });
+}
+function showInterstitial(){
+  if (state.removeAds || modalOpen) return;
+  if (!CONFIG.simulatedAds) return; /* real SDK hooks in here */
+  openModal(
+    '<h2>Interstitial ad</h2><p>Simulated placement &mdash; shown only at natural breaks (city unlock, refinance), never mid-tap.</p>'
+    + adCreativeHtml("Your Ad Here", "Full-screen placement")
+    + '<div class="btn-row"><button class="plain-btn" id="adCloseBtn">Close in 3s</button></div>'
+  );
+  $("overlay").dataset.locked = "1";
+  var started = Date.now();
+  var timer = setInterval(function(){
+    var btn = $("adCloseBtn");
+    if (!btn){ clearInterval(timer); return; }
+    var left = 3 - Math.floor((Date.now()-started)/1000);
+    if (left <= 0){ clearInterval(timer); btn.textContent = "Close ad"; }
+    else btn.textContent = "Close in " + left + "s";
+  }, 250);
+  $("adCloseBtn").addEventListener("click", function(){
+    var left = 3 - Math.floor((Date.now()-started)/1000);
+    if (left > 0){ this.textContent = "Close in " + left + "s"; return; }
+    clearInterval(timer);
+    delete $("overlay").dataset.locked;
+    closeModal();
+  });
+}
+
+/* ---------------- offline earnings ---------------- */
+function offlineAmount(seconds){
+  var capped = Math.min(seconds, CONFIG.offlineCapHours*3600);
+  return (rentPerSec()/currentBoost()) * capped * CONFIG.offlineRate;
+}
+function showOffline(seconds){
+  var amount = offlineAmount(seconds);
+  if (amount < 1){
+    toast("No rent banked yet \u2014 buy a property first, then time away pays you.");
+    return;
+  }
+  openModal(
+    '<h2>Welcome back, landlord</h2>'
+    + '<p>Your tenants kept paying for ' + fmtTime(Math.min(seconds, CONFIG.offlineCapHours*3600))
+    + ' while you were away (offline rent pays ' + Math.round(CONFIG.offlineRate*100) + '%, capped at '
+    + CONFIG.offlineCapHours + ' hours).</p>'
+    + '<div class="big-amount">' + fmt(amount) + '</div>'
+    + '<div class="btn-row">'
+    + '<button class="plain-btn primary" id="offlineClaimBtn">Collect ' + fmt(amount) + '</button>'
+    + '<button class="plain-btn" id="offlineDoubleBtn">\u{1F4FA} Watch ad: collect ' + fmt(amount*2) + '</button>'
+    + '</div>'
+  );
+  $("offlineClaimBtn").addEventListener("click", function(){
+    closeModal(); addCash(amount); beep(784,0.2); renderAll(); checkProgress();
+    toast("Collected " + fmt(amount) + " in offline rent.");
+  });
+  $("offlineDoubleBtn").addEventListener("click", function(){
+    closeModal();
+    showRewardedAd("double offline earnings", function(){
+      addCash(amount*2); beep(988,0.25); renderAll(); checkProgress();
+      toast("Collected " + fmt(amount*2) + " in offline rent (doubled).");
+    });
+  });
+}
+
+/* ---------------- core actions ---------------- */
+$("collectBtn").addEventListener("click", function(e){
+  var value = tapValue();
+  addCash(value);
+  state.taps++;
+  beep(620 + Math.random()*120, 0.07);
+  var plus = document.createElement("span");
+  plus.className = "float-plus";
+  plus.textContent = "+" + fmt(value);
+  var rect = this.getBoundingClientRect();
+  var x = (e.clientX ? e.clientX - rect.left : rect.width/2) - 24;
+  plus.style.left = Math.max(8, Math.min(rect.width-70, x)) + "px";
+  plus.style.top = "-6px";
+  this.appendChild(plus);
+  setTimeout(function(){ plus.remove(); }, 950);
+  renderHeader(); renderGoal(); updateAffordability();
+  if (state.taps % 10 === 0) checkProgress();
+});
+
+$("propertyList").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-action]");
+  if (!btn || btn.disabled) return;
+  var prop = propById[btn.dataset.id];
+  if (btn.dataset.action === "buy"){
+    var count = buyCountFor(prop), cost = buyCost(prop, count);
+    if (state.cash < cost) return;
+    state.cash -= cost;
+    state.owned[prop.id] = (state.owned[prop.id]||0) + count;
+    beep(523, 0.12);
+    toast("Bought " + count + " \u00D7 " + prop.name + " in " + cityById[prop.city].name);
+    renderAll(); checkProgress();
+  } else if (btn.dataset.action === "reno"){
+    var lvl = state.reno[prop.id]||0, rcost = renoCost(prop, lvl);
+    if (state.cash < rcost || lvl >= 5) return;
+    state.cash -= rcost;
+    state.reno[prop.id] = lvl + 1;
+    beep(740, 0.16);
+    toast(prop.name + " renovated: " + RENO_NAMES[lvl+1] + " \u2014 rent doubled!");
+    renderAll(); checkProgress();
+  }
+});
+$("upgradeList").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-action='upgrade']");
+  if (!btn || btn.disabled) return;
+  var u = UPGRADES.filter(function(x){return x.id===btn.dataset.id;})[0];
+  if (!u || state.cash < u.cost || state.upgrades.indexOf(u.id) >= 0) return;
+  state.cash -= u.cost;
+  state.upgrades.push(u.id);
+  beep(659, 0.16);
+  toast("Upgrade bought: " + u.name);
+  renderAll(); checkProgress();
+});
+$("buyModeSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-mode]");
+  if (!btn) return;
+  buyMode = btn.dataset.mode === "max" ? "max" : parseInt(btn.dataset.mode, 10);
+  var all = $("buyModeSeg").querySelectorAll("button");
+  all.forEach(function(b){ b.classList.toggle("active", b === btn); });
+  renderProperties();
+});
+$("cityChips").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-city]");
+  if (!btn) return;
+  cityFilter = btn.dataset.city;
+  renderCityChips(); renderProperties();
+});
+document.querySelectorAll(".tab-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.toggle("active", b===btn); });
+    document.querySelectorAll(".tab-page").forEach(function(p){
+      p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab);
+    });
+    if (btn.dataset.tab === "refinance") renderRefinance();
+    if (btn.dataset.tab === "stats") renderStats();
+    if (btn.dataset.tab === "upgrades") renderUpgrades();
+    if (btn.dataset.tab === "properties") renderProperties();
+  });
+});
+$("muteBtn").addEventListener("click", function(){
+  state.muted = !state.muted;
+  this.textContent = state.muted ? "\u{1F507}" : "\u{1F50A}";
+  if (!state.muted) beep(660, 0.1);
+});
+
+/* ---------------- boost / cash ad buttons ---------------- */
+$("adBoostBtn").addEventListener("click", function(){
+  if (boostActive()){ toast("Boost already running \u2014 " + fmtTime((state.boostUntil-Date.now())/1000) + " left."); return; }
+  showRewardedAd("2x rent for 2 minutes", function(){
+    state.boostMult = 2;
+    state.boostUntil = Date.now() + 120000;
+    beep(880, 0.2);
+    toast("\u{1F525} 2x rent for 2 minutes!");
+    renderAll();
+  });
+});
+$("adCashBtn").addEventListener("click", function(){
+  if (Date.now() < state.adCashReadyAt) return;
+  var reward = instantCashReward();
+  showRewardedAd(fmt(reward) + " instant cash", function(){
+    addCash(reward);
+    state.adCashReadyAt = Date.now() + 5*60000;
+    beep(784, 0.2);
+    toast("+" + fmt(reward) + " instant cash.");
+    renderAll(); checkProgress();
+  });
+});
+
+/* ---------------- remove ads (simulated IAP) ---------------- */
+$("removeAdsBtn").addEventListener("click", function(){
+  if (state.removeAds){
+    openModal('<h2>Ads removed \u2713</h2><p>Banner and interstitial ads are off, and rewarded boosts claim instantly. '
+      + 'In the live app this purchase restores automatically from your store account.</p>'
+      + '<div class="btn-row"><button class="plain-btn primary" onclick="closeModal()">Back to the empire</button></div>');
+    return;
+  }
+  openModal(
+    '<h2>Remove Ads &mdash; ' + CONFIG.removeAdsPrice + '</h2>'
+    + '<p>One purchase, forever: no banner, no interstitials, and every rewarded boost (2x rent, instant cash, '
+    + 'double offline earnings) claims instantly with no video.</p>'
+    + '<p>This demo simulates the store sheet. In the App Store / Google Play build this button opens the real '
+    + 'purchase for product <b>' + CONFIG.removeAdsProductId + '</b> &mdash; no charge happens here.</p>'
+    + '<div class="btn-row">'
+    + '<button class="plain-btn primary" id="simulateBuyBtn">Simulate purchase</button>'
+    + '<button class="plain-btn" onclick="closeModal()">Not now</button></div>'
+  );
+  $("simulateBuyBtn").addEventListener("click", function(){
+    state.removeAds = true;
+    closeModal();
+    renderAll();
+    toast("Ads removed. Enjoy the quiet empire.");
+  });
+});
+
+/* ---------------- refinance (prestige) ---------------- */
+$("refinanceBtn").addEventListener("click", function(){
+  var gain = equityGain();
+  if (gain < 1) return;
+  var after = Math.round((state.equityPoints+gain)*CONFIG.equityBonusPerPoint*100);
+  openModal(
+    '<h2>Refinance &amp; rebuild?</h2>'
+    + '<p>You sell the portfolio and start again with $250 in Cleveland. Properties, renovations and upgrades reset.</p>'
+    + '<div class="big-amount">+' + gain + ' equity points</div>'
+    + '<p>Permanent rent bonus becomes <b>+' + after + '%</b> on every future run.</p>'
+    + '<div class="btn-row">'
+    + '<button class="plain-btn primary" id="confirmRefiBtn">Refinance now</button>'
+    + '<button class="plain-btn" onclick="closeModal()">Keep building</button></div>'
+  );
+  $("confirmRefiBtn").addEventListener("click", function(){
+    var keep = {
+      equityPoints: state.equityPoints + gain,
+      refinances: state.refinances + 1,
+      lifetimeTotal: state.lifetimeTotal,
+      achievements: state.achievements,
+      goalIndex: state.goalIndex,
+      removeAds: state.removeAds,
+      muted: state.muted,
+      taps: state.taps,
+      goldenKeys: state.goldenKeys,
+      playSeconds: state.playSeconds
+    };
+    state = defaultState();
+    Object.assign(state, keep);
+    CITIES.forEach(function(c){ knownUnlocked[c.id] = (c.unlock===0); });
+    cityFilter = "all";
+    closeModal();
+    renderAll(); checkProgress();
+    beep(1046, 0.3);
+    toast("\u{1F3E6} Refinanced! +" + gain + " equity points \u2014 rent bonus now +" + after + "%.");
+    if (!state.removeAds) setTimeout(showInterstitial, 800);
+  });
+});
+
+/* ---------------- golden key event ---------------- */
+function scheduleGoldenKey(first){
+  var delay = first ? 25000 : 70000 + Math.random()*60000;
+  setTimeout(spawnGoldenKey, delay);
+}
+function spawnGoldenKey(){
+  if (document.querySelector(".golden-key")){ scheduleGoldenKey(false); return; }
+  var key = document.createElement("button");
+  key.className = "golden-key";
+  key.textContent = "\u{1F511}";
+  key.setAttribute("aria-label", "Golden key bonus");
+  key.style.left = (8 + Math.random()*72) + "%";
+  key.style.top = (12 + Math.random()*52) + "%";
+  $("skylineBox").appendChild(key);
+  var expire = setTimeout(function(){ key.remove(); scheduleGoldenKey(false); }, 12000);
+  key.addEventListener("click", function(){
+    clearTimeout(expire);
+    key.remove();
+    state.goldenKeys++;
+    beep(1175, 0.22);
+    if (rentPerSec() > 0 && Math.random() < 0.5){
+      var cash = Math.max(tapValue()*30, rentPerSec()*300);
+      addCash(cash);
+      toast("\u{1F511} Golden key! +" + fmt(cash) + " from a tenant who paid a year upfront.");
+    } else {
+      state.boostMult = 3;
+      state.boostUntil = Date.now() + 30000;
+      toast("\u{1F511} Golden key! 3x rent for 30 seconds.");
+    }
+    renderAll(); checkProgress();
+    scheduleGoldenKey(false);
+  });
+}
+
+/* ---------------- save / restore ---------------- */
+function exportSave(){
+  state.lastSeen = Date.now();
+  var code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  $("saveCode").value = code;
+  return code;
+}
+$("exportBtn").addEventListener("click", function(){
+  exportSave();
+  toast("Save code exported \u2014 copy it somewhere safe.");
+});
+$("copySaveBtn").addEventListener("click", function(){
+  var code = $("saveCode").value.trim() || exportSave();
+  function done(){ toast("Save code copied."); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done, function(){
+      $("saveCode").select(); document.execCommand("copy"); done();
+    });
+  } else {
+    $("saveCode").select(); document.execCommand("copy"); done();
+  }
+});
+$("downloadSaveBtn").addEventListener("click", function(){
+  var code = exportSave();
+  var blob = new Blob([code], {type:"text/plain"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "landlord-tycoon-save.txt";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+});
+$("importBtn").addEventListener("click", function(){
+  var code = $("saveCode").value.trim();
+  if (!code){ toast("Paste a save code first."); return; }
+  try{
+    var parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
+    if (!parsed || typeof parsed !== "object" || typeof parsed.cash !== "number") throw new Error("bad save");
+    var fresh = defaultState();
+    Object.keys(fresh).forEach(function(k){
+      if (parsed[k] !== undefined) fresh[k] = parsed[k];
+    });
+    var awaySeconds = Math.max(0, (Date.now() - (parsed.lastSeen||Date.now()))/1000);
+    state = fresh;
+    CITIES.forEach(function(c){ knownUnlocked[c.id] = cityUnlocked(c); });
+    cityFilter = "all";
+    renderAll(); checkProgress();
+    toast("Save restored. Welcome back, landlord.");
+    if (awaySeconds > 60 && offlineAmount(awaySeconds) >= 1){
+      setTimeout(function(){ showOffline(awaySeconds); }, 500);
+    }
+  }catch(e){
+    toast("That save code could not be read \u2014 check you copied the whole thing.");
+  }
+});
+$("resetBtn").addEventListener("click", function(){
+  openModal(
+    '<h2>Reset the empire?</h2><p>Everything goes: properties, equity points, achievements. '
+    + 'Your Remove Ads purchase is kept. This cannot be undone.</p>'
+    + '<div class="btn-row">'
+    + '<button class="plain-btn danger" id="confirmResetBtn">Reset everything</button>'
+    + '<button class="plain-btn" onclick="closeModal()">Cancel</button></div>'
+  );
+  $("confirmResetBtn").addEventListener("click", function(){
+    var keepAds = state.removeAds, keepMuted = state.muted;
+    state = defaultState();
+    state.removeAds = keepAds; state.muted = keepMuted;
+    CITIES.forEach(function(c){ knownUnlocked[c.id] = (c.unlock===0); });
+    cityFilter = "all";
+    closeModal();
+    renderAll();
+    toast("Fresh start in Cleveland with $250.");
+  });
+});
+
+/* ---------------- blueprint test buttons ---------------- */
+$("simulateOfflineBtn").addEventListener("click", function(){ showOffline(2*3600); });
+$("simulateInterstitialBtn").addEventListener("click", function(){
+  if (state.removeAds) toast("Ads are removed, so no interstitial would show.");
+  else showInterstitial();
+});
+
+/* ---------------- idle loop & away detection ---------------- */
+var lastTick = Date.now(), tickCount = 0, wasBoost = false;
+setInterval(function(){
+  var now = Date.now();
+  var dt = Math.min(1, (now - lastTick)/1000);   /* cap: away time pays via offline modal, not double */
+  lastTick = now;
+  if (dt > 0){
+    var earned = rentPerSec() * dt;
+    if (earned > 0){
+      state.cash += earned;
+      state.lifetimeRun += earned;
+      state.lifetimeTotal += earned;
+    }
+    state.playSeconds += dt;
+  }
+  renderHeader();
+  updateAffordability();
+  var boosting = boostActive();
+  if (wasBoost && !boosting){ renderProperties(); updateAdLabels(); }
+  wasBoost = boosting;
+  if (++tickCount % 10 === 0){
+    renderGoal();
+    updateAdLabels();
+    checkProgress();
+    if ($("tab-refinance").classList.contains("active")) renderRefinance();
+    if ($("tab-stats").classList.contains("active")) renderStats();
+  }
+}, 100);
+
+var hiddenAt = null;
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden){
+    hiddenAt = Date.now();
+    state.lastSeen = hiddenAt;
+  } else if (hiddenAt){
+    var away = (Date.now() - hiddenAt)/1000;
+    hiddenAt = null;
+    lastTick = Date.now();
+    if (away > 60 && !modalOpen && offlineAmount(away) >= 1) showOffline(away);
+  }
+});
+
+/* ---------------- init ---------------- */
+renderAll();
+scheduleGoldenKey(true);
+setTimeout(function(){
+  toast("Tap Knock & Collect, then buy your first Studio Condo for $100.");
+}, 700);
+</script>
+</body>
+</html>

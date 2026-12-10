@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>Social Security Claiming Age Calculator — 62 vs Full Retirement vs 70</title>
+<meta content="Compare claiming Social Security at 62, full retirement age, and 70: monthly checks, lifetime payout, break-even ages, and a shareable result card. Built on SSA public tables." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&amp;family=Public+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --bg:#eef1f5; --panel:#ffffff; --panel2:#f6f8fb; --ink:#16233c; --muted:#55637a;
+    --line:#d7dee9; --navy:#16233c; --navy-ink:#f2f5fa;
+    --c62:#5b7fa6; --cfra:#0e7c6b; --c70:#b97a12;
+    --accent:#0e7c6b; --accent-ink:#ffffff; --good:#0e7c6b; --warn:#9a5b00;
+    --shadow:0 10px 30px rgba(22,35,60,.10);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1320; --panel:#16203a; --panel2:#1b2745; --ink:#e9eef7; --muted:#a7b4ca;
+      --line:#2b3a5c; --navy:#0a101e; --navy-ink:#eef2fa;
+      --c62:#8fb0d4; --cfra:#3ec9ae; --c70:#e8b34b;
+      --accent:#12876f; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55; font-size:16px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,select,input{min-height:40px;font:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--c70);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+
+  /* ---------- hero ---------- */
+  .hero{background:var(--navy);color:var(--navy-ink);padding:38px 0 30px}
+  .hero .tag{display:inline-block;border:1px solid rgba(255,255,255,.35);border-radius:999px;
+    padding:3px 12px;font-size:.8rem;font-weight:600;letter-spacing:.02em}
+  .hero h1{font-family:"Newsreader",Georgia,serif;font-weight:700;
+    font-size:clamp(2rem,5.2vw,3.4rem);line-height:1.08;margin:14px 0 10px;max-width:16em}
+  .hero p.lede{max-width:44em;margin:0 0 20px;color:#c9d4e8;font-size:1.05rem}
+  .hero p.lede strong{color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+    border-radius:12px;padding:10px 14px;min-width:150px}
+  .chip .n{font-size:1.3rem;font-weight:800;line-height:1.15}
+  .chip .l{font-size:.78rem;color:#b9c6dc}
+  .snapshot{margin-top:16px;font-size:.83rem;color:#9fb0ca}
+
+  /* ---------- layout ---------- */
+  main{padding:26px 0 10px}
+  .calc{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+  @media (max-width:900px){ .calc{grid-template-columns:1fr} }
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px}
+  .panel h2{margin:0 0 4px;font-size:1.15rem}
+  .panel .sub{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+  .inputs{position:sticky;top:14px}
+  @media (max-width:900px){ .inputs{position:static} }
+
+  .field{margin-bottom:18px}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    font-weight:700;font-size:.92rem;margin-bottom:6px}
+  .field label .val{font-weight:800;color:var(--accent);white-space:nowrap}
+  .field .hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+  select,input[type=number]{width:100%;padding:9px 12px;border:1px solid var(--line);
+    border-radius:10px;background:var(--panel2);color:var(--ink)}
+  input[type=range]{width:100%;accent-color:var(--accent);height:40px;margin:0}
+  .money-row{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center}
+  .preset-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .preset{border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:999px;padding:8px 14px;font-size:.85rem;font-weight:600;min-height:40px}
+  .preset[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  /* ---------- verdict + cards ---------- */
+  .verdict{background:var(--navy);color:var(--navy-ink);border-radius:var(--radius);
+    padding:20px 22px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .verdict .big{font-family:"Newsreader",Georgia,serif;font-size:clamp(1.35rem,3vw,1.8rem);
+    font-weight:700;line-height:1.25}
+  .verdict .small{color:#b9c6dc;margin-top:6px;font-size:.95rem}
+  .verdict .hl{color:#f0c36a}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+  @media (max-width:760px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--line);
+    border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative}
+  .card.c62{border-top-color:var(--c62)} .card.cfra{border-top-color:var(--cfra)}
+  .card.c70{border-top-color:var(--c70)}
+  .card .age{font-weight:800;font-size:1.05rem}
+  .card .age span{display:block;font-weight:600;color:var(--muted);font-size:.82rem}
+  .card .monthly{font-size:2rem;font-weight:800;line-height:1.1;margin:10px 0 2px}
+  .card .monthly small{font-size:.85rem;font-weight:600;color:var(--muted)}
+  .card dl{margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:.9rem}
+  .card dt{color:var(--muted)} .card dd{margin:0;font-weight:700;text-align:right}
+  .badge{position:absolute;top:14px;right:14px;background:var(--good);color:#fff;
+    font-size:.72rem;font-weight:800;border-radius:999px;padding:4px 10px;letter-spacing:.03em}
+  @media (prefers-color-scheme: dark){ .badge{color:#06231c} }
+
+  .breakevens{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+  @media (max-width:760px){ .breakevens{grid-template-columns:1fr} }
+  .be{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .be .t{font-size:.85rem;font-weight:700;color:var(--muted)}
+  .be .a{font-size:1.55rem;font-weight:800;margin:2px 0}
+  .be .d{font-size:.85rem;color:var(--muted)}
+
+  .chart-box{margin-bottom:16px}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.88rem;font-weight:600;margin:8px 0 4px}
+  .legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  svg.chart{width:100%;height:auto;display:block}
+  .chart-note{font-size:.83rem;color:var(--muted);margin:6px 0 0}
+
+  .invest{margin-bottom:16px}
+  .invest .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
+  @media (max-width:760px){ .invest .nums{grid-template-columns:1fr} }
+  .invest .num{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .invest .num .n{font-size:1.4rem;font-weight:800}
+  .invest .num .l{font-size:.83rem;color:var(--muted)}
+
+  table{width:100%;border-collapse:collapse;font-size:.93rem}
+  th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+  tbody tr.best td{font-weight:800}
+  .table-scroll{overflow-x:auto}
+  @media (max-width:640px){
+    table{font-size:.85rem} th,td{padding:8px 6px}
+    .hide-sm{display:none}
+  }
+
+  /* ---------- share card ---------- */
+  section.block{margin:30px 0}
+  section.block>h2{font-family:"Newsreader",Georgia,serif;font-size:clamp(1.5rem,3.4vw,2rem);
+    margin:0 0 6px;line-height:1.15}
+  section.block>p.intro{color:var(--muted);max-width:46em;margin:0 0 16px}
+  .share-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}
+  @media (max-width:860px){ .share-grid{grid-template-columns:1fr} }
+  @media (max-width:560px){ .share-card{padding:18px;aspect-ratio:auto} .sc-cols{gap:8px} .sc-col{padding:9px} .sc-col .a{font-size:.68rem} .sc-col .t{font-size:.7rem} }
+  .share-card{background:var(--navy);color:var(--navy-ink);border-radius:18px;padding:26px;
+    box-shadow:var(--shadow);aspect-ratio:1200/630;display:flex;flex-direction:column;justify-content:space-between}
+  .share-card .sc-top{font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9fb0ca}
+  .share-card .sc-verdict{font-family:"Newsreader",Georgia,serif;font-size:clamp(1.25rem,3.2vw,1.9rem);
+    font-weight:700;line-height:1.25;margin:10px 0}
+  .share-card .sc-verdict .hl{color:#f0c36a}
+  .sc-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .sc-col{min-width:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+    border-radius:12px;padding:12px}
+  .sc-col .a{font-size:.8rem;font-weight:700;color:#b9c6dc}
+  .sc-col .m{font-size:clamp(1.05rem,2.6vw,1.5rem);font-weight:800}
+  .sc-col .t{font-size:.78rem;color:#b9c6dc}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;
+    padding:12px 20px;font-weight:700;min-height:48px;text-decoration:none}
+  .btn.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .copy-status{font-size:.88rem;color:var(--good);font-weight:700;min-height:1.4em;margin-top:8px}
+
+  /* ---------- prose sections ---------- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .cols>*,.calc>*,.share-grid>*{min-width:0}
+  .panel{min-width:0}
+  @media (max-width:860px){ .cols{grid-template-columns:1fr} }
+  .prose p{margin:0 0 12px}
+  .prose ul{margin:0 0 12px;padding-left:20px}
+  .prose li{margin-bottom:7px}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:4px 18px;margin-bottom:10px}
+  summary{font-weight:700;cursor:pointer;padding:12px 0;min-height:40px}
+  details p{margin:0 0 14px;color:var(--muted)}
+  details p strong{color:var(--ink)}
+  pre{background:var(--navy);color:#dbe6f7;border-radius:12px;padding:16px;overflow-x:auto;max-width:100%;
+    font-size:.8rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:step;position:relative;padding:0 0 14px 46px}
+  .steps li::before{content:counter(step);position:absolute;left:0;top:0;width:32px;height:32px;
+    border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;
+    display:flex;align-items:center;justify-content:center}
+  footer{border-top:1px solid var(--line);margin-top:36px;padding:22px 0 40px;color:var(--muted);font-size:.88rem}
+  footer a{color:var(--accent);font-weight:600}
+  .sources{padding-left:18px}
+  .sources li{margin-bottom:6px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap">
+<span class="tag">Social Security · Claiming-age ROI</span>
+<h1>Claim at 62, full retirement, or 70?</h1>
+<p class="lede">Waiting from 62 to 70 can raise your monthly check by <strong>more than 75%</strong> — for life, with cost-of-living raises on top. But you give up eight years of checks to get it. This calculator puts a dollar figure on the trade: monthly benefit, <strong>lifetime payout</strong>, and the <strong>break-even age</strong> where waiting pulls ahead.</p>
+<div class="chips">
+<div class="chip"><div class="n">3.6%</div><div class="l">2027 COLA (SSA, announced Oct 2026)</div></div>
+<div class="chip"><div class="n">$2,170/mo</div><div class="l">Average retired-worker benefit, Jan 2027</div></div>
+<div class="chip"><div class="n">$4,188/mo</div><div class="l">Maximum benefit at full retirement age, 2027</div></div>
+<div class="chip"><div class="n">+8%/yr</div><div class="l">Delayed retirement credit past full retirement, to 70</div></div>
+</div>
+<p class="snapshot">SSA figures as of December 9, 2026. Claiming rules are set by statute and change rarely; the COLA and average-benefit figures refresh each October (see “Own it &amp; keep it updated” below).</p>
+</div>
+</header>
+<main class="wrap">
+<div class="calc">
+<!-- ================= inputs ================= -->
+<div class="panel inputs">
+<h2>Your numbers</h2>
+<p class="sub">Find your estimated benefit at full retirement age on your statement at ssa.gov/myaccount.</p>
+<div class="field">
+<label for="birthYear">Year you were born</label>
+<select id="birthYear"></select>
+<div class="hint" id="fraHint"></div>
+</div>
+<div class="field">
+<label for="piaRange">Monthly benefit at full retirement age <span class="val" id="piaVal"></span></label>
+<div class="money-row">
+<input aria-label="Monthly benefit at full retirement age, slider" id="piaRange" max="5000" min="600" step="10" type="range" value="2400"/>
+<input aria-label="Monthly benefit at full retirement age, dollars" id="piaNum" max="20000" min="0" step="10" type="number" value="2400"/>
+</div>
+<div class="preset-row">
+<button class="preset" data-pia="2170" type="button">Average check · $2,170</button>
+<button class="preset" data-pia="4188" type="button">2027 maximum · $4,188</button>
+</div>
+<div class="hint">In today’s dollars. The average and maximum are SSA’s January 2027 figures.</div>
+</div>
+<div class="field">
+<label for="planAge">Plan to live to age <span class="val" id="planAgeVal"></span></label>
+<input id="planAge" max="100" min="72" step="1" type="range" value="87"/>
+<div aria-label="Life expectancy presets" class="preset-row" role="group">
+<button class="preset" data-age="83" type="button">Man at 65 · ~83</button>
+<button class="preset" data-age="86" type="button">Woman at 65 · ~86</button>
+<button class="preset" data-age="90" type="button">Plan to 90</button>
+<button class="preset" data-age="95" type="button">Plan to 95</button>
+</div>
+<div class="hint">SSA’s period life table: a 65-year-old man lives to about 83 on average, a woman to about 86. Half of people live longer than average — many planners use 90+.</div>
+</div>
+<div class="field" style="margin-bottom:4px">
+<label for="ret">Investment return above inflation / discount rate <span class="val" id="retVal"></span></label>
+<input id="ret" max="8" min="0" step="0.25" type="range" value="4"/>
+<div class="hint">In today’s dollars (above inflation). Used for the “invest the early checks” test and present values. Higher returns favor claiming early.</div>
+</div>
+</div>
+<!-- ================= results ================= -->
+<div>
+<div aria-live="polite" class="verdict" role="status">
+<div class="big" id="verdictBig"></div>
+<div class="small" id="verdictSmall"></div>
+</div>
+<div class="cards" id="cards"></div>
+<div class="breakevens" id="breakevens"></div>
+<div class="panel chart-box">
+<h2>Cumulative lifetime benefits by age</h2>
+<div class="legend" id="legend"></div>
+<svg aria-label="Line chart of cumulative Social Security benefits received by age for claiming at 62, full retirement age, and 70" class="chart" id="chart" role="img" viewbox="0 0 720 360"></svg>
+<p class="chart-note" id="chartNote"></p>
+</div>
+<div class="panel invest">
+<h2>The “invest the early checks” test</h2>
+<p class="sub" style="margin-bottom:0">The strongest argument for claiming at 62: invest every check until 70 instead of waiting. Here is what that pot is worth — and how long it can cover the smaller check you are left with.</p>
+<div class="nums" id="investNums"></div>
+<p class="chart-note" id="investNote"></p>
+</div>
+<div class="panel">
+<h2>Every claiming age, 62 to 70</h2>
+<p class="sub" id="tableSub"></p>
+<div class="table-scroll">
+<table>
+<thead><tr>
+<th>Claim at</th><th>% of full benefit</th><th>Monthly check*</th>
+<th class="hide-sm">Annual</th><th>Lifetime total</th><th class="hide-sm">Value at 62†</th>
+</tr></thead>
+<tbody id="ageTable"></tbody>
+</table>
+</div>
+<p class="chart-note">* All figures in today’s dollars. COLA raises every check by the same percentage, so it doesn’t change the break-even ages; nominal lifetime totals will be higher. † Present value at age 62, discounted at your investment-return assumption. Bold row pays the most over your plan-to age.</p>
+</div>
+</div>
+</div>
+<!-- ================= share card ================= -->
+<section class="block" id="share">
+<h2>Your result card</h2>
+<p class="intro">Download this as an image or copy the summary text — handy for sending to a spouse, a sibling, or your future self.</p>
+<div class="share-grid">
+<div aria-label="Shareable result card preview" class="share-card" id="shareCard">
+<div>
+<div class="sc-top">Social Security · Claim at 62, full retirement, or 70?</div>
+<div class="sc-verdict" id="scVerdict"></div>
+</div>
+<div class="sc-cols" id="scCols"></div>
+</div>
+<div>
+<div class="btn-row" style="margin-top:0">
+<button class="btn" id="downloadPng" type="button">Download result card (PNG)</button>
+<button class="btn secondary" id="copySummary" type="button">Copy summary text</button>
+</div>
+<div aria-live="polite" class="copy-status" id="copyStatus" role="status"></div>
+<p style="color:var(--muted);font-size:.92rem">The card updates live as you change the inputs. It shows your benefit level, plan-to age, the three monthly checks, lifetime totals, and the break-even age for waiting to 70.</p>
+</div>
+</div>
+</section>
+<!-- ================= how it works ================= -->
+<section class="block">
+<h2>How the math works</h2>
+<p class="intro">Three SSA rules drive everything on this page. All are set by law and published in SSA’s public tables.</p>
+<div class="cols prose">
+<div class="panel">
+<h2 style="margin-bottom:10px">The three rules</h2>
+<ul>
+<li><strong>Claim early, get cut permanently.</strong> For each of the first 36 months before full retirement age, your benefit drops 5/9 of 1% (≈6.67%/yr); each month beyond that costs another 5/12 of 1% (5%/yr). Born 1960 or later (full retirement age 67), claiming at 62 means a <strong>30% cut — you get 70%</strong> of your full benefit, forever.</li>
+<li><strong>Wait past full retirement, get paid to wait.</strong> Delayed retirement credits add 2/3 of 1% per month — <strong>8% per year</strong> — until age 70. At full retirement age 67, waiting to 70 pays <strong>124%</strong> of your full benefit.</li>
+<li><strong>COLA compounds on whatever base you lock in.</strong> Cost-of-living adjustments (3.6% for 2027) apply from age 62 whether you claim or not, so a bigger base check means bigger dollar raises every year for life. Because COLA raises every strategy by the same percentage, this calculator shows figures in today’s dollars — the break-even ages are the same either way.</li>
+</ul>
+<p>That is why the spread is so wide: for someone born in 1960 or later, the age-70 check is <strong>124 ÷ 70 = 77% larger</strong> than the age-62 check, before COLA.</p>
+</div>
+<div class="panel">
+<h2 style="margin-bottom:10px">Full retirement age by birth year</h2>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Born</th><th>Full retirement age</th><th>At 62 you get</th><th>At 70 you get</th></tr></thead>
+<tbody id="fraTable"></tbody>
+</table>
+</div>
+<p class="chart-note">Percentages of your full-retirement-age benefit, from SSA’s retirement-age table. Delayed-credit column: 8%/yr from full retirement age to 70.</p>
+</div>
+</div>
+</section>
+<!-- ================= caveats / FAQ ================= -->
+<section class="block">
+<h2>What this calculator does not decide for you</h2>
+<p class="intro">Break-even math is the starting point, not the whole decision. These factors can outweigh it:</p>
+<details>
+<summary>Health and family longevity</summary>
+<p>Break-even ages land in the early-to-mid 80s. <strong>If your health or family history points to a shorter life, claiming early usually wins</strong> — money received is money kept. If you are healthy at 62 with long-lived parents, the odds favor waiting: SSA’s tables put average life expectancy at 65 around 83 for men and 86 for women, and half of people outlive the average.</p>
+</details>
+<details>
+<summary>Married? The survivor benefit changes the stakes</summary>
+<p>When one spouse dies, the survivor keeps the <strong>larger</strong> of the two checks. So the higher earner delaying to 70 is also buying a bigger survivor benefit for their spouse — often for decades. For many couples, “higher earner waits, lower earner claims early” beats both claiming at the same age. This calculator models a single benefit.</p>
+</details>
+<details>
+<summary>Still working before full retirement age</summary>
+<p>If you claim before full retirement age and keep earning, the <strong>earnings test</strong> can temporarily withhold part of your benefit (withheld amounts are credited back later, but the cash-flow hit is real). After full retirement age there is no earnings limit.</p>
+</details>
+<details>
+<summary>Taxes, Medicare, and cash flow</summary>
+<p>Up to 85% of benefits can be taxable depending on your other income, and Medicare Part B premiums are usually deducted from the check. Delaying can also open low-income years for Roth conversions. And if you need the money at 62, that settles it — <strong>a smaller check you can live on beats a bigger one you can’t wait for</strong>. Apply for Medicare around 65 even if you delay Social Security.</p>
+</details>
+<details>
+<summary>Is this financial advice?</summary>
+<p>No. This is an educational estimate using SSA’s published reduction and delayed-credit formulas, your inputs, and a constant COLA assumption. Your actual benefit depends on your earnings record and future law. Check your statement at <strong>ssa.gov/myaccount</strong> and consider a fiduciary adviser for a decision this size.</p>
+</details>
+</section>
+<!-- ================= own / auto-update ================= -->
+<div aria-hidden="true" hidden=""><pre id="workflow"></pre><button id="copyWorkflow"></button><div id="workflowStatus"></div></div>
+<footer>
+<p><strong>Sources</strong> (all SSA, public domain):</p>
+<ul class="sources">
+<li><a href="https://www.ssa.gov/benefits/retirement/planner/agereduction.html?sslid=MzKAAENLcyNzc1MA&amp;sseid=MzKAARMTM0sjAA&amp;jobid=f4ef897c-310d-4d99-8714-8765e0fac403" rel="noopener" target="_blank">SSA — Retirement Age and Benefit Reduction</a> (full retirement age by birth year; reduction at 62)</li>
+<li><a href="https://www.ssa.gov/cola/factsheets/2027.html" rel="noopener" target="_blank">SSA — 2027 Cost-of-Living Adjustment Fact Sheet</a> (3.6% COLA; $2,170 average and $4,188 maximum benefit)</li>
+<li><a href="https://www.SSA.Gov/OACT/TR/2024/lr5a4.html" rel="noopener" target="_blank">SSA — Period Life Expectancy, 2024 OASDI Trustees Report</a> (life expectancy at 65)</li>
+</ul>
+<p>Estimates only — not financial advice. Your actual benefit is on your statement at ssa.gov/myaccount. Figures snapshot: December 9, 2026.</p>
+</footer>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- SSA rules ---------- */
+  function fraMonths(birthYear){
+    if (birthYear <= 1954) return 66*12;
+    if (birthYear >= 1960) return 67*12;
+    return 66*12 + (birthYear-1954)*2; // 1955:66y2m ... 1959:66y10m
+  }
+  function factor(claimMonths, fra){
+    if (claimMonths < fra){
+      var early = fra - claimMonths;
+      var reduction = Math.min(early,36)*(5/900) + Math.max(0,early-36)*(5/1200);
+      return 1 - reduction;
+    }
+    return 1 + (claimMonths-fra)*(2/300); // 2/3 of 1% per month
+  }
+  function ageLabel(months){
+    var y = Math.floor(months/12), m = months%12;
+    return m ? y + " yrs " + m + " mo" : y + " yrs";
+  }
+  function ageShort(months){
+    var y = Math.floor(months/12), m = months%12;
+    return m ? y + "y " + m + "m" : "" + y;
+  }
+
+  /* ---------- inputs ---------- */
+  var birthSel = $("birthYear");
+  for (var y=1954; y<=1980; y++){
+    var o = document.createElement("option");
+    o.value = y; o.textContent = y;
+    if (y === 1964) o.selected = true;
+    birthSel.appendChild(o);
+  }
+  var state = {};
+  function readInputs(){
+    state.birthYear = parseInt(birthSel.value,10);
+    state.pia = Math.max(0, parseFloat($("piaNum").value) || 0);
+    state.planAge = parseInt($("planAge").value,10);
+    state.cola = 0; // all figures in today's dollars
+    state.ret = parseFloat($("ret").value)/100;
+    state.fra = fraMonths(state.birthYear);
+  }
+
+  /* ---------- core math ----------
+     Monthly benefit in today's dollars: PIA * factor(A). COLA is excluded
+     because it raises all strategies equally in real terms. */
+  function monthlyAt(claimMonths, atMonths){
+    // Today's dollars: COLA raises every strategy's check by the same
+    // percentage, so it does not change break-even ages in real terms.
+    return state.pia * factor(claimMonths, state.fra);
+  }
+  function lifetime(claimMonths, endMonths){
+    var total = 0;
+    for (var m=claimMonths; m<endMonths; m++) total += monthlyAt(claimMonths, m);
+    return total;
+  }
+  function presentValue(claimMonths, endMonths){
+    var r = Math.pow(1+state.ret, 1/12) - 1, pv = 0;
+    for (var m=claimMonths; m<endMonths; m++)
+      pv += monthlyAt(claimMonths, m) / Math.pow(1+r, m-744);
+    return pv;
+  }
+  function cumulativeSeries(claimMonths, endMonths){
+    // returns array indexed by month offset from 62
+    var out = [], run = 0;
+    for (var m=744; m<=endMonths; m++){
+      if (m >= claimMonths && m < endMonths) run += monthlyAt(claimMonths, m);
+      out.push(run);
+    }
+    return out;
+  }
+  function breakEven(earlyClaim, lateClaim){
+    var a = 0, b = 0;
+    for (var m=744; m<=120*12; m++){
+      if (m >= earlyClaim) a += monthlyAt(earlyClaim, m);
+      if (m >= lateClaim)  b += monthlyAt(lateClaim, m);
+      if (m >= lateClaim && b >= a) return m;
+    }
+    return null;
+  }
+
+  var fmt$ = function(n){ return "$" + Math.round(n).toLocaleString("en-US"); };
+  var fmtK = function(n){
+    if (Math.abs(n) >= 1000000) return "$" + (n/1000000).toFixed(2) + "M";
+    if (Math.abs(n) >= 1000) return "$" + Math.round(n/1000) + "k";
+    return fmt$(n);
+  };
+
+  var COLORS = { c62:"#5b7fa6", cfra:"#0e7c6b", c70:"#b97a12" };
+  var lastResult = null;
+
+  function strategy(key, label, sub, claimMonths, endMonths){
+    return {
+      key:key, label:label, sub:sub, claim:claimMonths,
+      factor:factor(claimMonths, state.fra),
+      monthly:state.pia*factor(claimMonths, state.fra), // today's dollars
+      lifetime:lifetime(claimMonths, endMonths),
+      pv:presentValue(claimMonths, endMonths)
+    };
+  }
+
+  function render(){
+    readInputs();
+    var endMonths = state.planAge*12;
+    var fra = state.fra;
+    $("fraHint").textContent = "Your full retirement age is " + ageLabel(fra) + ".";
+    $("piaVal").textContent = fmt$(state.pia) + "/mo";
+    $("planAgeVal").textContent = state.planAge;
+    $("retVal").textContent = (state.ret*100).toFixed(2).replace(/\.?0+$/,"") + "%";
+
+    var s62  = strategy("c62","Claim at 62","Earliest possible",744,endMonths);
+    var sFra = strategy("cfra","Claim at " + ageShort(fra),"Full retirement age",fra,endMonths);
+    var s70  = strategy("c70","Claim at 70","Maximum benefit",840,endMonths);
+    var all = [s62,sFra,s70];
+    var winner = all.reduce(function(a,b){ return b.lifetime>a.lifetime?b:a; });
+    var pvWinner = all.reduce(function(a,b){ return b.pv>a.pv?b:a; });
+    var beFra = breakEven(744, fra);
+    var be70vs62 = breakEven(744, 840);
+    var be70vsFra = breakEven(fra, 840);
+    lastResult = {s62:s62,sFra:sFra,s70:s70,winner:winner,be70vs62:be70vs62,beFra:beFra,be70vsFra:be70vsFra};
+
+    /* verdict */
+    var spread = s62.monthly>0 ? Math.round((s70.monthly/s62.monthly-1)*100) : 0;
+    var diff = winner.lifetime - Math.min(s62.lifetime,sFra.lifetime,s70.lifetime);
+    $("verdictBig").innerHTML =
+      "Waiting to 70 makes your check <span class='hl'>" + spread + "% bigger</span> — " +
+      fmt$(s70.monthly) + "/mo instead of " + fmt$(s62.monthly) + "/mo.";
+    var vSmall = "If you live to " + state.planAge + ", <strong>" + winner.label.toLowerCase() +
+      "</strong> pays the most in total: " + fmt$(winner.lifetime) + " over your lifetime, " +
+      fmt$(diff) + " more than the lowest-paying option.";
+    if (be70vs62) vSmall += " Waiting to 70 overtakes claiming at 62 at age <strong>" +
+      ageLabel(be70vs62) + "</strong> — live past that and waiting wins.";
+    if (pvWinner.key !== winner.key)
+      vSmall += " Discounted at " + (state.ret*100).toFixed(2).replace(/\.?0+$/,"") +
+        "%, though, " + pvWinner.label.toLowerCase() + " has the highest value at 62 (" +
+        fmt$(pvWinner.pv) + ") — money sooner is worth more.";
+    $("verdictSmall").innerHTML = vSmall;
+
+    /* cards */
+    $("cards").innerHTML = all.map(function(s){
+      return "<div class='card " + s.key + "'>" +
+        (s.key===winner.key ? "<span class='badge'>Most by " + state.planAge + "</span>" : "") +
+        "<div class='age'>" + s.label + "<span>" + s.sub + "</span></div>" +
+        "<div class='monthly'>" + fmt$(s.monthly) + "<small>/mo in today’s dollars*</small></div>" +
+        "<dl>" +
+        "<dt>Share of full benefit</dt><dd>" + Math.round(s.factor*1000)/10 + "%</dd>" +
+        "<dt>Annual benefit</dt><dd>" + fmt$(s.monthly*12) + "</dd>" +
+        "<dt>Lifetime to " + state.planAge + "</dt><dd>" + fmt$(s.lifetime) + "</dd>" +
+        "<dt>Value at 62†</dt><dd>" + fmt$(s.pv) + "</dd>" +
+        "</dl></div>";
+    }).join("");
+
+    /* break-evens */
+    function beBox(title, be, note){
+      return "<div class='be'><div class='t'>" + title + "</div>" +
+        "<div class='a'>" + (be ? "Age " + ageLabel(be) : "Never") + "</div>" +
+        "<div class='d'>" + note + "</div></div>";
+    }
+    $("breakevens").innerHTML =
+      beBox("Break-even: full retirement vs 62", beFra,
+        "Live past this and waiting to " + ageShort(fra) + " has paid more in total than claiming at 62.") +
+      beBox("Break-even: 70 vs 62", be70vs62,
+        "The headline number. Live past this and the age-70 claim has paid more in total than claiming at 62.") +
+      beBox("Break-even: 70 vs full retirement", be70vsFra,
+        "Live past this and waiting from " + ageShort(fra) + " to 70 has paid more in total.");
+
+    renderChart(all, endMonths, be70vs62);
+    renderInvest(s62, s70);
+    renderAgeTable(endMonths);
+    renderShare(all, winner, be70vs62, spread);
+  }
+
+  function renderChart(all, endMonths, be){
+    $("legend").innerHTML = all.map(function(s){
+      return "<span><i style='background:" + COLORS[s.key] + "'></i>" + s.label + "</span>";
+    }).join("");
+    var W=720,H=360,padL=64,padR=14,padT=14,padB=36;
+    var maxAge = Math.max(state.planAge, 90);
+    var end = maxAge*12;
+    var series = all.map(function(s){ return cumulativeSeries(s.claim, end); });
+    var maxY = 0;
+    series.forEach(function(s){ maxY = Math.max(maxY, s[s.length-1]); });
+    maxY = maxY*1.05 || 1;
+    function X(months){ return padL + (months-744)/(end-744)*(W-padL-padR); }
+    function Y(v){ return H-padB - v/maxY*(H-padT-padB); }
+    var svg = "";
+    // gridlines + y labels
+    for (var i=0;i<=4;i++){
+      var v = maxY*i/4, y = Y(v);
+      svg += "<line x1='"+padL+"' y1='"+y+"' x2='"+(W-padR)+"' y2='"+y+
+        "' stroke='currentColor' stroke-opacity='0.12'/>" +
+        "<text x='"+(padL-8)+"' y='"+(y+4)+"' text-anchor='end' font-size='12' fill='currentColor' opacity='0.65'>"+
+        fmtK(v)+"</text>";
+    }
+    // x labels every 5 years
+    for (var a=62;a<=maxAge;a+=5){
+      svg += "<text x='"+X(a*12)+"' y='"+(H-12)+"' text-anchor='middle' font-size='12' fill='currentColor' opacity='0.65'>"+a+"</text>";
+    }
+    svg += "<text x='"+((padL+W-padR)/2)+"' y='"+(H-0)+"' text-anchor='middle' font-size='11' fill='currentColor' opacity='0.5'></text>";
+    // plan-age marker
+    svg += "<line x1='"+X(endMonths)+"' y1='"+padT+"' x2='"+X(endMonths)+"' y2='"+(H-padB)+
+      "' stroke='currentColor' stroke-opacity='0.35' stroke-dasharray='4 4'/>" +
+      "<text x='"+X(endMonths)+"' y='"+(padT+2)+"' text-anchor='middle' font-size='11' font-weight='700' fill='currentColor' opacity='0.7'>age "+state.planAge+"</text>";
+    // lines (sample every 3 months)
+    all.forEach(function(s,idx){
+      var pts = [];
+      var ser = series[idx];
+      for (var m=0;m<ser.length;m+=3) pts.push(X(744+m).toFixed(1)+","+Y(ser[m]).toFixed(1));
+      pts.push(X(end).toFixed(1)+","+Y(ser[ser.length-1]).toFixed(1));
+      svg += "<polyline fill='none' stroke='"+COLORS[s.key]+"' stroke-width='3' stroke-linejoin='round' points='"+pts.join(" ")+"'/>";
+    });
+    // break-even dot (70 vs 62)
+    if (be && be <= end){
+      var cum = 0;
+      for (var m2=744;m2<be;m2++) cum += monthlyAt(744,m2);
+      svg += "<circle cx='"+X(be)+"' cy='"+Y(cum)+"' r='6' fill='#fff' stroke='"+COLORS.c70+"' stroke-width='3'/>" +
+        "<text x='"+X(be)+"' y='"+(Y(cum)-14)+"' text-anchor='middle' font-size='12' font-weight='700' fill='currentColor'>break-even "+ageShort(be)+"</text>";
+    }
+    $("chart").innerHTML = svg;
+    $("chartNote").textContent =
+      "Cumulative benefits received, in today’s dollars, if you claim at each age. Where the gold line crosses the blue line, waiting to 70 has paid more in total than claiming at 62. Dashed line: your plan-to age of " + state.planAge + ".";
+  }
+
+  function renderInvest(s62, s70){
+    var r = Math.pow(1+state.ret,1/12)-1;
+    var pot = 0;
+    for (var m=744;m<840;m++) pot = pot*(1+r) + monthlyAt(744,m);
+    var gapAt70 = state.pia*(factor(840,state.fra)-factor(744,state.fra)); // today's dollars
+    // how long the pot covers the monthly gap (gap grows with COLA, pot earns return)
+    var bal = pot, months = 0;
+    while (bal > 0 && months < 60*12){
+      var gap = monthlyAt(840,840+months) - monthlyAt(744,840+months);
+      bal = bal*(1+r) - gap;
+      months++;
+      if (gap <= 0) break;
+    }
+    var coverAge = 840 + months;
+    $("investNums").innerHTML =
+      "<div class='num'><div class='n'>" + fmt$(pot) + "</div><div class='l'>Value at 70 of investing every age-62 check at " +
+        (state.ret*100).toFixed(2).replace(/\.?0+$/,"") + "%/yr above inflation</div></div>" +
+      "<div class='num'><div class='n'>" + fmt$(gapAt70) + "/mo</div><div class='l'>How much smaller your check is if you claimed at 62 instead of 70, in today’s dollars (gap grows with COLA)</div></div>" +
+      "<div class='num'><div class='n'>" + (months>=60*12 ? "For life" : "To age " + ageLabel(coverAge)) + "</div>" +
+        "<div class='l'>How long that pot can top up the smaller check to match the age-70 check</div></div>";
+    $("investNote").textContent = months>=60*12
+      ? "At this return, investing the early checks covers the gap indefinitely — the math favors claiming early, if you actually invest every check and earn that return."
+      : "After age " + ageLabel(coverAge) + " the pot runs dry and you are left with the permanently smaller check. Compare that with the break-even age above — and remember the invested pot carries market risk, while the delayed benefit is guaranteed and inflation-adjusted.";
+  }
+
+  function renderAgeTable(endMonths){
+    $("tableSub").textContent = "Born " + state.birthYear + " · full retirement age " + ageLabel(state.fra) +
+      " · full benefit " + fmt$(state.pia) + "/mo · lifetime totals to age " + state.planAge + ".";
+    var rows = [], best = null;
+    for (var a=62;a<=70;a++){
+      var claim = a*12;
+      var row = {
+        age:a, factor:factor(claim,state.fra),
+        monthly:state.pia*factor(claim,state.fra),
+        lifetime:lifetime(claim,endMonths),
+        pv:presentValue(claim,endMonths)
+      };
+      rows.push(row);
+      if (!best || row.lifetime>best.lifetime) best = row;
+    }
+    $("ageTable").innerHTML = rows.map(function(r){
+      return "<tr" + (r===best ? " class='best'" : "") + "><td>" + r.age +
+        (claimIsFra(r.age) ? " (full)" : "") + "</td><td>" + Math.round(r.factor*1000)/10 + "%</td><td>" +
+        fmt$(r.monthly) + "</td><td class='hide-sm'>" + fmt$(r.monthly*12) + "</td><td>" +
+        fmt$(r.lifetime) + "</td><td class='hide-sm'>" + fmt$(r.pv) + "</td></tr>";
+    }).join("");
+    function claimIsFra(age){ return Math.abs(age*12-state.fra) < 6; }
+  }
+
+  function summaryText(){
+    var r = lastResult;
+    return "Social Security: claim at 62, " + ageShort(state.fra) + ", or 70?\n" +
+      "Full benefit " + fmt$(state.pia) + "/mo · born " + state.birthYear +
+      " · planning to age " + state.planAge + "\n" +
+      "• At 62: " + fmt$(r.s62.monthly) + "/mo · " + fmt$(r.s62.lifetime) + " lifetime\n" +
+      "• At " + ageShort(state.fra) + " (full retirement): " + fmt$(r.sFra.monthly) + "/mo · " + fmt$(r.sFra.lifetime) + " lifetime\n" +
+      "• At 70: " + fmt$(r.s70.monthly) + "/mo · " + fmt$(r.s70.lifetime) + " lifetime\n" +
+      (r.be70vs62 ? "Waiting to 70 breaks even vs 62 at age " + ageLabel(r.be70vs62) + ".\n" : "") +
+      "Best by age " + state.planAge + ": " + r.winner.label + ".";
+  }
+
+  function renderShare(all, winner, be, spread){
+    $("scVerdict").innerHTML =
+      "Waiting to 70 makes my check <span class='hl'>" + spread + "% bigger</span>" +
+      (be ? " — and breaks even at age " + ageLabel(be) + "." : ".");
+    $("scCols").innerHTML = all.map(function(s){
+      return "<div class='sc-col'><div class='a'>" + s.label.toUpperCase() +
+        (s.key===winner.key ? " ★" : "") + "</div><div class='m'>" + fmt$(s.monthly) +
+        "/mo</div><div class='t'>" + fmt$(s.lifetime) + " by age " + state.planAge + "</div></div>";
+    }).join("");
+  }
+
+  /* ---------- FRA reference table ---------- */
+  (function(){
+    var rows = [
+      ["1943–1954", 66*12], ["1955", 66*12+2], ["1956", 66*12+4], ["1957", 66*12+6],
+      ["1958", 66*12+8], ["1959", 66*12+10], ["1960 and later", 67*12]
+    ];
+    $("fraTable").innerHTML = rows.map(function(r){
+      return "<tr><td>" + r[0] + "</td><td>" + ageLabel(r[1]) + "</td><td>" +
+        Math.round(factor(744,r[1])*1000)/10 + "%</td><td>" +
+        Math.round(factor(840,r[1])*1000)/10 + "%</td></tr>";
+    }).join("");
+  })();
+
+  /* ---------- wiring ---------- */
+  birthSel.addEventListener("change", render);
+  $("piaRange").addEventListener("input", function(){ $("piaNum").value = this.value; render(); });
+  $("piaNum").addEventListener("input", function(){
+    var v = parseFloat(this.value);
+    if (!isNaN(v)) $("piaRange").value = Math.min(5000, Math.max(600, v));
+    render();
+  });
+  ["planAge","ret"].forEach(function(id){ $(id).addEventListener("input", render); });
+  document.querySelectorAll("[data-pia]").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("piaNum").value = b.getAttribute("data-pia");
+      $("piaRange").value = b.getAttribute("data-pia");
+      render();
+    });
+  });
+  document.querySelectorAll("[data-age]").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("planAge").value = b.getAttribute("data-age");
+      document.querySelectorAll("[data-age]").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      render();
+    });
+  });
+  $("planAge").addEventListener("input", function(){
+    document.querySelectorAll("[data-age]").forEach(function(x){
+      x.setAttribute("aria-pressed", x.getAttribute("data-age")===this.value ? "true" : "false");
+    }.bind(this));
+  });
+
+  function copyText(text, statusEl, msg){
+    function done(){ statusEl.textContent = msg; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ statusEl.textContent = "Copy failed — select the text manually."; }
+      document.body.removeChild(ta);
+    }
+  }
+  $("copySummary").addEventListener("click", function(){
+    copyText(summaryText(), $("copyStatus"), "Summary copied — paste it anywhere.");
+  });
+  $("copyWorkflow").addEventListener("click", function(){
+    copyText($("workflow").textContent, $("workflowStatus"), "Workflow copied — save it as .github/workflows/ssa-cola.yml in your repo.");
+  });
+
+  /* ---------- PNG result card ---------- */
+  $("downloadPng").addEventListener("click", function(){
+    var r = lastResult;
+    var c = document.createElement("canvas");
+    c.width = 1200; c.height = 630;
+    var x = c.getContext("2d");
+    x.fillStyle = "#16233c"; x.fillRect(0,0,1200,630);
+    x.fillStyle = "#9fb0ca"; x.font = "700 26px 'Public Sans', sans-serif";
+    x.fillText("SOCIAL SECURITY · CLAIM AT 62, FULL RETIREMENT, OR 70?", 60, 80);
+    var spread = r.s62.monthly>0 ? Math.round((r.s70.monthly/r.s62.monthly-1)*100) : 0;
+    x.fillStyle = "#f2f5fa"; x.font = "700 52px Georgia, serif";
+    wrapText(x, "Waiting to 70 makes my check " + spread + "% bigger" +
+      (r.be70vs62 ? " — and breaks even at age " + ageLabel(r.be70vs62) + "." : "."),
+      60, 160, 1080, 62);
+    var cols = [r.s62, r.sFra, r.s70];
+    cols.forEach(function(s,i){
+      var bx = 60 + i*370;
+      x.fillStyle = "rgba(255,255,255,0.07)";
+      roundRect(x, bx, 330, 340, 190, 18); x.fill();
+      x.strokeStyle = "rgba(255,255,255,0.22)"; x.stroke();
+      x.fillStyle = "#b9c6dc"; x.font = "700 24px 'Public Sans', sans-serif";
+      x.fillText(s.label.toUpperCase() + (s.key===r.winner.key ? " ★" : ""), bx+26, 385);
+      x.fillStyle = "#ffffff"; x.font = "800 46px 'Public Sans', sans-serif";
+      x.fillText(fmt$(s.monthly) + "/mo", bx+26, 445);
+      x.fillStyle = "#b9c6dc"; x.font = "400 25px 'Public Sans', sans-serif";
+      x.fillText(fmt$(s.lifetime) + " by age " + state.planAge, bx+26, 490);
+    });
+    x.fillStyle = "#9fb0ca"; x.font = "400 23px 'Public Sans', sans-serif";
+    x.fillText("Full benefit " + fmt$(state.pia) + "/mo · born " + state.birthYear +
+      " · today’s dollars · SSA public tables", 60, 580);
+    c.toBlob(function(blob){
+      if (!blob){ $("copyStatus").textContent = "Image download not supported here — copy the summary instead."; return; }
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "social-security-claiming-age.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      $("copyStatus").textContent = "Result card downloaded.";
+    }, "image/png");
+
+    function roundRect(ctx, px, py, w, h, rad){
+      ctx.beginPath();
+      ctx.moveTo(px+rad,py);
+      ctx.arcTo(px+w,py,px+w,py+h,rad); ctx.arcTo(px+w,py+h,px,py+h,rad);
+      ctx.arcTo(px,py+h,px,py,rad); ctx.arcTo(px,py,px+w,py,rad);
+      ctx.closePath();
+    }
+    function wrapText(ctx, text, px, py, maxW, lh){
+      var words = text.split(" "), line = "", yy = py;
+      words.forEach(function(w){
+        var test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width > maxW && line){
+          ctx.fillText(line, px, yy); line = w; yy += lh;
+        } else line = test;
+      });
+      if (line) ctx.fillText(line, px, yy);
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

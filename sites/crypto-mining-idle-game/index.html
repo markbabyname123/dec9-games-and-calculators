@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>Crypto Mining Idle Game</title>
+<style>
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --panel2:#f4f6f8; --ink:#141a21; --muted:#5b6774;
+  --line:#d7dee6; --accent:#b7791f; --accent-ink:#7a520d; --coin:#f2a900; --coin2:#ffcf4d;
+  --good:#177245; --bad:#b3372f; --teal:#0e7c86; --shadow:0 10px 30px rgba(20,26,33,.10);
+  --rig:#232c36; --rig2:#2f3a47;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1117;--panel:#161c24;--panel2:#1c242f;--ink:#eef2f6;--muted:#9aa8b6;--line:#2a3441;
+  --accent:#f2a900;--accent-ink:#ffcf4d;--good:#4cc38a;--bad:#ff8a80;--teal:#39c5cf;--shadow:0 10px 30px rgba(0,0,0,.45);
+  --rig:#1a222d;--rig2:#242f3c;}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.grid>*,.card,.shopitem .meta{min-width:0}
+img,canvas,table,select,textarea{max-width:100%}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:.2em 0 .1em;letter-spacing:-.02em}
+h2{font-size:1.12rem;margin:0 0 10px}
+h3{font-size:1rem;margin:0 0 6px}
+p{line-height:1.5}
+.muted{color:var(--muted)} .small{font-size:.86rem} .good{color:var(--good)} .bad{color:var(--bad)}
+.lede{color:var(--muted);max-width:68ch;margin:.2em 0 14px}
+
+/* sticky stats */
+.stats{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:10px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 12px;box-shadow:var(--shadow)}
+.stat .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.stat .v{font-size:clamp(1rem,3.4vw,1.35rem);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .s{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}
+ .buybtn{min-width:88px}th,td{font-size:.82rem;padding:6px 4px}
+ #stateTable th:nth-child(3),#stateTable td:nth-child(3){display:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 14px;font-weight:700}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--coin);border-color:#c98a00;color:#241a00}
+.btn.primary:hover{background:var(--coin2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);
+  border-radius:999px;padding:4px 10px;font-size:.82rem;font-weight:700}
+.pill.hot{border-color:var(--coin);color:var(--accent-ink)}
+
+/* rig visual */
+.rigbox{background:linear-gradient(160deg,var(--rig2),var(--rig));border-radius:16px;padding:16px;color:#e8eef4;position:relative;overflow:hidden}
+.rigbox .fan{position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;opacity:.16;
+  background:repeating-conic-gradient(#fff 0 18deg,transparent 18deg 45deg);animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.rigbox .fan{animation:none}*{transition:none!important}}
+.leds{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:6px;margin:12px 0;min-height:26px}
+.led{height:26px;border-radius:6px;background:#141b23;border:1px solid #394656;position:relative}
+.led.on::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#57e389;box-shadow:0 0 8px #57e389;animation:blink 1.6s infinite}
+.led.on:nth-child(3n)::after{background:var(--coin2);box-shadow:0 0 8px var(--coin2);animation-delay:.5s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.led.on::after{animation:none}}
+.tapwrap{position:relative;text-align:center;padding:6px 0 2px}
+#tapBtn{width:168px;height:168px;border-radius:50%;border:6px solid #c98a00;cursor:pointer;position:relative;
+  background:radial-gradient(circle at 35% 30%,#ffe08a,var(--coin) 55%,#d18d00);color:#3a2800;
+  font-size:4.4rem;font-weight:900;box-shadow:0 14px 34px rgba(242,169,0,.4),inset 0 -8px 0 rgba(0,0,0,.15);
+  transition:transform .06s}
+#tapBtn:active{transform:scale(.95)}
+.float{position:absolute;font-weight:900;color:var(--accent-ink);pointer-events:none;animation:rise 1s ease-out forwards;font-variant-numeric:tabular-nums}
+@keyframes rise{to{transform:translateY(-64px);opacity:0}}
+canvas#chart{width:100%;height:92px;display:block}
+.meter{height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--coin));width:0%}
+
+/* shop */
+.shopitem{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px;background:var(--panel2)}
+.shopitem .ic{font-size:1.7rem;width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.shopitem .meta{flex:1;min-width:0}
+.shopitem .meta b{display:block}
+.shopitem .meta span{font-size:.83rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.own{font-size:.78rem;font-weight:800;color:var(--accent-ink)}
+.buybtn{min-width:104px;text-align:center}
+.buybtn small{display:block;font-weight:600;font-size:.74rem;opacity:.8}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--panel2);padding:8px 16px;font-weight:800;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--coin);color:#241a00}
+
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-size:.9rem}
+th{color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+td.num,th.num{text-align:right}
+select,input[type=text],textarea{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+textarea{width:100%;min-height:74px;resize:vertical;font-size:.8rem;word-break:break-all}
+label{font-weight:700;font-size:.9rem}
+.goal{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.goal:last-child{border-bottom:0}
+.goal .box{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;color:var(--good)}
+.goal.done .box{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.goal.done .gt{text-decoration:line-through;color:var(--muted)}
+.adslot{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--muted);background:var(--panel2)}
+.adslot b{color:var(--ink)}
+.ticker{overflow:hidden;line-height:1.45;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;font-size:.88rem;margin-bottom:14px}
+details.card summary{cursor:pointer;font-weight:800;font-size:1.05rem;min-height:40px;display:flex;align-items:center}
+details.card ul{line-height:1.65;padding-left:20px}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.85em}
+
+/* modal + toast */
+.overlay{position:fixed;inset:0;background:rgba(8,12,16,.62);display:none;place-items:center;z-index:60;padding:16px}
+.overlay.open{display:grid}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;max-width:440px;width:100%;padding:22px;box-shadow:var(--shadow);text-align:center}
+.modal .big{font-size:2.6rem}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:700;text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>⛏️ Crypto Mining Idle</h1>
+<p class="lede">Build a mining farm, pick your state wisely — electricity is priced from real EIA data — and survive the halvings.
+  Tap the coin, buy miners, sell your BTC when the (simulated) price spikes. No real crypto, no real mining: just the tycoon math.</p>
+<div aria-live="off" class="stats">
+<div class="stat"><div class="k">Cash</div><div class="v" id="stCash">$250</div><div class="s" id="stNet">net $0.00/sec</div></div>
+<div class="stat"><div class="k">BTC mined</div><div class="v" id="stBtc">0.000000</div><div class="s" id="stBtcVal">worth $0</div></div>
+<div class="stat"><div class="k">BTC price (sim)</div><div class="v" id="stPrice">$98,500</div><div class="s" id="stPriceChg">—</div></div>
+<div class="stat"><div class="k">Hashrate</div><div class="v" id="stHash">0 TH/s</div><div class="s" id="stPower">0 kW draw</div></div>
+</div>
+<div class="ticker" id="ticker">📡 Market wire: simulated BTC market open. Miners earn BTC; electricity is billed in cash every second.</div>
+<div class="grid">
+<div>
+<section class="card">
+<div class="rigbox">
+<div aria-hidden="true" class="fan"></div>
+<div class="row spread"><b id="rigName">Garage rig — Florida</b><span class="pill hot" hidden="" id="boostPill">🔥 2× boost <span id="boostT"></span></span></div>
+<div aria-hidden="true" class="leds" id="leds"></div>
+<div class="small" id="rigLine">No miners yet. Buy a USB stick miner or tap the coin to get started.</div>
+</div>
+<div class="tapwrap" id="tapWrap">
+<button aria-label="Tap to mine" id="tapBtn">₿</button>
+<div class="small muted" id="tapLine">Tap: +$1.50 of BTC</div>
+</div>
+<div class="row" style="justify-content:center;margin-top:8px">
+<button class="btn primary" id="sellBtn">Sell all BTC</button>
+<button class="btn" id="sellHalfBtn">Sell half</button>
+</div>
+</section>
+<section class="card">
+<div class="row spread"><h2>Market &amp; halving clock</h2><span class="pill" id="halvingPill">Halving #1 in 8:00</span></div>
+<canvas aria-label="Simulated BTC price chart" height="184" id="chart" width="640"></canvas>
+<div aria-hidden="true" class="meter"><i id="halvingBar"></i></div>
+<p class="small muted" id="halvingNote">When the halving hits, block rewards cut in half. Price usually jumps — but rarely enough.
+        Efficient miners in cheap-power states survive; power-hungry rigs in Hawaii do not.</p>
+<dl class="kv">
+<dt>Gross mining revenue</dt><dd id="kvGross">$0.00/sec</dd>
+<dt>Electricity bill</dt><dd id="kvElec">−$0.00/sec</dd>
+<dt>Net profit</dt><dd id="kvNet">$0.00/sec</dd>
+<dt>Break-even power rate</dt><dd id="kvBE">—</dd>
+<dt>Efficiency</dt><dd id="kvEff">—</dd>
+<dt>Block reward factor</dt><dd id="kvReward">1.00×</dd>
+</dl>
+<p class="small bad" hidden="" id="brownout">⚠️ Brownout: cash hit $0 with a losing farm, so miners are paused. Tap the coin, sell BTC, or move to a cheaper state.</p>
+</section>
+<section class="card">
+<h2>Boosts</h2>
+<div class="shopitem" data-hidden-ad="1" hidden="" style="display:none!important"><div class="ic">📺</div><div class="meta"><b>Rewarded ad — 2× earnings</b>
+<span>Watch a short ad, double gross mining for 5 minutes.</span></div>
+<button class="btn primary buybtn" id="boostBtn">Watch ad<small>rewarded placement</small></button></div>
+<div class="shopitem" data-hidden-ad="1" hidden="" style="display:none!important"><div class="ic">💸</div><div class="meta"><b>Rewarded ad — cash drop</b>
+<span>Watch a short ad, get 10 minutes of net earnings instantly (min $50).</span></div>
+<button class="btn primary buybtn" id="dropBtn">Watch ad<small>rewarded placement</small></button></div>
+<div class="shopitem" data-hidden-ad="1" hidden="" style="display:none!important"><div class="ic">🚫</div><div class="meta"><b>Remove ads</b>
+<span>Removes banner + interstitial ads forever. Rewarded boosts stay optional.</span></div>
+<button class="btn buybtn" id="removeAdsBtn">$4.99<small>in-app purchase</small></button></div>
+<div class="adslot" data-hidden-ad="1" hidden="" id="bannerSlot" style="display:none!important"><b>Banner ad slot</b><br/><span class="small">320×50 / adaptive banner placement — AdMob or AdSense</span></div>
+</section>
+</div>
+<div>
+<section class="card">
+<div class="row spread"><h2>Buy miners</h2>
+<span aria-label="Buy quantity" class="seg" role="group">
+<button aria-pressed="true" id="buy1">×1</button><button aria-pressed="false" id="buy10">×10</button>
+</span></div>
+<div id="shop"></div>
+<p class="small muted">Each additional unit of a tier costs 15% more. Newer tiers earn far more hash per kilowatt — that gap is what saves you at a halving.</p>
+</section>
+<section class="card">
+<h2>Power &amp; location</h2>
+<p class="small muted" style="margin-top:0">Residential electricity prices: U.S. Energy Information Administration (EIA), Form EIA-861, calendar-year 2025 average.
+        Public-domain government data — free for commercial use. Game clock: 1 real second = 1 farm hour, so each second your bill is kW × the state rate. Cheapest: North Dakota &amp; Idaho ≈11.8¢/kWh. Priciest: Hawaii 40.4¢/kWh.</p>
+<div class="row">
+<label for="stateSel">Farm state</label>
+<select id="stateSel" style="flex:1;min-width:180px"></select>
+<button class="btn primary" id="moveBtn">Relocate</button>
+</div>
+<p class="small" id="moveLine"></p>
+<div style="overflow-x:auto">
+<table id="stateTable"><thead><tr><th>Cheapest power</th><th class="num">¢/kWh</th><th class="num">Your bill/sec</th><th>Priciest power</th><th class="num">¢/kWh</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+<section class="card">
+<h2>Upgrades</h2>
+<div id="upgrades"></div>
+</section>
+<section class="card">
+<h2>Goals</h2>
+<div id="goals"></div>
+</section>
+<section class="card">
+<h2>Save &amp; offline earnings</h2>
+<p class="small muted" style="margin-top:0">Export a save code before you leave. When you import it later, your farm earns
+        offline at 50% of net rate for up to 8 hours away. Leaving this tab open in the background also keeps mining.</p>
+<div class="row">
+<button class="btn primary" id="exportBtn">Copy save code</button>
+<button class="btn" id="downloadBtn">Download save</button>
+<button class="btn ghost" id="resetBtn">Reset game</button>
+</div>
+<p><label for="importBox">Import a save code</label></p>
+<textarea id="importBox" placeholder="Paste your save code here…"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn" id="importBtn">Import &amp; collect offline earnings</button></div>
+<dl class="kv" style="margin-top:14px">
+<dt>Total BTC mined (lifetime)</dt><dd id="kvMined">0</dd>
+<dt>Total electricity paid</dt><dd id="kvElecPaid">$0</dd>
+<dt>Halvings survived</dt><dd id="kvHalvings">0</dd>
+<dt>Time played</dt><dd id="kvTime">0:00</dd>
+</dl>
+</section>
+</div>
+</div>
+<div aria-hidden="true" hidden=""></div>
+<p class="small muted">Electricity data: EIA Form EIA-861, 2025 residential average price by state (public domain). BTC price, miners and rewards are simulated for gameplay; nothing here is financial advice or real mining.</p>
+</div>
+<div aria-modal="true" class="overlay" id="overlay" role="dialog">
+<div class="modal">
+<div class="big" id="mIcon">📺</div>
+<h2 id="mTitle">Ad</h2>
+<p class="muted" id="mBody"></p>
+<div class="meter" hidden="" id="mMeterWrap"><i id="mMeter"></i></div>
+<div class="row" style="justify-content:center;margin-top:16px">
+<button class="btn primary" id="mPrimary">OK</button>
+<button class="btn ghost" hidden="" id="mSecondary">Cancel</button>
+</div>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+/* ---------- data: EIA Form EIA-861, 2025 residential avg price, cents/kWh ---------- */
+var STATES=[["Alabama",16.09],["Alaska",26.11],["Arizona",15.26],["Arkansas",12.87],["California",31.35],
+["Colorado",15.69],["Connecticut",29.31],["Delaware",17.15],["District of Columbia",21.92],["Florida",15.21],
+["Georgia",14.74],["Hawaii",40.40],["Idaho",11.83],["Illinois",17.67],["Indiana",15.96],["Iowa",13.62],
+["Kansas",14.44],["Kentucky",13.13],["Louisiana",12.52],["Maine",27.69],["Maryland",19.53],
+["Massachusetts",30.41],["Michigan",20.03],["Minnesota",15.83],["Mississippi",14.03],["Missouri",13.30],
+["Montana",12.99],["Nebraska",12.05],["Nevada",13.26],["New Hampshire",24.53],["New Jersey",22.48],
+["New Mexico",14.85],["New York",26.39],["North Carolina",14.00],["North Dakota",11.82],["Ohio",16.90],
+["Oklahoma",13.21],["Oregon",15.46],["Pennsylvania",19.29],["Rhode Island",29.48],["South Carolina",15.12],
+["South Dakota",13.32],["Tennessee",13.22],["Texas",15.40],["Utah",13.02],["Vermont",22.79],
+["Virginia",15.28],["Washington",13.17],["West Virginia",15.39],["Wisconsin",18.08],["Wyoming",13.37]];
+
+var MINERS=[
+ {id:"usb",  icon:"🔌",name:"USB Stick Miner",   cost:15,     th:0.5,   kw:0.05, blurb:"Plugs into a laptop. Adorable."},
+ {id:"gpu",  icon:"🎮",name:"Garage GPU Rig",    cost:180,    th:5,     kw:1.2,  blurb:"Six GPUs and a box fan."},
+ {id:"used", icon:"📦",name:"Used ASIC",         cost:900,    th:15,    kw:3.0,  blurb:"Cheap hash, hungry for power."},
+ {id:"asic", icon:"🖥️",name:"Modern ASIC",       cost:4500,   th:80,    kw:8.0,  blurb:"The workhorse. Serious efficiency."},
+ {id:"hydro",icon:"💧",name:"Hydro ASIC",        cost:18000,  th:250,   kw:22,  blurb:"Water-cooled and overclocked."},
+ {id:"pod",  icon:"🛢️",name:"Immersion Pod",     cost:75000,  th:1200,  kw:90,   blurb:"Miners swimming in dielectric oil."},
+ {id:"cont", icon:"🚢",name:"Container Farm",    cost:350000, th:7000,  kw:450,  blurb:"A shipping container of hashpower."},
+ {id:"camp", icon:"🌋",name:"Geothermal Campus", cost:1800000,th:45000, kw:2500, blurb:"Your own power plant, basically."}
+];
+var UPGRADES=[
+ {id:"firm",icon:"⚡",name:"Custom Firmware", base:300,  max:10, blurb:"+12% hashrate per level"},
+ {id:"cool",icon:"❄️",name:"Better Cooling",  base:250,  max:10, blurb:"−8% power draw per level"},
+ {id:"solar",icon:"☀️",name:"Rooftop Solar",  base:600,  max:8,  blurb:"Offsets 6% of power bill per level"},
+ {id:"tap", icon:"👆",name:"Tap Rig",          base:120,  max:15, blurb:"Tap value ×1.6 per level"}
+];
+var GOALS=[
+ {id:"g1", text:"Own your first miner", reward:25,  test:function(s){return totalMiners()>=1}},
+ {id:"g2", text:"Own 10 miners", reward:150, test:function(s){return totalMiners()>=10}},
+ {id:"g3", text:"Reach 100 TH/s", reward:400, test:function(s){return hashRate()>=100}},
+ {id:"g4", text:"Relocate to a state under 13¢/kWh", reward:300, test:function(s){return rate()<13}},
+ {id:"g5", text:"Sell BTC for $1,000+ total", reward:500, test:function(s){return s.totalSold>=1000}},
+ {id:"g6", text:"Reach 5,000 TH/s", reward:5000, test:function(s){return hashRate()>=5000}},
+ {id:"g7", text:"Survive a halving", reward:1000, test:function(s){return s.halvings>=1}},
+ {id:"g8", text:"Hold $100,000 cash at once", reward:10000, test:function(s){return s.cash>=100000}},
+ {id:"g9", text:"Survive 3 halvings", reward:25000, test:function(s){return s.halvings>=3}}
+];
+var NEWS_UP=["ETF inflows surge — simulated BTC rips higher.","A whale just bought the dip.","Hashprice jumps as difficulty eases.","Institutional desk reports record demand.","Shorts get squeezed. Ouch."];
+var NEWS_DN=["Miner capitulation fears hit the tape.","Exchange outage spooks traders.","Difficulty spikes, hashprice sags.","Profit-taking after the run.","Regulatory headline rattles the market."];
+
+/* ---------- state ---------- */
+function fresh(){return{cash:250,btc:0,price:98500,state:"Florida",miners:{},upg:{},goals:{},
+ rewardFactor:1,halvings:0,halvingIn:480,boostUntil:0,adsRemoved:false,totalMined:0,totalSold:0,
+ elecPaid:0,playSec:0,dropReadyAt:0,boostReadyAt:0,moved:false};}
+var S=fresh();
+var buyQty=1, priceHist=[S.price], lastTick=Date.now(), hiddenAt=0;
+var BTC_PER_TH=5e-7; /* at $100k, 1 TH/s ≈ $0.05/sec gross before halvings */
+
+function $(id){return document.getElementById(id)}
+function rate(){for(var i=0;i<STATES.length;i++)if(STATES[i][0]===S.state)return STATES[i][1];return 15.21}
+function totalMiners(){var n=0;for(var k in S.miners)n+=S.miners[k];return n}
+function hashRate(){var th=0;MINERS.forEach(function(m){th+=(S.miners[m.id]||0)*m.th});
+ return th*Math.pow(1.12,S.upg.firm||0)}
+function powerKW(){var kw=0;MINERS.forEach(function(m){kw+=(S.miners[m.id]||0)*m.kw});
+ return kw*Math.pow(0.92,S.upg.cool||0)}
+function boosted(){return Date.now()<S.boostUntil}
+function grossPerSec(){return hashRate()*BTC_PER_TH*S.rewardFactor*S.price*(boosted()?2:1)}
+function elecPerSec(){return powerKW()*(rate()/100)*(1-0.06*(S.upg.solar||0))}
+function netPerSec(){return grossPerSec()-elecPerSec()}
+function paused(){return S.cash<=0&&netPerSec()<0&&totalMiners()>0}
+function tapValue(){return (1.5+grossPerSec()*0.4)*Math.pow(1.6,S.upg.tap||0)}
+function minerCost(m,qty){var owned=S.miners[m.id]||0,total=0;
+ for(var i=0;i<qty;i++)total+=m.cost*Math.pow(1.15,owned+i);return total}
+function upgCost(u){return u.base*Math.pow(2.2,S.upg[u.id]||0)}
+function moveCost(){return Math.round(100+totalMiners()*15)}
+
+function fmt$(n){var s=n<0?"−":"";n=Math.abs(n);
+ if(n>=1e9)return s+"$"+(n/1e9).toFixed(2)+"B";if(n>=1e6)return s+"$"+(n/1e6).toFixed(2)+"M";
+ if(n>=1e4)return s+"$"+Math.round(n).toLocaleString("en-US");
+ if(n>=100)return s+"$"+n.toFixed(0);return s+"$"+n.toFixed(2)}
+function fmtN(n){if(n>=1e6)return (n/1e6).toFixed(2)+"M";if(n>=1e4)return Math.round(n).toLocaleString("en-US");
+ if(n>=100)return n.toFixed(0);return n.toFixed(1)}
+function fmtT(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),s=sec%60;
+ return m+":"+(s<10?"0":"")+s}
+
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200)}
+
+/* ---------- modal ---------- */
+var modalCb=null,modalTimer=null;
+function showModal(icon,title,body,primary,cb,secondary){
+ $("mIcon").textContent=icon;$("mTitle").textContent=title;$("mBody").innerHTML=body;
+ $("mMeterWrap").hidden=true;clearInterval(modalTimer);
+ var p=$("mPrimary");p.textContent=primary||"OK";p.disabled=false;modalCb=cb||null;
+ var sec=$("mSecondary");sec.hidden=!secondary;if(secondary)sec.textContent=secondary;
+ $("overlay").classList.add("open");p.focus();
+}
+function closeModal(){$("overlay").classList.remove("open");clearInterval(modalTimer)}
+$("mPrimary").addEventListener("click",function(){var cb=modalCb;closeModal();if(cb)cb()});
+$("mSecondary").addEventListener("click",closeModal);
+
+/* simulated rewarded ad: 5s countdown, then reward. Owner swaps this for AdMob rewarded. */
+function rewardedAd(rewardFn,label){
+ showModal("📺","Rewarded ad placement",
+  "In the live app, an AdMob rewarded ad plays here ("+label+").<br>This demo simulates a 5-second ad — no real ad is shown.",
+  "Claim reward",rewardFn);
+ var p=$("mPrimary");p.disabled=true;p.textContent="Ad playing… 5";
+ $("mMeterWrap").hidden=false;var left=5;$("mMeter").style.width="0%";
+ modalTimer=setInterval(function(){left-=0.1;$("mMeter").style.width=Math.min(100,(5-left)/5*100)+"%";
+  p.textContent=left>0?"Ad playing… "+Math.ceil(left):"Claim reward";
+  if(left<=0){clearInterval(modalTimer);p.disabled=false}},100);
+}
+
+/* ---------- build shop / upgrades / goals / states ---------- */
+var shopSig="";
+function buildShop(force){
+ var sig=buyQty+"|"+S.state+"|"+MINERS.map(function(m){
+  return (S.miners[m.id]||0)+":"+(S.cash>=minerCost(m,buyQty)?1:0)+":"+
+   Math.round((m.th*BTC_PER_TH*S.rewardFactor*S.price-m.kw*(rate()/100))*100)}).join(",");
+ if(!force&&sig===shopSig)return;shopSig=sig;
+ var el=$("shop");el.innerHTML="";
+ MINERS.forEach(function(m){
+  var owned=S.miners[m.id]||0,cost=minerCost(m,buyQty);
+  var netEach=m.th*BTC_PER_TH*S.rewardFactor*S.price-m.kw*(rate()/100);
+  var d=document.createElement("div");d.className="shopitem";
+  d.innerHTML='<div class="ic" aria-hidden="true">'+m.icon+'</div><div class="meta"><b>'+m.name+
+   (owned?' <span class="own">×'+owned+'</span>':'')+'</b><span>'+m.blurb+'<br>'+fmtN(m.th)+' TH/s · '+fmtN(m.kw)+' kW · '+
+   '<span class="'+(netEach>=0?"good":"bad")+'">'+fmt$(netEach)+'/sec net in '+S.state+'</span></span></div>';
+  var b=document.createElement("button");b.className="btn primary buybtn";
+  b.innerHTML="Buy ×"+buyQty+"<small>"+fmt$(cost)+"</small>";b.disabled=S.cash<cost;
+  b.setAttribute("aria-label","Buy "+buyQty+" "+m.name+" for "+fmt$(cost));
+  b.addEventListener("click",function(){
+   var c=minerCost(m,buyQty);if(S.cash<c)return;S.cash-=c;
+   S.miners[m.id]=(S.miners[m.id]||0)+buyQty;render();checkGoals();
+  });
+  d.appendChild(b);el.appendChild(d);
+ });
+}
+var upgSig="";
+function buildUpgrades(force){
+ var sig=UPGRADES.map(function(u){return (S.upg[u.id]||0)+":"+(S.cash>=upgCost(u)?1:0)}).join(",");
+ if(!force&&sig===upgSig)return;upgSig=sig;
+ var el=$("upgrades");el.innerHTML="";
+ UPGRADES.forEach(function(u){
+  var lvl=S.upg[u.id]||0,cost=upgCost(u),maxed=lvl>=u.max;
+  var d=document.createElement("div");d.className="shopitem";
+  d.innerHTML='<div class="ic" aria-hidden="true">'+u.icon+'</div><div class="meta"><b>'+u.name+
+   ' <span class="own">Lv '+lvl+'/'+u.max+'</span></b><span>'+u.blurb+'</span></div>';
+  var b=document.createElement("button");b.className="btn buybtn";
+  b.innerHTML=maxed?"Maxed":"Upgrade<small>"+fmt$(cost)+"</small>";
+  b.disabled=maxed||S.cash<cost;
+  b.addEventListener("click",function(){var c=upgCost(u);if(S.cash<c||(S.upg[u.id]||0)>=u.max)return;
+   S.cash-=c;S.upg[u.id]=(S.upg[u.id]||0)+1;render()});
+  d.appendChild(b);el.appendChild(d);
+ });
+}
+function buildGoals(){
+ var el=$("goals");el.innerHTML="";
+ GOALS.forEach(function(g){
+  var done=!!S.goals[g.id];
+  var d=document.createElement("div");d.className="goal"+(done?" done":"");
+  d.innerHTML='<div class="box">'+(done?"✓":"")+'</div><div><span class="gt">'+g.text+'</span>'+
+   '<div class="small muted">Reward '+fmt$(g.reward)+(done?" — claimed":"")+'</div></div>';
+  el.appendChild(d);
+ });
+}
+function checkGoals(){
+ var changed=false;
+ GOALS.forEach(function(g){if(!S.goals[g.id]&&g.test(S)){S.goals[g.id]=true;S.cash+=g.reward;
+  toast("🎯 Goal complete: "+g.text+"  +"+fmt$(g.reward));changed=true}});
+ if(changed)buildGoals();
+}
+function buildStates(){
+ var sel=$("stateSel");sel.innerHTML="";
+ STATES.slice().sort(function(a,b){return a[1]-b[1]}).forEach(function(st){
+  var o=document.createElement("option");o.value=st[0];
+  o.textContent=st[0]+" — "+st[1].toFixed(2)+"¢/kWh";sel.appendChild(o)});
+ sel.value=S.state;updateMoveLine();buildStateTable();
+}
+function buildStateTable(){
+ var sorted=STATES.slice().sort(function(a,b){return a[1]-b[1]});
+ var tb=$("stateTable").querySelector("tbody");tb.innerHTML="";
+ for(var i=0;i<5;i++){
+  var lo=sorted[i],hi=sorted[sorted.length-1-i];
+  var tr=document.createElement("tr");
+  tr.innerHTML="<td>"+lo[0]+"</td><td class='num'>"+lo[1].toFixed(2)+"¢</td><td class='num'>"+
+   fmt$(powerKW()*(lo[1]/100))+"</td><td>"+hi[0]+"</td><td class='num'>"+hi[1].toFixed(2)+"¢</td>";
+  tb.appendChild(tr);
+ }
+}
+function updateMoveLine(){
+ var target=$("stateSel").value;
+ var tr=STATES.filter(function(s){return s[0]===target})[0][1];
+ if(target===S.state){$("moveLine").textContent="You are in "+S.state+" at "+rate().toFixed(2)+"¢/kWh. Pick another state to compare.";
+  $("moveBtn").disabled=true;return}
+ var savePerSec=powerKW()*((rate()-tr)/100);
+ var payback=savePerSec>0?moveCost()/savePerSec:Infinity;
+ $("moveLine").innerHTML="Move to <b>"+target+"</b> ("+tr.toFixed(2)+"¢/kWh) for <b>"+fmt$(moveCost())+"</b>. "+
+  (powerKW()===0?"Buy miners first to see the savings math.":
+   savePerSec>0?"Saves "+fmt$(savePerSec)+"/sec on power — pays for itself in "+(payback>3600?(payback/3600).toFixed(1)+" hrs":fmtT(payback)+"."):
+   "That <span class='bad'>raises</span> your power bill by "+fmt$(-savePerSec)+"/sec. Bold move.");
+ $("moveBtn").disabled=S.cash<moveCost();
+}
+
+/* ---------- render ---------- */
+var shopTick=0;
+function render(){
+ $("stCash").textContent=fmt$(S.cash);
+ $("stNet").textContent="net "+fmt$(netPerSec())+"/sec"+(paused()?" · paused":"");
+ $("stNet").className="s "+(netPerSec()>=0?"good":"bad");
+ $("stBtc").textContent=S.btc.toFixed(6);
+ $("stBtcVal").textContent="worth "+fmt$(S.btc*S.price);
+ $("stPrice").textContent=fmt$(S.price);
+ var first=priceHist[0],chg=(S.price/first-1)*100;
+ $("stPriceChg").textContent=(chg>=0?"▲ +":"▼ ")+chg.toFixed(1)+"% this session";
+ $("stPriceChg").className="s "+(chg>=0?"good":"bad");
+ $("stHash").textContent=fmtN(hashRate())+" TH/s";
+ $("stPower").textContent=fmtN(powerKW())+" kW · "+S.state+" "+rate().toFixed(1)+"¢";
+ $("rigName").textContent=(totalMiners()>=50?"Mining campus":totalMiners()>=15?"Mining warehouse":totalMiners()>=1?"Garage rig":"Empty garage")+" — "+S.state;
+ $("rigLine").textContent=totalMiners()===0?"No miners yet. Buy a USB stick miner or tap the coin to get started.":
+  totalMiners()+" miner"+(totalMiners()>1?"s":"")+" humming · "+fmtN(hashRate())+" TH/s · "+fmtN(powerKW())+" kW";
+ var leds=$("leds");var want=Math.min(48,Math.max(12,totalMiners()));
+ if(leds.children.length!==want){leds.innerHTML="";for(var i=0;i<want;i++){var d=document.createElement("div");
+  d.className="led"+(i<totalMiners()?" on":"");leds.appendChild(d)}}
+ else{for(var j=0;j<leds.children.length;j++)leds.children[j].className="led"+(j<totalMiners()&&!paused()?" on":"")}
+ $("tapLine").textContent="Tap: +"+fmt$(tapValue())+" of BTC";
+ $("boostPill").hidden=!boosted();
+ if(boosted())$("boostT").textContent=fmtT((S.boostUntil-Date.now())/1000);
+ $("halvingPill").textContent="Halving #"+(S.halvings+1)+" in "+fmtT(S.halvingIn);
+ $("halvingBar").style.width=Math.min(100,(1-S.halvingIn/600)*100)+"%";
+ $("kvGross").textContent=fmt$(grossPerSec())+"/sec";
+ $("kvElec").textContent="−"+fmt$(elecPerSec())+"/sec";
+ $("kvNet").innerHTML='<span class="'+(netPerSec()>=0?"good":"bad")+'">'+fmt$(netPerSec())+"/sec</span>";
+ $("kvBE").textContent=powerKW()>0?(grossPerSec()/powerKW()*100).toFixed(1)+"¢/kWh":"—";
+ $("kvEff").textContent=powerKW()>0?fmtN(hashRate()/powerKW())+" TH/kW":"—";
+ $("kvReward").textContent=S.rewardFactor.toFixed(3)+"×";
+ $("brownout").hidden=!paused();
+ $("kvMined").textContent=S.totalMined.toFixed(6)+" BTC";
+ $("kvElecPaid").textContent=fmt$(S.elecPaid);
+ $("kvHalvings").textContent=S.halvings;
+ $("kvTime").textContent=fmtT(S.playSec);
+ $("sellBtn").disabled=S.btc<=0;$("sellHalfBtn").disabled=S.btc<=0;
+ $("bannerSlot").style.display=S.adsRemoved?"none":"";
+ $("removeAdsBtn").disabled=S.adsRemoved;
+ $("removeAdsBtn").innerHTML=S.adsRemoved?"Ads removed ✓":"$4.99<small>in-app purchase</small>";
+ var now=Date.now();
+ $("boostBtn").disabled=boosted()||now<S.boostReadyAt;
+ $("boostBtn").innerHTML=boosted()?"Boost active<small>"+fmtT((S.boostUntil-now)/1000)+" left</small>":
+  now<S.boostReadyAt?"Cooling down<small>"+fmtT((S.boostReadyAt-now)/1000)+"</small>":"Watch ad<small>rewarded placement</small>";
+ $("dropBtn").disabled=now<S.dropReadyAt;
+ $("dropBtn").innerHTML=now<S.dropReadyAt?"Cooling down<small>"+fmtT((S.dropReadyAt-now)/1000)+"</small>":"Watch ad<small>rewarded placement</small>";
+ if(++shopTick%2===0){buildShop();buildUpgrades();updateMoveLine();buildStateTable()}
+ drawChart();
+}
+function drawChart(){
+ var c=$("chart"),ctx=c.getContext("2d"),W=c.width,H=c.height;
+ ctx.clearRect(0,0,W,H);
+ if(priceHist.length<2)return;
+ var min=Math.min.apply(null,priceHist),max=Math.max.apply(null,priceHist);
+ if(max-min<1){max+=1;min-=1}
+ var up=S.price>=priceHist[0];
+ ctx.beginPath();
+ priceHist.forEach(function(p,i){var x=i/(priceHist.length-1)*(W-16)+8;
+  var y=H-14-((p-min)/(max-min))*(H-34);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+ ctx.strokeStyle=up?"#2e9e62":"#d64541";ctx.lineWidth=3;ctx.lineJoin="round";ctx.stroke();
+ ctx.lineTo(W-8,H-8);ctx.lineTo(8,H-8);ctx.closePath();
+ ctx.fillStyle=up?"rgba(46,158,98,.14)":"rgba(214,69,65,.14)";ctx.fill();
+ ctx.fillStyle=getComputedStyle(document.body).getPropertyValue("--muted");
+ ctx.font="22px system-ui";ctx.fillText(fmt$(max),10,24);ctx.fillText(fmt$(min),10,H-16);
+}
+
+/* ---------- economy tick ---------- */
+function accrue(dt){
+ if(paused())return;
+ var mined=hashRate()*BTC_PER_TH*S.rewardFactor*(boosted()?2:1)*dt;
+ S.btc+=mined;S.totalMined+=mined;
+ var elec=elecPerSec()*dt;S.cash-=elec;S.elecPaid+=elec;
+ if(S.cash<0)S.cash=0;
+}
+function halving(){
+ S.halvings++;S.rewardFactor*=0.5;S.halvingIn=600;
+ var jump=1.35+Math.random()*0.4;S.price*=jump;priceHist.push(S.price);
+ $("ticker").textContent="📡 HALVING #"+S.halvings+": block rewards cut in half. Simulated BTC jumps "+Math.round((jump-1)*100)+"% to "+fmt$(S.price)+".";
+ checkGoals();render();
+ var body="Block rewards just halved (factor now "+S.rewardFactor.toFixed(3)+"×). Price jumped to "+fmt$(S.price)+
+  ", so gross revenue is "+fmt$(grossPerSec())+"/sec against a "+fmt$(elecPerSec())+"/sec power bill in "+S.state+"."+
+  (netPerSec()<0?"<br><b class='bad'>Your farm is now losing money.</b> Relocate somewhere cheaper, upgrade efficiency, or sell BTC and rebuild.":"<br>Your farm is still profitable. Efficient miners win halvings.");
+ if(S.adsRemoved){showModal("✂️","Halving #"+S.halvings+" survived",body,"Keep mining")}
+ else{showModal("✂️","Halving #"+S.halvings+" survived",body,"Keep mining")}
+}
+setInterval(function(){
+ var now=Date.now(),dt=Math.min(5,(now-lastTick)/1000);lastTick=now;
+ S.playSec+=dt;S.halvingIn-=dt;
+ accrue(dt);
+ if(S.halvingIn<=0)halving();
+ render();checkGoals();
+},500);
+
+/* price random walk + news */
+setInterval(function(){
+ var drift=(98500-S.price)/98500*0.004;
+ var shock=(Math.random()-0.5)*0.016;
+ if(Math.random()<0.06){var up=Math.random()<0.5;shock+=(up?1:-1)*(0.03+Math.random()*0.05);
+  $("ticker").textContent="📡 "+(up?NEWS_UP:NEWS_DN)[Math.floor(Math.random()*5)]+" BTC "+fmt$(S.price*(1+shock))+"."}
+ S.price=Math.max(5000,S.price*(1+drift+shock));
+ priceHist.push(S.price);if(priceHist.length>90)priceHist.shift();
+},2000);
+
+/* background tab = offline mining within the session */
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden){hiddenAt=Date.now()}
+ else if(hiddenAt){
+  var away=(Date.now()-hiddenAt)/1000;hiddenAt=0;lastTick=Date.now();
+  if(away>60&&totalMiners()>0){
+   var before=S.btc;accrue(Math.min(away,8*3600));
+   showModal("🌙","While you were away","Your farm kept mining for "+fmtT(away)+
+    " and earned <b>"+(S.btc-before).toFixed(6)+" BTC</b> ("+fmt$((S.btc-before)*S.price)+"), minus the power bill.","Collect");
+   render();
+  }
+ }
+});
+
+/* ---------- actions ---------- */
+$("tapBtn").addEventListener("click",function(e){
+ var v=tapValue(),btc=v/S.price;S.btc+=btc;S.totalMined+=btc;
+ var f=document.createElement("span");f.className="float";f.textContent="+"+fmt$(v);
+ var wrap=$("tapWrap"),r=wrap.getBoundingClientRect();
+ f.style.left=((e.clientX?e.clientX-r.left:r.width/2)+(Math.random()*40-20))+"px";
+ f.style.top=((e.clientY?e.clientY-r.top:60)-10)+"px";
+ wrap.appendChild(f);setTimeout(function(){f.remove()},1000);
+ render();
+});
+function sell(frac){if(S.btc<=0)return;var amt=S.btc*frac,usd=amt*S.price;
+ S.btc-=amt;S.cash+=usd;S.totalSold+=usd;toast("Sold "+amt.toFixed(6)+" BTC for "+fmt$(usd));render();checkGoals()}
+$("sellBtn").addEventListener("click",function(){sell(1)});
+$("sellHalfBtn").addEventListener("click",function(){sell(0.5)});
+$("buy1").addEventListener("click",function(){buyQty=1;$("buy1").setAttribute("aria-pressed","true");$("buy10").setAttribute("aria-pressed","false");buildShop()});
+$("buy10").addEventListener("click",function(){buyQty=10;$("buy10").setAttribute("aria-pressed","true");$("buy1").setAttribute("aria-pressed","false");buildShop()});
+$("stateSel").addEventListener("change",updateMoveLine);
+$("moveBtn").addEventListener("click",function(){
+ var target=$("stateSel").value;if(target===S.state)return;
+ var c=moveCost();if(S.cash<c){toast("Need "+fmt$(c)+" to relocate.");return}
+ S.cash-=c;S.state=target;S.moved=true;
+ toast("🚚 Farm relocated to "+target+" — power now "+rate().toFixed(2)+"¢/kWh.");
+ buildStates();render();checkGoals();
+});
+$("boostBtn").addEventListener("click",function(){
+ rewardedAd(function(){S.boostUntil=Date.now()+5*60*1000;S.boostReadyAt=Date.now()+10*60*1000;
+  toast("🔥 2× earnings for 5 minutes!");render()},"2× boost");
+});
+$("dropBtn").addEventListener("click",function(){
+ rewardedAd(function(){var amt=Math.max(50,netPerSec()*600);S.cash+=amt;S.dropReadyAt=Date.now()+10*60*1000;
+  toast("💸 Cash drop: +"+fmt$(amt));render();checkGoals()},"cash drop");
+});
+$("removeAdsBtn").addEventListener("click",function(){
+ showModal("🚫","Remove ads — $4.99",
+  "In the live app this is a non-consumable in-app purchase (StoreKit / Play Billing): banner and interstitial ads disappear forever, rewarded boosts stay optional.<br><br>This demo charges nothing.",
+  "Simulate purchase",function(){S.adsRemoved=true;toast("Ads removed. Banner + interstitial placements hidden.");render()},
+  "Not now");
+});
+
+/* ---------- save codes (offline earnings on import) ---------- */
+function saveCode(){
+ var payload=JSON.parse(JSON.stringify(S));payload.savedAt=Date.now();
+ payload.boostUntil=0;payload.dropReadyAt=0;payload.boostReadyAt=0;
+ return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+}
+$("exportBtn").addEventListener("click",function(){
+ var code=saveCode();
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(code).then(function(){toast("Save code copied. Import it later to collect offline earnings.")},
+   function(){$("importBox").value=code;toast("Save code placed in the import box — copy it from there.")});
+ }else{$("importBox").value=code;toast("Save code placed in the import box — copy it from there.")}
+});
+$("downloadBtn").addEventListener("click",function(){
+ var blob=new Blob([saveCode()],{type:"text/plain"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="crypto-mining-idle-save.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+$("importBtn").addEventListener("click",function(){
+ try{
+  var data=JSON.parse(decodeURIComponent(escape(atob($("importBox").value.trim()))));
+  if(typeof data.cash!=="number"||!data.miners)throw new Error("bad save");
+  var savedAt=(typeof data.savedAt==="number"&&isFinite(data.savedAt))?data.savedAt:Date.now();
+  /* rebuild from a clean state, copying only known, validated fields */
+  var clean=fresh(),num=function(v,d){return (typeof v==="number"&&isFinite(v)&&v>=0)?v:d};
+  clean.cash=num(data.cash,250);clean.btc=num(data.btc,0);
+  clean.price=Math.min(1e7,Math.max(1000,num(data.price,98500)));
+  clean.rewardFactor=Math.min(1,Math.max(0.0001,num(data.rewardFactor,1)));
+  clean.halvings=Math.floor(num(data.halvings,0));
+  clean.halvingIn=Math.min(600,Math.max(5,num(data.halvingIn,480)));
+  clean.totalMined=num(data.totalMined,0);clean.totalSold=num(data.totalSold,0);
+  clean.elecPaid=num(data.elecPaid,0);clean.playSec=num(data.playSec,0);
+  clean.adsRemoved=data.adsRemoved===true;clean.moved=data.moved===true;
+  if(STATES.some(function(s){return s[0]===data.state}))clean.state=data.state;
+  MINERS.forEach(function(m){var n=data.miners?data.miners[m.id]:0;
+   if(typeof n==="number"&&isFinite(n)&&n>0)clean.miners[m.id]=Math.min(100000,Math.floor(n))});
+  UPGRADES.forEach(function(u){var n=data.upg?data.upg[u.id]:0;
+   if(typeof n==="number"&&isFinite(n)&&n>0)clean.upg[u.id]=Math.min(u.max,Math.floor(n))});
+  GOALS.forEach(function(g){if(data.goals&&data.goals[g.id]===true)clean.goals[g.id]=true});
+  S=clean;priceHist=[S.price];
+  var awaySec=Math.max(0,(Date.now()-savedAt)/1000);
+  var credited=Math.min(awaySec,8*3600);
+  var net=netPerSec(),earned=0;
+  if(credited>60&&net>0){earned=net*credited*0.5;S.cash+=earned}
+  buildStates();buildGoals();render();
+  showModal("🌙","Welcome back, miner",
+   awaySec<=60?"Save loaded. You were barely gone — no offline earnings yet.":
+   "You were away "+fmtT(awaySec)+". Offline earnings at 50% of net rate"+
+   (awaySec>8*3600?" (capped at 8 hours)":"")+": <b>"+fmt$(earned)+"</b>"+
+   (net<=0?"<br><span class='bad'>Your farm was net-negative, so it earned nothing offline. Cheaper power or better miners fix that.</span>":""),
+   "Collect & play");
+ }catch(e){toast("That save code doesn't look valid. Paste the full code and try again.")}
+});
+$("resetBtn").addEventListener("click",function(){
+ showModal("🗑️","Reset game?","This wipes your farm, cash, BTC and goals in this session. Export a save code first if you want to keep it.",
+  "Reset everything",function(){S=fresh();priceHist=[S.price];buildStates();buildGoals();render();toast("Fresh garage, fresh start.")},
+  "Keep playing");
+});
+
+/* ---------- init ---------- */
+buildStates();buildGoals();buildShop();buildUpgrades();render();
+</script>
+</body>
+</html>

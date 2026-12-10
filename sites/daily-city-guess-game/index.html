@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>Daily City Guessing Game — Guess the Mystery City From Its Stats</title>
+<meta content="A daily puzzle: guess the mystery U.S. city from its population, typical rent, HUD Fair Market Rent, typical home price and climate normals. Six guesses, streaks and a shareable result card." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<style>
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+*{box-sizing:border-box}
+:root{
+  --bg:#e9eef2;--card:#ffffff;--card2:#f2f6f8;--ink:#14213d;--muted:#5a6b7d;--line:#d3dde5;
+  --accent:#d94f26;--accent-ink:#ffffff;--teal:#0e7c7b;--amber:#b97d10;--amber-bg:#fdf3d7;
+  --good:#177245;--good-bg:#dcf2e4;--mid-bg:#fdf3d7;--far-bg:#edf1f4;--shadow:0 10px 30px rgba(20,33,61,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c141f;--card:#152130;--card2:#1a2939;--ink:#e9eff5;--muted:#9db0c1;--line:#2a3c4f;
+  --accent:#f0643a;--teal:#2bb3a3;--amber:#e8b84b;--amber-bg:#3a2f14;--good:#4cc38a;--good-bg:#14301f;
+  --mid-bg:#3a2f14;--far-bg:#1e2e3f;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Libre Franklin",system-ui,sans-serif;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:clamp(1.55rem,4.5vw,2.3rem);line-height:1.12;margin:.1em 0 .25em;letter-spacing:-.01em}
+h2{font-size:1.2rem;margin:0 0 .5em}
+h3{font-size:1rem;margin:1.1em 0 .35em}
+p{margin:.45em 0}
+.lede{color:var(--muted);max-width:44em}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin:16px 0}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.puzzle-tag{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--muted)}
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.dossier{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}
+.stat .label{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat .value{font-family:"IBM Plex Mono",monospace;font-size:clamp(1.05rem,3.4vw,1.45rem);font-weight:600;margin-top:4px}
+.stat .sub{font-size:.75rem;color:var(--muted)}
+.clues{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.clue{border:1px dashed var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;color:var(--muted)}
+.clue.unlocked{border-style:solid;border-color:var(--teal);color:var(--ink);font-weight:600}
+.guess-form{position:relative;display:flex;gap:8px;margin:16px 0 6px}
+.guess-form input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.guess-form input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.suggestions{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:20;overflow:hidden;display:none}
+.suggestions.open{display:block}
+.suggestions button{display:flex;width:100%;justify-content:space-between;border:0;border-radius:0;background:transparent;padding:11px 14px;text-align:left}
+.suggestions button:hover,.suggestions button.active{background:var(--card2)}
+.suggestions .st{color:var(--muted);font-family:"IBM Plex Mono",monospace}
+.msg{min-height:1.5em;font-size:.92rem;color:var(--accent);font-weight:600}
+.attempts{font-family:"IBM Plex Mono",monospace;color:var(--muted);font-size:.88rem}
+.guess-row{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card)}
+.guess-row.win{border-color:var(--good);background:var(--good-bg)}
+.guess-name{font-weight:800;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.guess-name .verdict{font-size:.82rem;color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:.8rem;border-radius:8px;padding:5px 8px;background:var(--far-bg);color:var(--muted)}
+.chip.close{background:var(--good-bg);color:var(--good);font-weight:600}
+.chip.mid{background:var(--mid-bg);color:var(--amber)}
+.result{display:none;border-top:2px solid var(--line);margin-top:16px;padding-top:14px}
+.result.show{display:block}
+.result .answer{font-size:1.5rem;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.dossier{grid-template-columns:repeat(2,1fr)}th,td{padding:6px 6px;font-size:.82rem}}
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.stats-strip .num{font-family:"IBM Plex Mono",monospace;font-size:1.5rem;font-weight:600}
+.stats-strip .cap{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.dist{margin-top:12px}
+.dist-row{display:flex;align-items:center;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:.85rem;margin:4px 0}
+.dist-bar{height:16px;background:var(--teal);border-radius:4px;min-width:22px;color:#fff;text-align:right;padding-right:6px;line-height:16px;font-size:.75rem}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.pool span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.85rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.table-wrap{overflow-x:auto}
+pre{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;font-size:.8rem;line-height:1.45}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:6px 0}
+.ad-slot{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:.85rem;margin:16px 0;background:var(--card)}
+.small{font-size:.88rem;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+a{color:var(--teal)}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="puzzle-tag" id="dateLine"></p>
+<h1>Guess the mystery city</h1>
+<p class="lede">One U.S. city a day, identified only by its numbers: population, typical rent, HUD Fair Market Rent, typical home price, and how hot its January and July normally get. Six guesses. Every wrong guess tells you which way each number needs to move.</p>
+<!-- AD SLOT (web): responsive leaderboard above the fold. Add AdSense code here when deployed. -->
+<section aria-label="Game" class="card">
+<div class="topbar">
+<div aria-label="Game mode" class="mode-tabs" role="group">
+<button aria-pressed="true" id="dailyBtn">Daily puzzle</button>
+<button aria-pressed="false" id="practiceBtn">Practice</button>
+</div>
+<span class="attempts" id="attempts"></span>
+</div>
+<div aria-label="Mystery city statistics" class="dossier" id="dossier"></div>
+<div class="clues">
+<span class="clue" id="regionClue">Region clue unlocks after 2 wrong guesses</span>
+<span class="clue" id="stateClue">State clue unlocks after 4 wrong guesses</span>
+</div>
+<form autocomplete="off" class="guess-form" id="guessForm">
+<input aria-controls="suggestions" aria-expanded="false" aria-label="Your guess" id="guessInput" placeholder="Type a city name…" role="combobox" type="text"/>
+<button class="primary" id="guessBtn" type="submit">Guess</button>
+<div class="suggestions" id="suggestions" role="listbox"></div>
+</form>
+<p class="msg" id="msg" role="status"></p>
+<div id="guesses"></div>
+<div class="actions">
+<button id="giveUpBtn">Give up</button>
+<button hidden="" id="newPracticeBtn">New practice city</button>
+</div>
+<div class="result" id="result">
+<p class="puzzle-tag" id="resultTag"></p>
+<p class="answer" id="answerLine"></p>
+<p id="answerDetail"></p>
+<p class="mono" id="sharePreview" style="white-space:pre-line"></p>
+<div class="actions">
+<button class="primary" id="copyBtn">Copy result</button>
+<button id="cardBtn">Download result card (PNG)</button>
+<button id="practiceNextBtn">Play a practice city</button>
+</div>
+<p class="small" id="countdown"></p>
+</div>
+</section>
+<div class="ad-slot" data-hidden-ad="1" hidden="" style="display:none!important">Advertisement slot — responsive (336×280 on phones, leaderboard on desktop). Reserved for AdSense on the web version and AdMob in the app version; no ad code runs in this preview.</div>
+<div class="grid">
+<section aria-label="Your stats" class="card">
+<h2>Your session</h2>
+<div class="stats-strip">
+<div><div class="num" id="stPlayed">0</div><div class="cap">Played</div></div>
+<div><div class="num" id="stWon">0</div><div class="cap">Won</div></div>
+<div><div class="num" id="stStreak">0</div><div class="cap">Streak</div></div>
+<div><div class="num" id="stBest">0</div><div class="cap">Best streak</div></div>
+</div>
+<div class="dist" id="dist"></div>
+<p class="small">Streaks here count this visit. The deployable version below stores them on the player's device so the daily streak survives between visits — that's the retention hook.</p>
+</section>
+<section aria-label="How to play" class="card">
+<h2>How to play</h2>
+<p><strong>1.</strong> Read the dossier. Population is the city itself (not the metro), rent and home price are Zillow's typical values, and the temperatures are 1991–2020 normal highs.</p>
+<p><strong>2.</strong> Guess any of the 110 cities in the pool — start typing and pick from the list.</p>
+<p><strong>3.</strong> Each guess is scored stat by stat: <span class="mono">▲</span> means the mystery city's number is higher, <span class="mono">▼</span> lower. Green is close, amber is in the neighbourhood.</p>
+<p><strong>4.</strong> Wrong guesses unlock the region, then the state. Solve in as few guesses as you can and share the card.</p>
+</section>
+</div>
+<section aria-label="City pool" class="card">
+<h2>The 110-city pool</h2>
+<p class="small">Every answer comes from this list — big metros, state capitals, and a few small cities with outsized rents. The daily city cycles through the whole pool before repeating.</p>
+<div class="pool" id="pool"></div>
+</section>
+<div class="ad-slot" data-hidden-ad="1" hidden="" style="display:none!important">Advertisement slot — in-feed responsive unit below the fold. Reserved for AdSense on the web version; no ad code runs in this preview.</div>
+<section aria-label="Data and sources" class="card">
+<h2>Data &amp; sources</h2>
+<p>Snapshot built <strong>December 9, 2026</strong>. All four sources are free for commercial use:</p>
+<div class="table-wrap"><table>
+<tr><th>Stat</th><th>Source</th><th>Vintage</th><th>Licence</th></tr>
+<tr><td>Typical rent</td><td>Zillow Observed Rent Index (ZORI), city level</td><td>October 2026</td><td>Free with attribution to Zillow</td></tr>
+<tr><td>HUD Fair Market Rent (2BR)</td><td>U.S. Dept. of Housing &amp; Urban Development, FMR area</td><td>FY2026</td><td>Public domain</td></tr>
+<tr><td>Typical home price</td><td>Zillow Home Value Index (ZHVI), all homes, middle tier</td><td>October 2026</td><td>Free with attribution to Zillow</td></tr>
+<tr><td>Population</td><td>U.S. Census Bureau, Population Estimates Program</td><td>July 1, 2024</td><td>Public domain</td></tr>
+<tr><td>January / July normal high</td><td>NOAA NCEI U.S. Climate Normals (nearest main station)</td><td>1991–2020</td><td>Public domain</td></tr>
+</table></div>
+<p class="small">Rent and home-value data © Zillow Research (ZHVI &amp; ZORI), used with attribution as Zillow's terms require — keep this credit on any deployed or app version. A few cities use the nearest NOAA normals station (for example Stuart for Port St. Lucie, Norfolk Intl for Virginia Beach); the station is named when the answer is revealed.</p>
+</section>
+<div aria-hidden="true" hidden=""><pre id="workflowText"></pre><button id="copyWorkflowBtn"></button><button id="downloadBuildBtn"></button></div>
+</main>
+<script id="buildPySource" type="text/plain">#!/usr/bin/env python3
+"""Daily City Guessing Game - data builder (free sources, $0 to run).
+
+Fetches, joins and writes cities.json for the 110-city pool:
+  * Zillow Research ZHVI (typical home value) + ZORI (typical rent), city level,
+    monthly CSVs - free with attribution to Zillow (keep the credit on the page).
+  * U.S. Census Bureau Population Estimates (sub-est2024.csv, July 1 2024 city
+    population) - public domain.
+  * NOAA NCEI 1991-2020 Climate Normals, monthly maximum-temperature comparison
+    file (January / July normal highs) - public domain.
+  * HUD Fair Market Rents (2-bedroom, FY2026) via HUD's ArcGIS open-data
+    service - public domain.
+Run monthly (after Zillow's release):  python3 build.py
+Then paste the printed CITIES array into index.html (or wire your deploy to do it).
+"""
+import csv, io, json, urllib.parse, urllib.request
+
+CITIES = [("New York","NY"),("Los Angeles","CA"),("Chicago","IL"),("Houston","TX"),("Phoenix","AZ"),
+("Philadelphia","PA"),("San Antonio","TX"),("San Diego","CA"),("Dallas","TX"),("Austin","TX"),
+("Jacksonville","FL"),("Fort Worth","TX"),("Columbus","OH"),("Charlotte","NC"),("San Francisco","CA"),
+("Indianapolis","IN"),("Seattle","WA"),("Denver","CO"),("Boston","MA"),("Portland","OR"),
+("Las Vegas","NV"),("Detroit","MI"),("Memphis","TN"),("Baltimore","MD"),("Milwaukee","WI"),
+("Albuquerque","NM"),("Tucson","AZ"),("Atlanta","GA"),("Kansas City","MO"),("Colorado Springs","CO"),
+("Miami","FL"),("Raleigh","NC"),("Omaha","NE"),("Long Beach","CA"),("Virginia Beach","VA"),
+("Oakland","CA"),("Minneapolis","MN"),("Tulsa","OK"),("Tampa","FL"),("New Orleans","LA"),
+("Wichita","KS"),("Cleveland","OH"),("Anaheim","CA"),("Honolulu","HI"),("Riverside","CA"),
+("Corpus Christi","TX"),("St. Paul","MN"),("Cincinnati","OH"),("Pittsburgh","PA"),("Greensboro","NC"),
+("Lincoln","NE"),("Orlando","FL"),("Newark","NJ"),("Durham","NC"),("Toledo","OH"),
+("Fort Wayne","IN"),("St. Petersburg","FL"),("Laredo","TX"),("Jersey City","NJ"),("Madison","WI"),
+("Lubbock","TX"),("Scottsdale","AZ"),("Reno","NV"),("Buffalo","NY"),("Norfolk","VA"),
+("Richmond","VA"),("Boise","ID"),("Spokane","WA"),("Baton Rouge","LA"),("Tacoma","WA"),
+("Birmingham","AL"),("Rochester","NY"),("Salt Lake City","UT"),("Grand Rapids","MI"),("Amarillo","TX"),
+("Little Rock","AR"),("Shreveport","LA"),("Mobile","AL"),("Knoxville","TN"),("Chattanooga","TN"),
+("Providence","RI"),("Worcester","MA"),("Nashville","TN"),("Oklahoma City","OK"),("El Paso","TX"),
+("Fresno","CA"),("Sacramento","CA"),("Port St. Lucie","FL"),("West Palm Beach","FL"),("Fort Lauderdale","FL"),
+("Tallahassee","FL"),("Savannah","GA"),("Charleston","SC"),("Lexington","KY"),("Louisville","KY"),
+("Des Moines","IA"),("Fargo","ND"),("Sioux Falls","SD"),("Anchorage","AK"),("Billings","MT"),
+("Cheyenne","WY"),("Burlington","VT"),("Portland","ME"),("Bangor","ME"),("Concord","NH"),
+("Santa Fe","NM"),("Asheville","NC"),("Bend","OR"),("Eugene","OR"),("Ann Arbor","MI")]
+
+ST = {"AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California","CO":"Colorado",
+"CT":"Connecticut","DE":"Delaware","DC":"District of Columbia","FL":"Florida","GA":"Georgia","HI":"Hawaii",
+"ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa","KS":"Kansas","KY":"Kentucky","LA":"Louisiana",
+"ME":"Maine","MD":"Maryland","MA":"Massachusetts","MI":"Michigan","MN":"Minnesota","MS":"Mississippi",
+"MO":"Missouri","MT":"Montana","NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey",
+"NM":"New Mexico","NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma",
+"OR":"Oregon","PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina","SD":"South Dakota",
+"TN":"Tennessee","TX":"Texas","UT":"Utah","VT":"Vermont","VA":"Virginia","WA":"Washington",
+"WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming"}
+REGION = {}
+for s in "ME NH VT MA RI CT NY NJ PA".split(): REGION[s] = "Northeast"
+for s in "OH MI IN WI IL MN IA MO ND SD NE KS".split(): REGION[s] = "Midwest"
+for s in "DE MD DC VA WV KY TN NC SC GA FL AL MS AR LA OK TX".split(): REGION[s] = "South"
+for s in "MT ID WY CO NM AZ UT NV WA OR CA AK HI".split(): REGION[s] = "West"
+
+ZILLOW_ALIAS = {"St. Paul": "Saint Paul", "St. Petersburg": "Saint Petersburg",
+                "Port St. Lucie": "Port Saint Lucie"}
+CENSUS_ALIAS = {"Honolulu": "Urban Honolulu CDP", "Boise": "Boise City city",
+                "Nashville": "Nashville-Davidson metropolitan government (balance)",
+                "Lexington": "Lexington-Fayette urban county",
+                "Louisville": "Louisville/Jefferson County metro government (balance)"}
+# Main NOAA station per city where the automatic pick would land on a small field
+# (or a neighbouring city's station is the closest normals station).
+STATION_OVERRIDE = {
+ ("New York","NY"):"USW00094728", ("Los Angeles","CA"):"USW00093134", ("Chicago","IL"):"USW00094846",
+ ("Houston","TX"):"USW00012960", ("San Diego","CA"):"USW00023188", ("Dallas","TX"):"USW00013960",
+ ("Fort Worth","TX"):"USW00013961", ("Jacksonville","FL"):"USW00013889", ("Columbus","OH"):"USW00014821",
+ ("San Francisco","CA"):"USW00023272", ("Indianapolis","IN"):"USW00093819", ("Detroit","MI"):"USW00094847",
+ ("Atlanta","GA"):"USW00013874", ("Virginia Beach","VA"):"USW00013737", ("Greensboro","NC"):"USW00013723",
+ ("Fort Wayne","IN"):"USW00014827", ("Jersey City","NJ"):"USW00014734", ("Port St. Lucie","FL"):"USC00088620",
+ ("Fort Lauderdale","FL"):"USW00012849", ("Durham","NC"):"USC00312515", ("Boise","ID"):"USW00024131",
+ ("Oklahoma City","OK"):"USW00013967", ("Sacramento","CA"):"USW00093225", ("Tallahassee","FL"):"USW00093805",
+ ("Bend","OR"):"USC00350694", ("Sioux Falls","SD"):"USW00014944", ("Wichita","KS"):"USW00003928",
+ ("Cleveland","OH"):"USW00014820", ("Cincinnati","OH"):"USW00013841", ("St. Paul","MN"):"USW00014927"}
+
+def download(url):
+    """Range-chunked download (some proxies truncate large CSVs)."""
+    head = urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=60)
+    total = int(head.headers["Content-Length"]); data = b""; pos = 0
+    while pos < total:
+        end = min(pos + 999999, total - 1)
+        req = urllib.request.Request(url, headers={"Range": f"bytes={pos}-{end}"})
+        chunk = urllib.request.urlopen(req, timeout=120).read()
+        if not chunk: break
+        data += chunk; pos += len(chunk)
+    return data
+
+def zillow(url):
+    want = {(ZILLOW_ALIAS.get(n, n), s): (n, s) for n, s in CITIES}
+    resp = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=180)
+    rows = csv.reader(io.TextIOWrapper(resp, encoding="utf-8", newline=""))
+    header = next(rows); idx = {h: i for i, h in enumerate(header)}
+    out, latest = {}, header[-1]
+    for row in rows:
+        key = (row[idx["RegionName"]], row[idx["State"]])
+        if key in want:
+            val = next((float(row[j]) for j in range(len(row) - 1, 7, -1) if row[j].strip()), None)
+            out[want[key]] = {"value": round(val), "metro": row[idx["Metro"]], "county": row[idx["CountyName"]]}
+    print(url.rsplit("/", 1)[-1], "latest month", latest, "matched", len(out), "/", len(CITIES))
+    return out, latest
+
+def census():
+    raw = download("https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/cities/totals/sub-est2024.csv")
+    rows = list(csv.DictReader(io.StringIO(raw.decode("latin-1"))))
+    by_key = {}
+    for r in rows:
+        if r["SUMLEV"] in ("162", "170"):
+            by_key[(r["NAME"], r["STNAME"])] = int(r["POPESTIMATE2024"])
+    out = {}
+    for name, st in CITIES:
+        census_name = CENSUS_ALIAS.get(name, f"{name} city")
+        if name == "Anchorage": census_name = "Anchorage municipality"
+        out[(name, st)] = by_key[(census_name, ST[st])]
+    print("Census POPESTIMATE2024 matched", len(out), "/", len(CITIES))
+    return out
+
+def noaa():
+    raw = download("https://www.ncei.noaa.gov/data/normals-monthly/doc/Comparison_Normals_Maximum_Temperature.csv")
+    stations = {}
+    for r in csv.DictReader(io.StringIO(raw.decode("utf-8"))):
+        k = (r["GHCN_ID"], r["STATE"], " ".join(r["STATION_NAME"].split()))
+        stations.setdefault(k, {})[int(r["MONTH"])] = int(r["NEW_1991_2020"]) / 10
+    by_id = {k[0]: (k, v) for k, v in stations.items()}
+    out = {}
+    for name, st in CITIES:
+        if (name, st) in STATION_OVERRIDE:
+            k, v = by_id[STATION_OVERRIDE[(name, st)]]
+        else:
+            up = name.upper().replace(".", "")
+            cands = [(k, v) for k, v in stations.items() if k[1] == st and k[2].startswith(up)]
+            def score(item):
+                s = item[0][2]
+                return (0 if "INTL AP" in s else 1 if s == up else 2 if " AP" in s else 3, len(s))
+            k, v = sorted(cands, key=score)[0]
+        out[(name, st)] = {"jan": v[1], "jul": v[7], "station": k[2].title()}
+    print("NOAA normals matched", len(out), "/", len(CITIES))
+    return out
+
+HUD_AREA_OVERRIDE = {
+ ("Fort Worth","TX"):"Fort Worth-Arlington, TX HUD Metro FMR Area",
+ ("Long Beach","CA"):"Los Angeles-Long Beach-Glendale, CA HUD Metro FMR Area",
+ ("Los Angeles","CA"):"Los Angeles-Long Beach-Glendale, CA HUD Metro FMR Area",
+ ("Oakland","CA"):"Oakland-Fremont, CA HUD Metro FMR Area",
+ ("Anaheim","CA"):"Santa Ana-Anaheim-Irvine, CA HUD Metro FMR Area",
+ ("Newark","NJ"):"Newark, NJ HUD Metro FMR Area",
+ ("Jersey City","NJ"):"Jersey City, NJ HUD Metro FMR Area",
+ ("Tacoma","WA"):"Tacoma, WA HUD Metro FMR Area",
+ ("West Palm Beach","FL"):"West Palm Beach-Boca Raton, FL HUD Metro FMR Area",
+ ("Fort Lauderdale","FL"):"Fort Lauderdale, FL HUD Metro FMR Area",
+ ("Concord","NH"):"Merrimack County, NH",
+ ("Chicago","IL"):"Chicago-Joliet-Naperville, IL HUD Metro FMR Area",
+ ("Austin","TX"):"Austin-Round Rock-San Marcos, TX MSA",
+ ("Indianapolis","IN"):"Indianapolis-Carmel, IN HUD Metro FMR Area",
+ ("Seattle","WA"):"Seattle-Bellevue, WA HUD Metro FMR Area",
+ ("Denver","CO"):"Denver-Aurora-Centennial, CO MSA",
+ ("Boston","MA"):"Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+ ("Las Vegas","NV"):"Las Vegas-Henderson-North Las Vegas, NV MSA",
+ ("Detroit","MI"):"Detroit-Warren-Livonia, MI HUD Metro FMR Area",
+ ("Atlanta","GA"):"Atlanta-Sandy Springs-Roswell, GA HUD Metro FMR Area",
+ ("Miami","FL"):"Miami-Miami Beach-Kendall, FL HUD Metro FMR Area",
+ ("Cincinnati","OH"):"Cincinnati, OH-KY-IN  HUD Metro FMR Area",
+ ("Grand Rapids","MI"):"Grand Rapids-Wyoming, MI HUD Metro FMR Area",
+ ("Providence","RI"):"Providence-Fall River, RI-MA HUD Metro FMR Area",
+ ("Sacramento","CA"):"Sacramento--Roseville--Arden-Arcade, CA HUD Metro FMR Area",
+ ("Louisville","KY"):"Louisville, KY-IN HUD Metro FMR Area",
+ ("Bend","OR"):"Bend-Redmond, OR HUD Metro FMR Area"}
+
+def hud(price):
+    """HUD FY2026 2-bedroom Fair Market Rent for each city's FMR area."""
+    base = ("https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/"
+            "Fair_Market_Rents/FeatureServer/0/query?")
+    areas, offset = {}, 0
+    while True:
+        q = urllib.parse.urlencode({"where": "1=1", "outFields": "FMR_AREANAME,FMR_2BDR",
+            "returnGeometry": "false", "f": "json", "resultOffset": offset,
+            "resultRecordCount": 1000, "orderByFields": "OBJECTID"})
+        d = json.load(urllib.request.urlopen(base + q, timeout=120))
+        for f in d.get("features", []):
+            a = f["attributes"]; areas[a["FMR_AREANAME"]] = a["FMR_2BDR"]
+        if not d.get("exceededTransferLimit"): break
+        offset += 1000
+    out = {}
+    for name, st in CITIES:
+        metro, county = price[(name, st)]["metro"], price[(name, st)]["county"]
+        cands = [HUD_AREA_OVERRIDE.get((name, st)), f"{metro} HUD Metro FMR Area",
+                 f"{metro} MSA", f"{name}, {st} HUD Metro FMR Area",
+                 f"{name}, {st} MSA", f"{county}, {st}"]
+        area = next(c for c in cands if c in areas)
+        out[(name, st)] = {"fmr": areas[area], "area": area}
+    print("HUD FMR matched", len(out), "/", len(CITIES))
+    return out
+
+if __name__ == "__main__":
+    rent, rent_date = zillow("https://files.zillowstatic.com/research/public_csvs/zori/City_zori_uc_sfrcondomfr_sm_month.csv")
+    price, price_date = zillow("https://files.zillowstatic.com/research/public_csvs/zhvi/City_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv")
+    pop, clim, fmr = census(), noaa(), hud(price)
+    cities = []
+    for name, st in CITIES:
+        cities.append({"n": name, "s": st, "region": REGION[st], "pop": pop[(name, st)],
+                       "rent": rent[(name, st)]["value"], "price": price[(name, st)]["value"],
+                       "jan": clim[(name, st)]["jan"], "jul": clim[(name, st)]["jul"],
+                       "fmr": fmr[(name, st)]["fmr"], "fmrArea": fmr[(name, st)]["area"],
+                       "metro": price[(name, st)]["metro"], "county": price[(name, st)]["county"],
+                       "station": clim[(name, st)]["station"]})
+    meta = {"zillow_month": price_date, "rent_month": rent_date, "pop_vintage": "2024-07-01",
+            "normals": "1991-2020", "hud_fmr": "FY2026 2BR", "count": len(cities)}
+    json.dump({"meta": meta, "cities": cities}, open("cities.json", "w"), indent=1)
+    print(json.dumps(meta))
+    print("const CITIES=" + json.dumps(cities, separators=(",", ":")) + ";")
+</script>
+<script>
+var CITIES=[{"n":"New York","s":"NY","region":"Northeast","pop":8478072,"rent":3996,"price":827886,"jan":39.5,"jul":84.9,"fmr":2910,"fmrArea":"New York, NY HUD Metro FMR Area","metro":"New York-Newark-Jersey City, NY-NJ-PA","county":"Queens County","station":"New York Cntrl Pk Twr Hcn"},{"n":"Los Angeles","s":"CA","region":"West","pop":3878704,"rent":2761,"price":926192,"jan":68.0,"jul":82.0,"fmr":2601,"fmrArea":"Los Angeles-Long Beach-Glendale, CA HUD Metro FMR Area","metro":"Los Angeles-Long Beach-Anaheim, CA","county":"Los Angeles County","station":"Los Angeles Dwtn Usc Campus"},{"n":"Chicago","s":"IL","region":"Midwest","pop":2721308,"rent":2272,"price":336918,"jan":31.6,"jul":84.5,"fmr":1781,"fmrArea":"Chicago-Joliet-Naperville, IL HUD Metro FMR Area","metro":"Chicago-Naperville-Elgin, IL-IN-WI","county":"Cook County","station":"Chicago Ohare Intl Ap"},{"n":"Houston","s":"TX","region":"South","pop":2390125,"rent":1532,"price":257990,"jan":63.8,"jul":94.5,"fmr":1573,"fmrArea":"Houston-The Woodlands-Sugar Land, TX HUD Metro FMR Area","metro":"Houston-The Woodlands-Sugar Land, TX","county":"Harris County","station":"Houston Intercont Ap"},{"n":"Phoenix","s":"AZ","region":"West","pop":1673164,"rent":1568,"price":401741,"jan":67.6,"jul":106.5,"fmr":1839,"fmrArea":"Phoenix-Mesa-Chandler, AZ MSA","metro":"Phoenix-Mesa-Chandler, AZ","county":"Maricopa County","station":"Phoenix Sky Harbor Intl Ap Gsn"},{"n":"Philadelphia","s":"PA","region":"Northeast","pop":1573916,"rent":1735,"price":230400,"jan":41.3,"jul":87.8,"fmr":1810,"fmrArea":"Philadelphia-Camden-Wilmington, PA-NJ-DE-MD MSA","metro":"Philadelphia-Camden-Wilmington, PA-NJ-DE-MD","county":"Philadelphia County","station":"Philadelphia Intl Ap"},{"n":"San Antonio","s":"TX","region":"South","pop":1526656,"rent":1377,"price":243796,"jan":63.3,"jul":94.9,"fmr":1426,"fmrArea":"San Antonio-New Braunfels, TX HUD Metro FMR Area","metro":"San Antonio-New Braunfels, TX","county":"Bexar County","station":"San Antonio Intl Ap Gsn Hcn"},{"n":"San Diego","s":"CA","region":"West","pop":1404452,"rent":2982,"price":980476,"jan":66.4,"jul":75.3,"fmr":3001,"fmrArea":"San Diego-Chula Vista-Carlsbad, CA MSA","metro":"San Diego-Chula Vista-Carlsbad, CA","county":"San Diego County","station":"San Diego Lindbergh Fld Gsn"},{"n":"Dallas","s":"TX","region":"South","pop":1326087,"rent":1581,"price":302485,"jan":57.7,"jul":96.9,"fmr":1931,"fmrArea":"Dallas, TX HUD Metro FMR Area","metro":"Dallas-Fort Worth-Arlington, TX","county":"Dallas County","station":"Dallas Love Fld"},{"n":"Austin","s":"TX","region":"South","pop":993588,"rent":1558,"price":488880,"jan":62.5,"jul":96.1,"fmr":1852,"fmrArea":"Austin-Round Rock-San Marcos, TX MSA","metro":"Austin-Round Rock-Georgetown, TX","county":"Travis County","station":"Austin Bergstrom Ap"},{"n":"Jacksonville","s":"FL","region":"South","pop":1009833,"rent":1577,"price":283673,"jan":65.5,"jul":91.9,"fmr":1658,"fmrArea":"Jacksonville, FL HUD Metro FMR Area","metro":"Jacksonville, FL","county":"Duval County","station":"Jacksonville"},{"n":"Fort Worth","s":"TX","region":"South","pop":1008106,"rent":1629,"price":291579,"jan":56.4,"jul":95.7,"fmr":1723,"fmrArea":"Fort Worth-Arlington, TX HUD Metro FMR Area","metro":"Dallas-Fort Worth-Arlington, TX","county":"Tarrant County","station":"Ft Worth Meacham Fld"},{"n":"Columbus","s":"OH","region":"Midwest","pop":933263,"rent":1468,"price":242456,"jan":37.1,"jul":85.4,"fmr":1430,"fmrArea":"Columbus, OH HUD Metro FMR Area","metro":"Columbus, OH","county":"Franklin County","station":"Columbus Port Columbus Intl Ap"},{"n":"Charlotte","s":"NC","region":"South","pop":943476,"rent":1710,"price":386764,"jan":52.3,"jul":90.3,"fmr":1686,"fmrArea":"Charlotte-Concord-Gastonia, NC-SC HUD Metro FMR Area","metro":"Charlotte-Concord-Gastonia, NC-SC","county":"Mecklenburg County","station":"Charlotte Douglas Ap"},{"n":"San Francisco","s":"CA","region":"West","pop":827526,"rent":4820,"price":1483668,"jan":57.8,"jul":66.3,"fmr":3604,"fmrArea":"San Francisco, CA HUD Metro FMR Area","metro":"San Francisco-Oakland-Berkeley, CA","county":"San Francisco County","station":"San Francisco Dwtn"},{"n":"Indianapolis","s":"IN","region":"Midwest","pop":900896,"rent":1354,"price":226172,"jan":36.1,"jul":85.2,"fmr":1473,"fmrArea":"Indianapolis-Carmel, IN HUD Metro FMR Area","metro":"Indianapolis-Carmel-Anderson, IN","county":"Marion County","station":"Indianapolis"},{"n":"Seattle","s":"WA","region":"West","pop":780995,"rent":2195,"price":818393,"jan":48.0,"jul":77.4,"fmr":2501,"fmrArea":"Seattle-Bellevue, WA HUD Metro FMR Area","metro":"Seattle-Tacoma-Bellevue, WA","county":"King County","station":"Seattle Tacoma Intl Ap"},{"n":"Denver","s":"CO","region":"West","pop":729019,"rent":1836,"price":517745,"jan":44.6,"jul":89.9,"fmr":2089,"fmrArea":"Denver-Aurora-Centennial, CO MSA","metro":"Denver-Aurora-Lakewood, CO","county":"Denver County","station":"Denver Intl Ap"},{"n":"Boston","s":"MA","region":"Northeast","pop":673458,"rent":3335,"price":772405,"jan":36.8,"jul":82.1,"fmr":2941,"fmrArea":"Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area","metro":"Boston-Cambridge-Newton, MA-NH","county":"Suffolk County","station":"Boston Logan Intl Ap"},{"n":"Portland","s":"OR","region":"West","pop":635749,"rent":1719,"price":518803,"jan":47.5,"jul":81.9,"fmr":1922,"fmrArea":"Portland-Vancouver-Hillsboro, OR-WA MSA","metro":"Portland-Vancouver-Hillsboro, OR-WA","county":"Multnomah County","station":"Portland Intl Ap"},{"n":"Las Vegas","s":"NV","region":"West","pop":678922,"rent":1689,"price":413873,"jan":58.5,"jul":104.5,"fmr":1735,"fmrArea":"Las Vegas-Henderson-North Las Vegas, NV MSA","metro":"Las Vegas-Henderson-Paradise, NV","county":"Clark County","station":"Las Vegas Mccarran Ap Gsn"},{"n":"Detroit","s":"MI","region":"Midwest","pop":645705,"rent":1326,"price":74983,"jan":32.3,"jul":83.7,"fmr":1411,"fmrArea":"Detroit-Warren-Livonia, MI HUD Metro FMR Area","metro":"Detroit-Warren-Dearborn, MI","county":"Wayne County","station":"Detroit Metro Ap"},{"n":"Memphis","s":"TN","region":"South","pop":610919,"rent":1262,"price":152616,"jan":50.9,"jul":91.9,"fmr":1274,"fmrArea":"Memphis, TN-MS-AR HUD Metro FMR Area","metro":"Memphis, TN-MS-AR","county":"Shelby County","station":"Memphis Intl Ap"},{"n":"Baltimore","s":"MD","region":"South","pop":568271,"rent":1744,"price":185534,"jan":43.2,"jul":88.8,"fmr":1857,"fmrArea":"Baltimore-Columbia-Towson, MD MSA","metro":"Baltimore-Columbia-Towson, MD","county":"Baltimore City","station":"Baltimore Wash Intl Ap"},{"n":"Milwaukee","s":"WI","region":"Midwest","pop":563531,"rent":1394,"price":221614,"jan":30.9,"jul":81.9,"fmr":1338,"fmrArea":"Milwaukee-Waukesha, WI MSA","metro":"Milwaukee-Waukesha, WI","county":"Milwaukee County","station":"Milwaukee Mitchell Ap"},{"n":"Albuquerque","s":"NM","region":"West","pop":560326,"rent":1464,"price":341531,"jan":48.4,"jul":91.2,"fmr":1464,"fmrArea":"Albuquerque, NM MSA","metro":"Albuquerque, NM","county":"Bernalillo County","station":"Albuquerque Intl Ap Gsn"},{"n":"Tucson","s":"AZ","region":"West","pop":554013,"rent":1436,"price":317277,"jan":66.5,"jul":100.2,"fmr":1402,"fmrArea":"Tucson, AZ MSA","metro":"Tucson, AZ","county":"Pima County","station":"Tucson Intl Ap"},{"n":"Atlanta","s":"GA","region":"South","pop":520070,"rent":1919,"price":377969,"jan":54.0,"jul":90.1,"fmr":1820,"fmrArea":"Atlanta-Sandy Springs-Roswell, GA HUD Metro FMR Area","metro":"Atlanta-Sandy Springs-Alpharetta, GA","county":"Fulton County","station":"Atlanta Hartsfield Intl Ap"},{"n":"Kansas City","s":"MO","region":"Midwest","pop":516032,"rent":1425,"price":249350,"jan":38.4,"jul":88.3,"fmr":1358,"fmrArea":"Kansas City, MO-KS HUD Metro FMR Area","metro":"Kansas City, MO-KS","county":"Jackson County","station":"Kansas City Intl Ap"},{"n":"Colorado Springs","s":"CO","region":"West","pop":493554,"rent":1695,"price":435351,"jan":45.0,"jul":86.5,"fmr":1735,"fmrArea":"Colorado Springs, CO HUD Metro FMR Area","metro":"Colorado Springs, CO","county":"El Paso County","station":"Colorado Springs Muni Ap"},{"n":"Miami","s":"FL","region":"South","pop":487014,"rent":2921,"price":584741,"jan":76.2,"jul":90.6,"fmr":2436,"fmrArea":"Miami-Miami Beach-Kendall, FL HUD Metro FMR Area","metro":"Miami-Fort Lauderdale-Pompano Beach, FL","county":"Miami-Dade County","station":"Miami Intl Ap"},{"n":"Raleigh","s":"NC","region":"South","pop":499825,"rent":1565,"price":423295,"jan":51.9,"jul":90.8,"fmr":1750,"fmrArea":"Raleigh-Cary, NC MSA","metro":"Raleigh-Cary, NC","county":"Wake County","station":"Raleigh Durham Intl Ap Gsn"},{"n":"Omaha","s":"NE","region":"Midwest","pop":489265,"rent":1376,"price":293001,"jan":32.3,"jul":85.2,"fmr":1368,"fmrArea":"Omaha-Council Bluffs, NE-IA HUD Metro FMR Area","metro":"Omaha-Council Bluffs, NE-IA","county":"Douglas County","station":"Omaha #1"},{"n":"Long Beach","s":"CA","region":"West","pop":450901,"rent":2308,"price":854209,"jan":67.4,"jul":81.4,"fmr":2601,"fmrArea":"Los Angeles-Long Beach-Glendale, CA HUD Metro FMR Area","metro":"Los Angeles-Long Beach-Anaheim, CA","county":"Los Angeles County","station":"Long Beach Daugherty Fld"},{"n":"Virginia Beach","s":"VA","region":"South","pop":454808,"rent":2082,"price":425656,"jan":50.7,"jul":89.4,"fmr":1713,"fmrArea":"Virginia Beach-Norfolk-Newport News, VA-NC HUD Metro FMR Area","metro":"Virginia Beach-Norfolk-Newport News, VA-NC","county":"Virginia Beach City","station":"Norfolk Intl Ap Hcn"},{"n":"Oakland","s":"CA","region":"West","pop":443554,"rent":2797,"price":718271,"jan":57.7,"jul":71.6,"fmr":2912,"fmrArea":"Oakland-Fremont, CA HUD Metro FMR Area","metro":"San Francisco-Oakland-Berkeley, CA","county":"Alameda County","station":"Oakland Metro Intl Ap"},{"n":"Minneapolis","s":"MN","region":"Midwest","pop":428579,"rent":1749,"price":328552,"jan":23.6,"jul":83.4,"fmr":1709,"fmrArea":"Minneapolis-St. Paul-Bloomington, MN-WI HUD Metro FMR Area","metro":"Minneapolis-St. Paul-Bloomington, MN-WI","county":"Hennepin County","station":"Minneapolis/St Paul Ap Gsn Hcn"},{"n":"Tulsa","s":"OK","region":"South","pop":415154,"rent":1259,"price":216655,"jan":48.9,"jul":93.6,"fmr":1217,"fmrArea":"Tulsa, OK HUD Metro FMR Area","metro":"Tulsa, OK","county":"Tulsa County","station":"Tulsa Intl Ap"},{"n":"Tampa","s":"FL","region":"South","pop":414547,"rent":1909,"price":375172,"jan":71.3,"jul":91.0,"fmr":1977,"fmrArea":"Tampa-St. Petersburg-Clearwater, FL MSA","metro":"Tampa-St. Petersburg-Clearwater, FL","county":"Hillsborough County","station":"Tampa Intl Ap Gsn"},{"n":"New Orleans","s":"LA","region":"South","pop":362701,"rent":1608,"price":242495,"jan":62.5,"jul":91.4,"fmr":1331,"fmrArea":"New Orleans-Metairie, LA HUD Metro FMR Area","metro":"New Orleans-Metairie, LA","county":"Orleans Parish","station":"New Orleans Intl Ap Gsn"},{"n":"Wichita","s":"KS","region":"Midwest","pop":400991,"rent":1134,"price":202898,"jan":43.9,"jul":92.6,"fmr":1099,"fmrArea":"Wichita, KS HUD Metro FMR Area","metro":"Wichita, KS","county":"Sedgwick County","station":"Wichita"},{"n":"Cleveland","s":"OH","region":"Midwest","pop":365379,"rent":1318,"price":114989,"jan":35.8,"jul":83.7,"fmr":1279,"fmrArea":"Cleveland, OH HUD Metro FMR Area","metro":"Cleveland-Elyria, OH","county":"Cuyahoga County","station":"Cleveland"},{"n":"Anaheim","s":"CA","region":"West","pop":344561,"rent":2714,"price":942424,"jan":71.0,"jul":86.8,"fmr":3236,"fmrArea":"Santa Ana-Anaheim-Irvine, CA HUD Metro FMR Area","metro":"Los Angeles-Long Beach-Anaheim, CA","county":"Orange County","station":"Anaheim"},{"n":"Honolulu","s":"HI","region":"West","pop":344967,"rent":2669,"price":780799,"jan":80.5,"jul":88.1,"fmr":2642,"fmrArea":"Urban Honolulu, HI MSA","metro":"Urban Honolulu, HI","county":"Honolulu County","station":"Honolulu Intl Ap"},{"n":"Riverside","s":"CA","region":"West","pop":323757,"rent":2388,"price":643121,"jan":67.7,"jul":93.3,"fmr":2201,"fmrArea":"Riverside-San Bernardino-Ontario, CA MSA","metro":"Riverside-San Bernardino-Ontario, CA","county":"Riverside County","station":"Riverside Muni Ap"},{"n":"Corpus Christi","s":"TX","region":"South","pop":317317,"rent":1450,"price":218715,"jan":65.5,"jul":92.3,"fmr":1366,"fmrArea":"Corpus Christi, TX HUD Metro FMR Area","metro":"Corpus Christi, TX","county":"Nueces County","station":"Corpus Christi Nws"},{"n":"St. Paul","s":"MN","region":"Midwest","pop":307465,"rent":1518,"price":290084,"jan":23.9,"jul":82.6,"fmr":1709,"fmrArea":"Minneapolis-St. Paul-Bloomington, MN-WI HUD Metro FMR Area","metro":"Minneapolis-St. Paul-Bloomington, MN-WI","county":"Ramsey County","station":"St Paul Downtown Ap"},{"n":"Cincinnati","s":"OH","region":"Midwest","pop":314915,"rent":1467,"price":245256,"jan":36.8,"jul":84.1,"fmr":1353,"fmrArea":"Cincinnati, OH-KY-IN  HUD Metro FMR Area","metro":"Cincinnati, OH-KY-IN","county":"Hamilton County","station":"Cincinnati"},{"n":"Pittsburgh","s":"PA","region":"Northeast","pop":307668,"rent":1607,"price":233435,"jan":36.3,"jul":82.9,"fmr":1299,"fmrArea":"Pittsburgh, PA HUD Metro FMR Area","metro":"Pittsburgh, PA","county":"Allegheny County","station":"Pittsburgh Intl Ap Gsn"},{"n":"Greensboro","s":"NC","region":"South","pop":307381,"rent":1383,"price":258431,"jan":49.3,"jul":88.5,"fmr":1330,"fmrArea":"Greensboro-High Point, NC HUD Metro FMR Area","metro":"Greensboro-High Point, NC","county":"Guilford County","station":"Piedmont Triad Intl Ap"},{"n":"Lincoln","s":"NE","region":"Midwest","pop":300619,"rent":1268,"price":289016,"jan":35.6,"jul":89.4,"fmr":1141,"fmrArea":"Lincoln, NE HUD Metro FMR Area","metro":"Lincoln, NE","county":"Lancaster County","station":"Lincoln Muni Ap"},{"n":"Orlando","s":"FL","region":"South","pop":334854,"rent":1869,"price":370483,"jan":71.8,"jul":92.0,"fmr":1972,"fmrArea":"Orlando-Kissimmee-Sanford, FL MSA","metro":"Orlando-Kissimmee-Sanford, FL","county":"Orange County","station":"Orlando Intl Ap"},{"n":"Newark","s":"NJ","region":"Northeast","pop":317303,"rent":2108,"price":478340,"jan":40.0,"jul":86.9,"fmr":2205,"fmrArea":"Newark, NJ HUD Metro FMR Area","metro":"New York-Newark-Jersey City, NY-NJ-PA","county":"Essex County","station":"Newark Intl Ap"},{"n":"Durham","s":"NC","region":"South","pop":301870,"rent":1599,"price":381756,"jan":48.9,"jul":87.0,"fmr":1711,"fmrArea":"Durham-Chapel Hill, NC HUD Metro FMR Area","metro":"Durham-Chapel Hill, NC","county":"Durham County","station":"Durham"},{"n":"Toledo","s":"OH","region":"Midwest","pop":265638,"rent":1131,"price":131009,"jan":34.7,"jul":86.5,"fmr":1076,"fmrArea":"Toledo, OH MSA","metro":"Toledo, OH","county":"Lucas County","station":"Toledo Express Ap"},{"n":"Fort Wayne","s":"IN","region":"Midwest","pop":273203,"rent":1238,"price":244637,"jan":32.6,"jul":84.1,"fmr":1113,"fmrArea":"Fort Wayne, IN HUD Metro FMR Area","metro":"Fort Wayne, IN","county":"Allen County","station":"Ft Wayne Intl Ap"},{"n":"St. Petersburg","s":"FL","region":"South","pop":267102,"rent":2014,"price":353134,"jan":70.6,"jul":90.3,"fmr":1977,"fmrArea":"Tampa-St. Petersburg-Clearwater, FL MSA","metro":"Tampa-St. Petersburg-Clearwater, FL","county":"Pinellas County","station":"St Petersburg Intl Ap"},{"n":"Laredo","s":"TX","region":"South","pop":261260,"rent":1098,"price":218864,"jan":68.4,"jul":100.3,"fmr":1161,"fmrArea":"Laredo, TX MSA","metro":"Laredo, TX","county":"Webb County","station":"Laredo 2"},{"n":"Jersey City","s":"NJ","region":"Northeast","pop":302824,"rent":2988,"price":664702,"jan":40.0,"jul":86.9,"fmr":2763,"fmrArea":"Jersey City, NJ HUD Metro FMR Area","metro":"New York-Newark-Jersey City, NY-NJ-PA","county":"Hudson County","station":"Newark Intl Ap"},{"n":"Madison","s":"WI","region":"Midwest","pop":285300,"rent":1944,"price":416169,"jan":27.0,"jul":82.1,"fmr":1694,"fmrArea":"Madison, WI HUD Metro FMR Area","metro":"Madison, WI","county":"Dane County","station":"Madison Dane Rgnl Ap"},{"n":"Lubbock","s":"TX","region":"South","pop":272086,"rent":1257,"price":208823,"jan":55.0,"jul":93.4,"fmr":1175,"fmrArea":"Lubbock, TX HUD Metro FMR Area","metro":"Lubbock, TX","county":"Lubbock County","station":"Lubbock"},{"n":"Scottsdale","s":"AZ","region":"West","pop":246170,"rent":2142,"price":860329,"jan":66.5,"jul":104.1,"fmr":1839,"fmrArea":"Phoenix-Mesa-Chandler, AZ MSA","metro":"Phoenix-Mesa-Chandler, AZ","county":"Maricopa County","station":"Scottsdale Muni Ap"},{"n":"Reno","s":"NV","region":"West","pop":281714,"rent":1982,"price":571776,"jan":47.7,"jul":93.9,"fmr":1870,"fmrArea":"Reno, NV HUD Metro FMR Area","metro":"Reno, NV","county":"Washoe County","station":"Reno Tahoe Intl Ap Hcn"},{"n":"Buffalo","s":"NY","region":"Northeast","pop":276617,"rent":1404,"price":240809,"jan":32.1,"jul":80.2,"fmr":1343,"fmrArea":"Buffalo-Cheektowaga, NY MSA","metro":"Buffalo-Cheektowaga, NY","county":"Erie County","station":"Buffalo Hcn"},{"n":"Norfolk","s":"VA","region":"South","pop":231105,"rent":1746,"price":310744,"jan":50.7,"jul":89.4,"fmr":1713,"fmrArea":"Virginia Beach-Norfolk-Newport News, VA-NC HUD Metro FMR Area","metro":"Virginia Beach-Norfolk-Newport News, VA-NC","county":"Norfolk City","station":"Norfolk Intl Ap Hcn"},{"n":"Richmond","s":"VA","region":"South","pop":233655,"rent":1611,"price":359807,"jan":47.8,"jul":89.5,"fmr":1655,"fmrArea":"Richmond, VA HUD Metro FMR Area","metro":"Richmond, VA","county":"Richmond City","station":"Richmond Intl Ap"},{"n":"Boise","s":"ID","region":"West","pop":237963,"rent":1895,"price":498797,"jan":38.8,"jul":92.7,"fmr":1655,"fmrArea":"Boise City, ID HUD Metro FMR Area","metro":"Boise City, ID","county":"Ada County","station":"Boise Air Terminal Gsn"},{"n":"Spokane","s":"WA","region":"West","pop":230609,"rent":1447,"price":387371,"jan":34.5,"jul":84.4,"fmr":1531,"fmrArea":"Spokane, WA HUD Metro FMR Area","metro":"Spokane-Spokane Valley, WA","county":"Spokane County","station":"Spokane Intl Ap Hcn"},{"n":"Baton Rouge","s":"LA","region":"South","pop":220907,"rent":1288,"price":228459,"jan":62.3,"jul":91.9,"fmr":1204,"fmrArea":"Baton Rouge, LA HUD Metro FMR Area","metro":"Baton Rouge, LA","county":"East Baton Rouge Parish","station":"Baton Rouge Ryan Ap Hcn"},{"n":"Tacoma","s":"WA","region":"West","pop":228202,"rent":1765,"price":478379,"jan":46.3,"jul":75.5,"fmr":1971,"fmrArea":"Tacoma, WA HUD Metro FMR Area","metro":"Seattle-Tacoma-Bellevue, WA","county":"Pierce County","station":"Tacoma Narrows Ap"},{"n":"Birmingham","s":"AL","region":"South","pop":196357,"rent":1309,"price":133593,"jan":54.5,"jul":91.0,"fmr":1266,"fmrArea":"Birmingham-Hoover, AL HUD Metro FMR Area","metro":"Birmingham-Hoover, AL","county":"Jefferson County","station":"Birmingham Ap"},{"n":"Rochester","s":"NY","region":"Northeast","pop":207282,"rent":1443,"price":239024,"jan":33.4,"jul":82.5,"fmr":1573,"fmrArea":"Rochester, NY MSA","metro":"Rochester, NY","county":"Monroe County","station":"Rochester Gtr Intl Ap Hcn"},{"n":"Salt Lake City","s":"UT","region":"West","pop":217783,"rent":1547,"price":564107,"jan":38.6,"jul":94.0,"fmr":1747,"fmrArea":"Salt Lake City, UT HUD Metro FMR Area","metro":"Salt Lake City, UT","county":"Salt Lake County","station":"Salt Lake City Intl Ap"},{"n":"Grand Rapids","s":"MI","region":"Midwest","pop":200117,"rent":1781,"price":301478,"jan":31.0,"jul":83.1,"fmr":1531,"fmrArea":"Grand Rapids-Wyoming, MI HUD Metro FMR Area","metro":"Grand Rapids-Kentwood, MI","county":"Kent County","station":"Grand Rapids"},{"n":"Amarillo","s":"TX","region":"South","pop":203729,"rent":1342,"price":209084,"jan":52.2,"jul":92.9,"fmr":1106,"fmrArea":"Amarillo, TX HUD Metro FMR Area","metro":"Amarillo, TX","county":"Randall County","station":"Amarillo"},{"n":"Little Rock","s":"AR","region":"South","pop":204774,"rent":1149,"price":217638,"jan":48.9,"jul":91.0,"fmr":1147,"fmrArea":"Little Rock-North Little Rock-Conway, AR HUD Metro FMR Area","metro":"Little Rock-North Little Rock-Conway, AR","county":"Pulaski County","station":"Little Rock"},{"n":"Shreveport","s":"LA","region":"South","pop":176578,"rent":1092,"price":144174,"jan":58.6,"jul":94.6,"fmr":1111,"fmrArea":"Shreveport-Bossier City, LA MSA","metro":"Shreveport-Bossier City, LA","county":"Caddo Parish","station":"Shreveport Dwtn Ap"},{"n":"Mobile","s":"AL","region":"South","pop":201367,"rent":1254,"price":193893,"jan":61.5,"jul":90.9,"fmr":1083,"fmrArea":"Mobile, AL MSA","metro":"Mobile, AL","county":"Mobile County","station":"Mobile"},{"n":"Knoxville","s":"TN","region":"South","pop":198722,"rent":1683,"price":367380,"jan":48.2,"jul":88.4,"fmr":1471,"fmrArea":"Knoxville, TN HUD Metro FMR Area","metro":"Knoxville, TN","county":"Knox County","station":"Knoxville Mcghee Tyson Ap"},{"n":"Chattanooga","s":"TN","region":"South","pop":191496,"rent":1475,"price":313816,"jan":51.0,"jul":90.5,"fmr":1390,"fmrArea":"Chattanooga, TN-GA MSA","metro":"Chattanooga, TN-GA","county":"Hamilton County","station":"Chattanooga Lovell Ap Gsn"},{"n":"Providence","s":"RI","region":"Northeast","pop":194706,"rent":2188,"price":429578,"jan":38.3,"jul":83.6,"fmr":1729,"fmrArea":"Providence-Fall River, RI-MA HUD Metro FMR Area","metro":"Providence-Warwick, RI-MA","county":"Providence County","station":"Providence T F Green Ap Hcn"},{"n":"Worcester","s":"MA","region":"Northeast","pop":211286,"rent":2078,"price":430568,"jan":32.3,"jul":79.8,"fmr":2056,"fmrArea":"Worcester, MA HUD Metro FMR Area","metro":"Worcester, MA-CT","county":"Worcester County","station":"Worcester Rgnl Ap"},{"n":"Nashville","s":"TN","region":"South","pop":704963,"rent":1793,"price":423527,"jan":49.1,"jul":90.9,"fmr":1730,"fmrArea":"Nashville-Davidson--Murfreesboro--Franklin, TN HUD Metro FMR Area","metro":"Nashville-Davidson--Murfreesboro--Franklin, TN","county":"Davidson County","station":"Nashville Intl Ap"},{"n":"Oklahoma City","s":"OK","region":"South","pop":712919,"rent":1281,"price":204099,"jan":49.3,"jul":93.1,"fmr":1244,"fmrArea":"Oklahoma City, OK HUD Metro FMR Area","metro":"Oklahoma City, OK","county":"Oklahoma County","station":"Oklahoma City Will Rogers Ap Gsn"},{"n":"El Paso","s":"TX","region":"South","pop":681723,"rent":1480,"price":237856,"jan":58.6,"jul":95.8,"fmr":1191,"fmrArea":"El Paso, TX HUD Metro FMR Area","metro":"El Paso, TX","county":"El Paso County","station":"El Paso Intl Ap Gsn Hcn"},{"n":"Fresno","s":"CA","region":"West","pop":550105,"rent":1883,"price":385532,"jan":55.4,"jul":97.7,"fmr":1664,"fmrArea":"Fresno, CA HUD Metro FMR Area","metro":"Fresno, CA","county":"Fresno County","station":"Fresno Yosemite Intl Ap Gsn Hcn"},{"n":"Sacramento","s":"CA","region":"West","pop":535798,"rent":2048,"price":469281,"jan":55.0,"jul":93.6,"fmr":2255,"fmrArea":"Sacramento--Roseville--Arden-Arcade, CA HUD Metro FMR Area","metro":"Sacramento-Roseville-Folsom, CA","county":"Sacramento County","station":"Sacramento Metro Ap"},{"n":"Port St. Lucie","s":"FL","region":"South","pop":258575,"rent":2377,"price":383817,"jan":74.2,"jul":90.9,"fmr":1757,"fmrArea":"Port St. Lucie, FL MSA","metro":"Port St. Lucie, FL","county":"Saint Lucie County","station":"Stuart"},{"n":"West Palm Beach","s":"FL","region":"South","pop":127744,"rent":2370,"price":408815,"jan":74.7,"jul":90.0,"fmr":2254,"fmrArea":"West Palm Beach-Boca Raton, FL HUD Metro FMR Area","metro":"Miami-Fort Lauderdale-Pompano Beach, FL","county":"Palm Beach County","station":"West Palm Beach Intl Ap"},{"n":"Fort Lauderdale","s":"FL","region":"South","pop":190641,"rent":2662,"price":511977,"jan":75.6,"jul":90.0,"fmr":2333,"fmrArea":"Fort Lauderdale, FL HUD Metro FMR Area","metro":"Miami-Fort Lauderdale-Pompano Beach, FL","county":"Broward County","station":"Ft Lauderdale Hollywood Ap"},{"n":"Tallahassee","s":"FL","region":"South","pop":205089,"rent":1457,"price":289470,"jan":63.9,"jul":92.1,"fmr":1352,"fmrArea":"Tallahassee, FL HUD Metro FMR Area","metro":"Tallahassee, FL","county":"Leon County","station":"Tallahassee Hcn"},{"n":"Savannah","s":"GA","region":"South","pop":148808,"rent":1688,"price":317792,"jan":61.4,"jul":92.3,"fmr":1680,"fmrArea":"Savannah, GA MSA","metro":"Savannah, GA","county":"Chatham County","station":"Savannah Intl Ap Hcn"},{"n":"Charleston","s":"SC","region":"South","pop":157665,"rent":2234,"price":589324,"jan":60.2,"jul":91.3,"fmr":1787,"fmrArea":"Charleston-North Charleston, SC MSA","metro":"Charleston-North Charleston, SC","county":"Charleston County","station":"Charleston Intl Ap Gsn"},{"n":"Lexington","s":"KY","region":"South","pop":329437,"rent":1602,"price":329908,"jan":42.3,"jul":86.9,"fmr":1272,"fmrArea":"Lexington-Fayette, KY MSA","metro":"Lexington-Fayette, KY","county":"Fayette County","station":"Lexington Bluegrass Ap Gsn"},{"n":"Louisville","s":"KY","region":"South","pop":640796,"rent":1352,"price":260849,"jan":43.6,"jul":89.0,"fmr":1272,"fmrArea":"Louisville, KY-IN HUD Metro FMR Area","metro":"Louisville/Jefferson County, KY-IN","county":"Jefferson County","station":"Louisville Intl Ap"},{"n":"Des Moines","s":"IA","region":"Midwest","pop":213096,"rent":1123,"price":206631,"jan":30.9,"jul":85.6,"fmr":1318,"fmrArea":"Des Moines-West Des Moines, IA HUD Metro FMR Area","metro":"Des Moines-West Des Moines, IA","county":"Polk County","station":"Des Moines Intl Ap Gsn"},{"n":"Fargo","s":"ND","region":"Midwest","pop":136285,"rent":1111,"price":320828,"jan":18.2,"jul":82.1,"fmr":1112,"fmrArea":"Fargo, ND-MN MSA","metro":"Fargo, ND-MN","county":"Cass County","station":"Fargo Hector Intl Ap"},{"n":"Sioux Falls","s":"SD","region":"Midwest","pop":209289,"rent":1263,"price":326841,"jan":27.2,"jul":85.3,"fmr":1156,"fmrArea":"Sioux Falls, SD HUD Metro FMR Area","metro":"Sioux Falls, SD","county":"Minnehaha County","station":"Sioux Falls"},{"n":"Anchorage","s":"AK","region":"West","pop":289600,"rent":1826,"price":419377,"jan":22.7,"jul":66.2,"fmr":1631,"fmrArea":"Anchorage, AK HUD Metro FMR Area","metro":"Anchorage, AK","county":"Anchorage Borough","station":"Anchorage Intl Ap"},{"n":"Billings","s":"MT","region":"West","pop":121483,"rent":1422,"price":395546,"jan":36.0,"jul":87.3,"fmr":1417,"fmrArea":"Billings, MT HUD Metro FMR Area","metro":"Billings, MT","county":"Yellowstone County","station":"Billings Logan Intl Ap"},{"n":"Cheyenne","s":"WY","region":"West","pop":65704,"rent":1512,"price":389026,"jan":40.6,"jul":83.0,"fmr":1174,"fmrArea":"Cheyenne, WY MSA","metro":"Cheyenne, WY","county":"Laramie County","station":"Cheyenne Wfo"},{"n":"Burlington","s":"VT","region":"Northeast","pop":44432,"rent":2804,"price":504410,"jan":28.9,"jul":82.4,"fmr":2140,"fmrArea":"Burlington-South Burlington, VT MSA","metro":"Burlington-South Burlington, VT","county":"Chittenden County","station":"Burlington Intl Ap Gsn Hcn"},{"n":"Portland","s":"ME","region":"Northeast","pop":69568,"rent":2338,"price":546949,"jan":32.4,"jul":79.5,"fmr":2130,"fmrArea":"Portland, ME HUD Metro FMR Area","metro":"Portland-South Portland, ME","county":"Cumberland County","station":"Portland Intl Jetport Hcn"},{"n":"Bangor","s":"ME","region":"Northeast","pop":32446,"rent":1497,"price":280878,"jan":28.1,"jul":80.4,"fmr":1659,"fmrArea":"Bangor, ME HUD Metro FMR Area","metro":"Bangor, ME","county":"Penobscot County","station":"Bangor Intl Ap"},{"n":"Concord","s":"NH","region":"Northeast","pop":44674,"rent":1934,"price":445152,"jan":31.6,"jul":83.0,"fmr":1974,"fmrArea":"Merrimack County, NH","metro":"Concord, NH","county":"Merrimack County","station":"Concord Muni Ap"},{"n":"Santa Fe","s":"NM","region":"West","pop":90551,"rent":1997,"price":575314,"jan":44.3,"jul":88.5,"fmr":1685,"fmrArea":"Santa Fe, NM MSA","metro":"Santa Fe, NM","county":"Santa Fe County","station":"Santa Fe Co Muni Ap"},{"n":"Asheville","s":"NC","region":"South","pop":94992,"rent":1741,"price":440721,"jan":47.7,"jul":85.9,"fmr":1567,"fmrArea":"Asheville, NC MSA","metro":"Asheville, NC","county":"Buncombe County","station":"Asheville"},{"n":"Bend","s":"OR","region":"West","pop":106926,"rent":2229,"price":716100,"jan":42.5,"jul":83.8,"fmr":1784,"fmrArea":"Bend-Redmond, OR HUD Metro FMR Area","metro":"Bend, OR","county":"Deschutes County","station":"Bend Hcn"},{"n":"Eugene","s":"OR","region":"West","pop":178786,"rent":1815,"price":466801,"jan":48.1,"jul":84.0,"fmr":1688,"fmrArea":"Eugene-Springfield, OR MSA","metro":"Eugene-Springfield, OR","county":"Lane County","station":"Eugene Mahlon Sweet Ap"},{"n":"Ann Arbor","s":"MI","region":"Midwest","pop":122925,"rent":2186,"price":514160,"jan":31.8,"jul":83.8,"fmr":1656,"fmrArea":"Ann Arbor, MI MSA","metro":"Ann Arbor, MI","county":"Washtenaw County","station":"Ann Arbor Muni Ap"}];
+var EPOCH=Date.UTC(2026,11,9); // puzzle #1 = Dec 9, 2026 (player's local date)
+function localDayNumber(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);}
+function dailyIndex(dayNum){
+  var epochDay=Math.floor(EPOCH/864e5);
+  var n=dayNum-epochDay;
+  var idx=((n*37+13)%CITIES.length+CITIES.length)%CITIES.length; // 37 is coprime with 110: full cycle, no repeats
+  return {index:idx,number:n+1};
+}
+function fmtMoney(v){return "$"+v.toLocaleString("en-US");}
+function fmtPop(v){return v>=1e6?(v/1e6).toFixed(2).replace(/0$/,"")+"M":Math.round(v/1000)+"k";}
+function cleanStation(s){return s.replace(/\s+(Gsn|Hcn)$/i,"").replace(/Dwtn/i,"Downtown").replace(/Cntrl Pk Twr/i,"Central Park").replace(/\bAp\b/g,"Airport").replace(/\bIntl\b/g,"Intl");}
+var STATS=[
+ {key:"pop",label:"Population",sub:"city, Jul 2024",fmt:function(v){return v.toLocaleString("en-US");},short:function(v){return fmtPop(v);},close:0.15,mid:0.45,ratio:true},
+ {key:"rent",label:"Typical rent",sub:"per month",fmt:fmtMoney,short:fmtMoney,close:0.12,mid:0.35,ratio:true},
+ {key:"fmr",label:"HUD 2BR rent",sub:"Fair Market Rent",fmt:fmtMoney,short:fmtMoney,close:0.12,mid:0.35,ratio:true},
+ {key:"price",label:"Typical home",sub:"ZHVI value",fmt:fmtMoney,short:function(v){return "$"+Math.round(v/1000)+"k";},close:0.15,mid:0.45,ratio:true},
+ {key:"jan",label:"January high",sub:"normal, °F",fmt:function(v){return v.toFixed(1)+"°F";},short:function(v){return Math.round(v)+"°";},close:4,mid:10,ratio:false},
+ {key:"jul",label:"July high",sub:"normal, °F",fmt:function(v){return v.toFixed(1)+"°F";},short:function(v){return Math.round(v)+"°";},close:4,mid:10,ratio:false}
+];
+var state={mode:"daily",answer:null,puzzleNo:0,guesses:[],over:false,won:false,
+  played:0,wonCount:0,streak:0,best:0,dist:[0,0,0,0,0,0],dailyDone:false};
+function $(id){return document.getElementById(id);}
+function todayLabel(){return new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});}
+function startDaily(){
+  var d=dailyIndex(localDayNumber(new Date()));
+  state.mode="daily";state.puzzleNo=d.number;
+  startGame(CITIES[d.index]);
+}
+function startPractice(){
+  state.mode="practice";
+  var c;do{c=CITIES[Math.floor(Math.random()*CITIES.length)];}while(state.answer&&c===state.answer);
+  startGame(c);
+}
+function startGame(city){
+  state.answer=city;state.guesses=[];state.over=false;state.won=false;
+  $("dailyBtn").setAttribute("aria-pressed",state.mode==="daily"?"true":"false");
+  $("practiceBtn").setAttribute("aria-pressed",state.mode==="practice"?"true":"false");
+  $("dateLine").textContent=(state.mode==="daily"?("Daily puzzle #"+state.puzzleNo+" · "+todayLabel()):"Practice city · "+todayLabel());
+  $("dossier").innerHTML=STATS.map(function(s){
+    return '<div class="stat"><div class="label">'+s.label+'</div><div class="value">'+s.fmt(city[s.key])+'</div><div class="sub">'+s.sub+'</div></div>';
+  }).join("");
+  $("guesses").innerHTML="";$("result").className="result";$("msg").textContent="";
+  $("guessInput").value="";$("guessInput").disabled=false;$("guessBtn").disabled=false;
+  $("giveUpBtn").hidden=false;$("newPracticeBtn").hidden=state.mode!=="practice";
+  updateClues();updateAttempts();hideSuggestions();
+}
+function updateAttempts(){
+  $("attempts").textContent=state.over?"":("Guess "+(state.guesses.length+1)+" of 6");
+}
+function wrongCount(){return state.guesses.filter(function(g){return g!==state.answer;}).length;}
+function updateClues(){
+  var w=wrongCount();
+  var rc=$("regionClue"),sc=$("stateClue");
+  if(w>=2||state.over){rc.textContent="Region: "+state.answer.region;rc.className="clue unlocked";}
+  else{rc.textContent="Region clue unlocks after 2 wrong guesses";rc.className="clue";}
+  if(w>=4||state.over){sc.textContent="State: "+state.answer.s;sc.className="clue unlocked";}
+  else{sc.textContent="State clue unlocks after 4 wrong guesses";sc.className="clue";}
+}
+function closeness(stat,guessVal,answerVal){
+  var diff=stat.ratio?Math.abs(guessVal-answerVal)/answerVal:Math.abs(guessVal-answerVal);
+  if(diff<=stat.close)return "close";
+  if(diff<=stat.mid)return "mid";
+  return "far";
+}
+function chipHTML(stat,guess){
+  var gv=guess[stat.key],av=state.answer[stat.key];
+  var cls=closeness(stat,gv,av);
+  var arrow=gv===av?"●":(av>gv?"▲":"▼");
+  return '<span class="chip '+cls+'">'+stat.label.split(" ")[0]+" "+stat.short(gv)+" "+arrow+"</span>";
+}
+function submitGuess(city){
+  if(state.over)return;
+  if(state.guesses.indexOf(city)>=0){showMsg("You already guessed "+city.n+", "+city.s+".");return;}
+  state.guesses.push(city);$("msg").textContent="";
+  var win=city===state.answer;
+  var row=document.createElement("div");
+  row.className="guess-row"+(win?" win":"");
+  row.innerHTML='<div class="guess-name"><span>'+city.n+", "+city.s+'</span><span class="verdict">'+(win?"That's it!":"Not it — arrows point to the answer")+"</span></div>"+
+    '<div class="chips">'+STATS.map(function(s){return chipHTML(s,city);}).join("")+"</div>";
+  $("guesses").appendChild(row);
+  $("guessInput").value="";hideSuggestions();updateClues();
+  if(win)finish(true);
+  else if(state.guesses.length>=6)finish(false);
+  else updateAttempts();
+}
+function showMsg(t){
+  $("msg").textContent=t;
+  var f=$("guessForm");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");
+}
+function shareText(){
+  var head=state.mode==="daily"?("Mystery City #"+state.puzzleNo):"Mystery City (practice)";
+  var score=state.won?state.guesses.length+"/6":"X/6";
+  var lines=state.guesses.map(function(g){
+    return STATS.map(function(s){
+      var c=closeness(s,g[s.key],state.answer[s.key]);
+      return c==="close"?"🟩":c==="mid"?"🟨":"⬜";
+    }).join("");
+  });
+  return head+" — "+score+"\n"+lines.join("\n")+"\n"+(state.won?"Found it: ":"It was: ")+state.answer.n+", "+state.answer.s;
+}
+function finish(won){
+  state.over=true;state.won=won;
+  state.played++;if(won){state.wonCount++;state.streak++;state.dist[state.guesses.length-1]++;}
+  else state.streak=0;
+  state.best=Math.max(state.best,state.streak);
+  if(state.mode==="daily")state.dailyDone=true;
+  $("guessInput").disabled=true;$("guessBtn").disabled=true;$("giveUpBtn").hidden=true;
+  $("attempts").textContent="";
+  updateClues();renderStats();
+  var a=state.answer;
+  $("resultTag").textContent=won?("Solved in "+state.guesses.length+(state.guesses.length===1?" guess":" guesses")):"Out of guesses";
+  $("answerLine").textContent=a.n+", "+a.s;
+  $("answerDetail").textContent="Metro: "+a.metro+" · "+a.county+" · Climate station: "+cleanStation(a.station)+
+    ". Population "+a.pop.toLocaleString("en-US")+", typical rent "+fmtMoney(a.rent)+"/mo, HUD 2BR Fair Market Rent "+fmtMoney(a.fmr)+", typical home "+fmtMoney(a.price)+
+    ", January normal high "+a.jan.toFixed(1)+"°F, July "+a.jul.toFixed(1)+"°F.";
+  $("sharePreview").textContent=shareText();
+  $("result").className="result show";
+  if(state.mode==="daily"){
+    var now=new Date();var mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    var hrs=Math.floor((mid-now)/36e5),mins=Math.floor(((mid-now)%36e5)/6e4);
+    $("countdown").textContent="Next daily puzzle in about "+hrs+"h "+mins+"m (your local midnight). Practice cities are unlimited meanwhile.";
+  }else $("countdown").textContent="";
+}
+function renderStats(){
+  $("stPlayed").textContent=state.played;$("stWon").textContent=state.wonCount;
+  $("stStreak").textContent=state.streak;$("stBest").textContent=state.best;
+  var max=Math.max.apply(null,state.dist.concat([1]));
+  $("dist").innerHTML=state.dist.map(function(v,i){
+    return '<div class="dist-row"><span>'+(i+1)+'</span><div class="dist-bar" style="width:'+Math.max(8,v/max*78)+'%">'+v+"</div></div>";
+  }).join("");
+}
+/* autocomplete */
+var suggIndex=-1,currentSugg=[];
+function hideSuggestions(){$("suggestions").className="suggestions";$("guessInput").setAttribute("aria-expanded","false");suggIndex=-1;}
+function showSuggestions(list){
+  currentSugg=list;
+  var box=$("suggestions");
+  if(!list.length){hideSuggestions();return;}
+  box.innerHTML=list.map(function(c,i){
+    return '<button type="button" role="option" data-i="'+i+'"><span>'+c.n+'</span><span class="st">'+c.s+" · "+c.region+"</span></button>";
+  }).join("");
+  box.className="suggestions open";$("guessInput").setAttribute("aria-expanded","true");
+  Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){
+    b.addEventListener("mousedown",function(e){e.preventDefault();submitGuess(currentSugg[+b.getAttribute("data-i")]);});
+  });
+}
+$("guessInput").addEventListener("input",function(){
+  var q=this.value.trim().toLowerCase();
+  if(q.length<1){hideSuggestions();return;}
+  var list=CITIES.filter(function(c){
+    return c.n.toLowerCase().indexOf(q)===0||(c.n+", "+c.s).toLowerCase().indexOf(q)===0;
+  }).concat(CITIES.filter(function(c){
+    return c.n.toLowerCase().indexOf(q)>0;
+  })).slice(0,8);
+  showSuggestions(list);
+});
+$("guessInput").addEventListener("keydown",function(e){
+  var box=$("suggestions");
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    e.preventDefault();
+    suggIndex+=e.key==="ArrowDown"?1:-1;
+    if(suggIndex<0)suggIndex=currentSugg.length-1;
+    if(suggIndex>=currentSugg.length)suggIndex=0;
+    Array.prototype.forEach.call(box.querySelectorAll("button"),function(b,i){b.className=i===suggIndex?"active":"";});
+  }else if(e.key==="Escape")hideSuggestions();
+});
+$("guessForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(suggIndex>=0&&currentSugg[suggIndex]){submitGuess(currentSugg[suggIndex]);return;}
+  var q=$("guessInput").value.trim().toLowerCase();
+  var exact=CITIES.filter(function(c){return c.n.toLowerCase()===q||(c.n+", "+c.s).toLowerCase()===q;});
+  if(exact.length===1){submitGuess(exact[0]);return;}
+  if(exact.length>1){showMsg("Two cities share that name — pick the state from the list.");showSuggestions(exact);return;}
+  if(currentSugg.length===1){submitGuess(currentSugg[0]);return;}
+  showMsg("Pick a city from the 110-city pool — start typing and choose from the list.");
+});
+$("dailyBtn").addEventListener("click",function(){
+  if(state.mode==="daily"&&!state.over)return;
+  startDaily();
+  if(state.dailyDone&&state.mode==="daily")showMsg("You've played today's puzzle this visit — practice cities are unlimited.");
+});
+$("practiceBtn").addEventListener("click",startPractice);
+$("newPracticeBtn").addEventListener("click",startPractice);
+$("practiceNextBtn").addEventListener("click",startPractice);
+$("giveUpBtn").addEventListener("click",function(){if(!state.over)finish(false);});
+$("copyBtn").addEventListener("click",function(){
+  var t=shareText(),btn=this;
+  function done(){btn.textContent="Copied!";setTimeout(function(){btn.textContent="Copy result";},1800);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fallback();});
+  else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){}document.body.removeChild(ta);
+  }
+});
+$("cardBtn").addEventListener("click",function(){
+  var a=state.answer,c=document.createElement("canvas");c.width=1200;c.height=630;
+  var x=c.getContext("2d");
+  x.fillStyle="#14213d";x.fillRect(0,0,1200,630);
+  x.fillStyle="#d94f26";x.fillRect(0,0,1200,14);
+  x.fillStyle="#ffffff";x.font="800 54px 'Libre Franklin',sans-serif";
+  x.fillText(state.mode==="daily"?("Mystery City #"+state.puzzleNo):"Mystery City",70,110);
+  x.font="600 34px 'Libre Franklin',sans-serif";x.fillStyle="#c9d6e2";
+  x.fillText(state.won?("Solved in "+state.guesses.length+" of 6 guesses"):"Out of guesses — X/6",70,165);
+  x.fillStyle="#ffffff";x.font="800 72px 'Libre Franklin',sans-serif";
+  x.fillText(a.n+", "+a.s,70,265);
+  x.font="500 30px 'IBM Plex Mono',monospace";x.fillStyle="#c9d6e2";
+  x.fillText("Pop "+a.pop.toLocaleString("en-US")+"  ·  Rent "+fmtMoney(a.rent)+"/mo  ·  HUD 2BR "+fmtMoney(a.fmr),70,330);
+  x.fillText("Home "+fmtMoney(a.price)+"  ·  Jan "+a.jan.toFixed(1)+"°F  ·  Jul "+a.jul.toFixed(1)+"°F  ·  "+a.region,70,380);
+  state.guesses.forEach(function(g,r){
+    STATS.forEach(function(s,col){
+      var cl=closeness(s,g[s.key],a[s.key]);
+      x.fillStyle=cl==="close"?"#2f9e63":cl==="mid"?"#e0a81c":"#43536b";
+      var y=430+r*28;if(y<590)x.fillRect(70+col*36,y,28,20);
+    });
+  });
+  x.fillStyle="#8fa5ba";x.font="500 24px 'Libre Franklin',sans-serif";
+  x.fillText("Guess the mystery city from its stats",70,600);
+  var link=document.createElement("a");
+  link.download="mystery-city-result.png";link.href=c.toDataURL("image/png");link.click();
+});
+/* ownership downloads */
+var WORKFLOW=[
+"name: update-city-data",
+"on:",
+"  schedule: [{cron: \"0 12 20 * *\"}]   # monthly, after Zillow's release",
+"  workflow_dispatch:",
+"jobs:",
+"  build:",
+"    runs-on: ubuntu-latest",
+"    steps:",
+"      - uses: actions/checkout@v4",
+"      - uses: actions/setup-python@v5",
+"        with: {python-version: \"3.12\"}",
+"      - name: Rebuild city data (Zillow + HUD + Census + NOAA, all free)",
+"        run: python3 build.py > data-update.txt",
+"      - name: Open a pull request with the refreshed data",
+"        uses: peter-evans/create-pull-request@v6",
+"        with:",
+"          title: Monthly city data update",
+"          commit-message: Monthly city data update"
+].join("\n");
+$("workflowText").textContent=WORKFLOW;
+$("copyWorkflowBtn").addEventListener("click",function(){
+  var btn=this;
+  if(navigator.clipboard)navigator.clipboard.writeText(WORKFLOW).then(function(){
+    btn.textContent="Copied!";setTimeout(function(){btn.textContent="Copy workflow";},1800);});
+});
+$("downloadBuildBtn").addEventListener("click",function(){
+  var src=$("buildPySource").textContent.trim()+"\n";
+  var blob=new Blob([src],{type:"text/x-python"});
+  var link=document.createElement("a");
+  link.href=URL.createObjectURL(blob);link.download="build.py";link.click();
+  setTimeout(function(){URL.revokeObjectURL(link.href);},2000);
+});
+/* pool + init */
+$("pool").innerHTML=CITIES.slice().sort(function(a,b){return a.n<b.n?-1:1;}).map(function(c){
+  return "<span>"+c.n+", "+c.s+"</span>";
+}).join("");
+renderStats();
+startDaily();
+</script>
+</body>
+</html>

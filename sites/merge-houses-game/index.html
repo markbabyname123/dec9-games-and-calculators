@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>Merge Houses Game</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@500;700;800;900&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --sky1:#8fd8f2; --sky2:#dff6ff; --ink:#17324a; --muted:#4c6a80;
+    --panel:#ffffff; --panel2:#eef8fd; --line:#c7e3f0;
+    --grass:#7ec850; --grass2:#68b73d; --plot:#a8dd7e; --plot2:#95d169;
+    --coin:#f5b921; --coin-d:#c98a06; --accent:#ff7a45; --accent-d:#e85d28;
+    --green:#2e9e5b; --shadow:0 10px 28px rgba(23,70,105,.16);
+    --ad-bg:#fff7e0; --ad-line:#e8c96a;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --sky1:#0d2b45; --sky2:#123a5c; --ink:#eaf6ff; --muted:#a9c6da;
+      --panel:#16334d; --panel2:#1b3e5c; --line:#2a5578;
+      --grass:#2f7a3e; --grass2:#276b35; --plot:#3d9450; --plot2:#358545;
+      --shadow:0 10px 28px rgba(0,0,0,.4);
+      --ad-bg:#3a3317; --ad-line:#8a752f;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,var(--sky1),var(--sky2) 340px,var(--sky2));
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:40px}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+  .wrap{max-width:1120px;margin:0 auto;padding:14px 14px 44px}
+
+  /* HUD */
+  .hud{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:12px}
+  .stat{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:7px 14px 8px;display:flex;align-items:center;gap:9px;box-shadow:var(--shadow)}
+  .stat .lbl{font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.1}
+  .stat .val{font-family:"Baloo 2",cursive;font-size:1.28rem;font-weight:800;line-height:1.05}
+  .coin-ic{width:30px;height:30px;flex:none}
+  .xpbar{width:110px;height:9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:3px}
+  .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--coin),var(--accent));border-radius:99px;transition:width .35s}
+  .boost-pill{display:none;background:var(--accent);color:#fff;border-radius:16px;padding:8px 14px;font-weight:900;align-items:center;box-shadow:var(--shadow)}
+  .boost-pill.on{display:flex}
+  .hud .spacer{flex:1}
+  .remove-ads-btn{background:var(--panel);border:2px dashed var(--ad-line);color:var(--ink);border-radius:16px;padding:8px 14px;font-weight:900;box-shadow:var(--shadow)}
+  .remove-ads-btn small{display:block;font-size:.66rem;color:var(--muted);font-weight:800}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(290px,.85fr);gap:14px;align-items:start}
+  @media (max-width:820px){.layout{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px}
+  .card h2{font-family:"Baloo 2",cursive;margin:0 0 4px;font-size:1.25rem}
+  .card .sub{color:var(--muted);font-size:.88rem;font-weight:700;margin:0 0 12px}
+
+  /* Board */
+  .board-card{padding:14px}
+  .board-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 4px 10px;flex-wrap:wrap}
+  .board-head h1{font-family:"Baloo 2",cursive;font-size:1.5rem;margin:0;line-height:1.1}
+  .board-head p{margin:0;color:var(--muted);font-weight:800;font-size:.86rem}
+  .board{
+    display:grid;gap:8px;padding:12px;border-radius:20px;
+    background:
+      radial-gradient(circle at 18% 12%,rgba(255,255,255,.25),transparent 42%),
+      repeating-linear-gradient(45deg,var(--grass) 0 26px,var(--grass2) 26px 52px);
+    border:3px solid rgba(0,0,0,.08);
+  }
+  .cell{
+    position:relative;aspect-ratio:1;border-radius:16px;border:2px solid rgba(255,255,255,.35);
+    background:linear-gradient(180deg,var(--plot),var(--plot2));
+    display:flex;align-items:flex-end;justify-content:center;padding:4px 2px 2px;
+    transition:transform .12s, box-shadow .12s, border-color .12s; min-height:44px;
+  }
+  .cell.empty::after{content:"";width:34%;height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-bottom:12%}
+  .cell.selected{border-color:#fff;box-shadow:0 0 0 3px var(--accent),0 8px 18px rgba(0,0,0,.25);transform:translateY(-3px) scale(1.03);z-index:2}
+  .cell.mergeable{border-color:#ffe27a;box-shadow:0 0 0 3px rgba(255,210,60,.85)}
+  .cell .house{width:94%;height:94%;pointer-events:none}
+  .cell .tier-badge{
+    position:absolute;top:4px;left:4px;background:rgba(16,44,66,.78);color:#fff;
+    font-size:.66rem;font-weight:900;border-radius:99px;padding:2px 7px;pointer-events:none;
+  }
+  .cell .rent-badge{
+    position:absolute;bottom:4px;right:4px;background:rgba(255,255,255,.88);color:#7a5600;
+    font-size:.62rem;font-weight:900;border-radius:99px;padding:1px 6px;pointer-events:none;
+  }
+  @media (prefers-color-scheme: dark){.cell .rent-badge{background:rgba(10,30,48,.85);color:#ffd76a}}
+  @keyframes pop{0%{transform:scale(.4)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .pop .house{animation:pop .38s ease}
+  @keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-42px)}}
+  .float-txt{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-family:"Baloo 2",cursive;font-weight:800;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);pointer-events:none;animation:floatUp 1s ease forwards;z-index:5;white-space:nowrap}
+  @media (prefers-reduced-motion: reduce){.pop .house,.float-txt{animation:none}.cell{transition:none}}
+
+  .controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+  .buy-btn{
+    flex:1 1 200px;border:none;border-radius:18px;padding:12px 16px;color:#fff;text-align:left;
+    background:linear-gradient(180deg,#ffa03c,var(--accent-d));box-shadow:0 6px 0 #b5441a,0 12px 22px rgba(232,93,40,.35);
+    font-family:"Baloo 2",cursive;font-size:1.12rem;font-weight:800;line-height:1.15;
+  }
+  .buy-btn small{display:block;font-family:"Nunito",sans-serif;font-size:.8rem;font-weight:900;opacity:.95}
+  .buy-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #b5441a}
+  .buy-btn:disabled{filter:grayscale(.7);opacity:.55;cursor:not-allowed}
+  .ghost-btn{background:var(--panel2);border:2px solid var(--line);color:var(--ink);border-radius:18px;padding:10px 16px;font-weight:900}
+  .ghost-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .hint{min-height:1.3em;margin:10px 2px 0;font-weight:800;color:var(--muted);font-size:.9rem}
+
+  /* Ad placements */
+  .ad-slot{
+    margin-top:13px;border:2px dashed var(--ad-line);background:var(--ad-bg);border-radius:16px;
+    padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .ad-slot .ad-tag{font-size:.62rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;background:var(--coin);color:#5c3d00;border-radius:6px;padding:2px 7px}
+  .ad-slot p{margin:0;font-weight:800;font-size:.86rem;flex:1 1 180px}
+  .ad-slot p small{display:block;color:var(--muted);font-weight:700}
+  .reward-btn{background:var(--green);color:#fff;border:none;border-radius:14px;padding:10px 16px;font-weight:900;box-shadow:0 4px 0 #1e6e3e}
+  .reward-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #1e6e3e}
+  .reward-btn:disabled{opacity:.55;cursor:not-allowed}
+  .banner-slot{justify-content:center;text-align:center;padding:14px}
+  .banner-slot p{flex:none}
+  body.adfree .ad-slot{display:none}
+
+  /* Side panels */
+  .side{display:grid;gap:14px}
+  .upgrade{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:2px solid var(--panel2)}
+  .upgrade:first-of-type{border-top:none;padding-top:2px}
+  .upgrade .ic{width:46px;height:46px;flex:none;border-radius:14px;background:var(--panel2);border:2px solid var(--line);display:grid;place-items:center}
+  .upgrade .ic svg{width:30px;height:30px}
+  .upgrade .grow{flex:1;min-width:0}
+  .upgrade b{display:block;font-size:.98rem}
+  .upgrade span{color:var(--muted);font-size:.83rem;font-weight:700;display:block;line-height:1.3}
+  .up-btn{background:var(--coin);color:#5c3d00;border:none;border-radius:14px;padding:9px 13px;font-weight:900;box-shadow:0 4px 0 var(--coin-d);white-space:nowrap}
+  .up-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--coin-d)}
+  .up-btn:disabled{filter:grayscale(.8);opacity:.5;cursor:not-allowed}
+
+  .goal{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:2px solid var(--panel2);font-weight:800;font-size:.92rem}
+  .goal:first-of-type{border-top:none}
+  .goal .box{width:26px;height:26px;flex:none;border-radius:9px;border:2px solid var(--line);background:var(--panel2);display:grid;place-items:center;color:#fff;font-size:.85rem}
+  .goal.done{color:var(--muted)}
+  .goal.done .box{background:var(--green);border-color:var(--green)}
+  .goal .reward{margin-left:auto;color:var(--coin-d);white-space:nowrap;font-size:.85rem}
+  @media (prefers-color-scheme: dark){.goal .reward{color:#ffd76a}}
+
+  /* Evolution */
+  .evo{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+  @media (max-width:640px){.evo{grid-template-columns:repeat(5,1fr)}}
+  .evo button{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:6px 2px 5px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px}
+  .evo button.locked{opacity:.45;filter:grayscale(.9)}
+  .evo button.owned{border-color:var(--coin)}
+  .evo svg{width:44px;height:44px}
+  .evo .nm{font-size:.6rem;font-weight:900;line-height:1.15;text-align:center}
+  .evo .lv{font-size:.58rem;font-weight:900;color:var(--muted)}
+  .evo-detail{margin-top:10px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:10px 13px;font-weight:800;font-size:.9rem}
+  .evo-detail span{color:var(--muted)}
+
+  /* Blueprint */
+  .blueprint{margin-top:14px}
+  .bp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:6px}
+  .bp{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:13px 15px}
+  .bp h3{font-family:"Baloo 2",cursive;margin:0 0 6px;font-size:1.02rem}
+  .bp p,.bp li{font-size:.88rem;font-weight:700;color:var(--muted);line-height:1.45}
+  .bp p{margin:0}
+  .bp ul{margin:0;padding-left:18px}
+  .bp b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:6px}
+  th,td{text-align:left;padding:8px 9px;border-top:2px solid var(--panel2);font-weight:700;vertical-align:top}
+  th{font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-top:none}
+  @media (max-width:560px){
+    table,thead,tbody,tr,th,td{display:block}
+    thead{display:none}
+    tr{border-top:2px solid var(--panel2);padding:6px 0}
+    td{border-top:none;padding:2px 9px}
+    td::before{content:attr(data-l)": ";color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+  }
+
+  /* Modal + toast */
+  .overlay{position:fixed;inset:0;background:rgba(10,32,52,.62);display:none;place-items:center;padding:16px;z-index:50}
+  .overlay.open{display:grid}
+  .modal{background:var(--panel);color:var(--ink);border-radius:24px;max-width:440px;width:100%;padding:22px;box-shadow:var(--shadow);text-align:center;max-height:88vh;overflow:auto}
+  .modal h2{font-family:"Baloo 2",cursive;margin:0 0 8px;font-size:1.45rem}
+  .modal p{color:var(--muted);font-weight:700;line-height:1.5;margin:0 0 14px}
+  .modal .big-house{width:150px;height:150px;margin:0 auto 6px}
+  .ad-creative{border:2px dashed var(--ad-line);background:var(--ad-bg);border-radius:18px;padding:26px 16px;margin-bottom:14px}
+  .ad-creative .ad-tag{font-size:.62rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;background:var(--coin);color:#5c3d00;border-radius:6px;padding:2px 7px}
+  .ad-creative h3{font-family:"Baloo 2",cursive;margin:10px 0 4px;font-size:1.3rem}
+  .ad-creative p{margin:0;font-size:.86rem}
+  .ad-progress{height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-bottom:14px}
+  .ad-progress i{display:block;height:100%;width:0;background:var(--green)}
+  .modal .row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+  .primary{background:linear-gradient(180deg,#ffa03c,var(--accent-d));color:#fff;border:none;border-radius:16px;padding:12px 20px;font-weight:900;font-family:"Baloo 2",cursive;font-size:1.05rem;box-shadow:0 5px 0 #b5441a}
+  .primary:disabled{filter:grayscale(.8);opacity:.55;cursor:not-allowed}
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:#17324a;color:#fff;font-weight:900;border-radius:16px;
+    padding:12px 18px;box-shadow:var(--shadow);z-index:60;transition:transform .3s;max-width:92vw;text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- HUD -->
+<div aria-label="Game status" class="hud" data-hidden-ad="1" hidden="" style="display:none!important">
+<div class="stat">
+<svg aria-hidden="true" class="coin-ic" viewbox="0 0 40 40"><circle cx="20" cy="20" fill="#f5b921" r="17" stroke="#c98a06" stroke-width="3"></circle><circle cx="20" cy="20" fill="none" r="11.5" stroke="#ffe08a" stroke-width="2.5"></circle><text fill="#7a5600" font-family="Nunito,sans-serif" font-size="15" font-weight="900" text-anchor="middle" x="20" y="26">$</text></svg>
+<div><div class="lbl">Coins</div><div class="val" id="coins">0</div></div>
+</div>
+<div class="stat">
+<div><div class="lbl">Rent income</div><div class="val" id="rentRate">0/s</div></div>
+</div>
+<div class="stat">
+<div>
+<div class="lbl">Developer level <span id="level">1</span></div>
+<div aria-hidden="true" class="xpbar"><i id="xpFill" style="width:0%"></i></div>
+</div>
+</div>
+<div class="boost-pill" id="boostPill">2× rent · <span id="boostSecs">60</span>s</div>
+<div class="spacer"></div>
+<button class="remove-ads-btn" id="removeAdsBtn" type="button">Remove Ads<small>$2.99 · in-app purchase placement</small></button>
+</div>
+<div class="layout">
+<!-- Board -->
+<section aria-label="Merge board" class="card board-card">
+<div class="board-head">
+<h1>Merge Houses</h1>
+<p>Tap a house, then tap its twin to merge. Reach the Mansion!</p>
+</div>
+<div aria-label="Property lots" class="board" id="board" role="grid"></div>
+<div class="controls">
+<button class="buy-btn" id="buyBtn" type="button"></button>
+<button aria-pressed="false" class="ghost-btn" id="sellBtn" type="button">Sell mode</button>
+<button class="ghost-btn" id="resetBtn" type="button">Restart</button>
+</div>
+<p class="hint" id="hint" role="status"></p>
+<!-- Rewarded ad placements -->
+<div class="ad-slot" data-hidden-ad="1" hidden="" style="display:none!important">
+<span class="ad-tag">Rewarded ad</span>
+<p>Free coin drop<small>Watch a short ad, get coins instantly.</small></p>
+<button class="reward-btn" id="adCoinsBtn" type="button">Watch · +<span id="adCoinsAmt">250</span></button>
+</div>
+<div class="ad-slot" data-hidden-ad="1" hidden="" style="display:none!important">
+<span class="ad-tag">Rewarded ad</span>
+<p>Double rent for 60 seconds<small>Watch a short ad to boost all rent income.</small></p>
+<button class="reward-btn" id="adBoostBtn" type="button">Watch · 2× rent</button>
+</div>
+<div class="ad-slot" data-hidden-ad="1" hidden="" style="display:none!important">
+<span class="ad-tag">Rewarded ad</span>
+<p>Free house delivery<small>Watch a short ad, a house appears on an empty lot.</small></p>
+<button class="reward-btn" id="adHouseBtn" type="button">Watch · free house</button>
+</div>
+<!-- Banner placement -->
+<div aria-label="Banner ad placement" class="ad-slot banner-slot" data-hidden-ad="1" hidden="" style="display:none!important">
+<span class="ad-tag">Ad</span>
+<p>Banner placement — 320×50<small>AdMob banner in the app · AdSense display unit on the web</small></p>
+</div>
+</section>
+<!-- Side -->
+<div class="side">
+<section aria-label="Upgrades" class="card">
+<h2>Upgrades</h2>
+<p class="sub">Spend rent coins to grow faster.</p>
+<div id="upgrades"></div>
+</section>
+<section aria-label="Goals" class="card">
+<h2>Developer goals</h2>
+<p class="sub">Milestones pay a coin bonus automatically.</p>
+<div id="goals"></div>
+</section>
+</div>
+</div>
+<!-- Evolution -->
+<section aria-label="Property evolution" class="card" style="margin-top:14px">
+<h2>Property ladder</h2>
+<p class="sub">Two of a kind merge into the next tier. Higher tiers pay far more rent. Tap any tier for details.</p>
+<div class="evo" id="evo"></div>
+<div class="evo-detail" id="evoDetail"></div>
+</section>
+<!-- Monetization + App Store blueprint -->
+<div aria-hidden="true" hidden=""></div>
+</div>
+<!-- Modal -->
+<div aria-labelledby="modalTitle" aria-modal="true" class="overlay" id="overlay" role="dialog">
+<div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+  "use strict";
+
+  var TIERS = [
+    null,
+    {name:"Cabin",          rent:1,    body:"#c98d5a", roof:"#8a5a33", kind:"house"},
+    {name:"Cottage",        rent:3,    body:"#ffe3a3", roof:"#e2703a", kind:"house"},
+    {name:"Ranch House",    rent:7,    body:"#f6c6c6", roof:"#a63d40", kind:"house"},
+    {name:"Suburban Home",  rent:16,   body:"#bfe3ff", roof:"#3a6ea5", kind:"house"},
+    {name:"Townhouse",      rent:36,   body:"#e8d7ff", roof:"#6b4fa1", kind:"house"},
+    {name:"Duplex",         rent:80,   body:"#c9f0d8", roof:"#2e7d5b", kind:"house"},
+    {name:"Apartment Block",rent:180,  body:"#ffd9b3", roof:"#b5622a", kind:"block"},
+    {name:"Condo Tower",    rent:400,  body:"#c3d4f5", roof:"#35507e", kind:"tower"},
+    {name:"Estate",         rent:900,  body:"#fff3d6", roof:"#7a4a21", kind:"estate"},
+    {name:"Mansion",        rent:2000, body:"#ffffff", roof:"#22364f", kind:"mansion"}
+  ];
+  var MAX_TIER = 10;
+
+  function fmt(n){
+    n = Math.floor(n);
+    if (n >= 1e9) return (n/1e9).toFixed(2).replace(/\.?0+$/,"") + "B";
+    if (n >= 1e6) return (n/1e6).toFixed(2).replace(/\.?0+$/,"") + "M";
+    if (n >= 1e4) return (n/1e3).toFixed(1).replace(/\.0$/,"") + "K";
+    return n.toLocaleString("en-US");
+  }
+
+  /* ---------- house artwork (inline SVG, drawn per tier) ---------- */
+  function windows(x,y,cols,rows,dx,dy,w,h,color){
+    var s="";
+    for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+      s+='<rect x="'+(x+c*dx)+'" y="'+(y+r*dy)+'" width="'+w+'" height="'+h+'" rx="1.5" fill="'+color+'"/>';
+    }
+    return s;
+  }
+  function houseSVG(tier){
+    var t = TIERS[tier], win="#fff7c2", door="#6b4226";
+    var s = '<svg class="house" viewBox="0 0 100 100" aria-hidden="true">';
+    s += '<ellipse cx="50" cy="92" rx="38" ry="5" fill="rgba(0,0,0,.16)"/>';
+    if (t.kind === "house"){
+      var w = 40 + tier*5, h = 30 + tier*3.4, x = 50 - w/2, y = 92 - h;
+      var roofH = 15 + tier*1.6;
+      if (tier >= 3) s += '<rect x="'+(x+w-11)+'" y="'+(y-roofH+2)+'" width="7" height="14" fill="#9a9a9a"/>';
+      s += '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+t.body+'" stroke="rgba(0,0,0,.14)"/>';
+      s += '<path d="M'+(x-5)+' '+(y+3)+' L50 '+(y-roofH)+' L'+(x+w+5)+' '+(y+3)+' Z" fill="'+t.roof+'"/>';
+      var cols = Math.min(2 + Math.floor(tier/2), 4);
+      s += windows(x+6, y+8, cols, tier>=5?2:1, (w-18)/Math.max(cols-1,1), 15, 8, 10, win);
+      s += '<rect x="45" y="'+(92-17)+'" width="10" height="17" rx="4" fill="'+door+'"/>';
+      if (tier <= 4) s += '<circle cx="'+(x-7)+'" cy="'+(92-16)+'" r="8" fill="#3f9e4d"/><rect x="'+(x-8.5)+'" y="'+(92-10)+'" width="3" height="10" fill="#7a4a21"/>';
+    } else if (t.kind === "block" || t.kind === "tower"){
+      var bw = t.kind==="tower" ? 46 : 66, bh = t.kind==="tower" ? 78 : 62;
+      var bx = 50 - bw/2, by = 92 - bh;
+      s += '<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="3" fill="'+t.body+'" stroke="rgba(0,0,0,.14)"/>';
+      s += '<rect x="'+(bx-3)+'" y="'+(by-6)+'" width="'+(bw+6)+'" height="8" rx="2" fill="'+t.roof+'"/>';
+      s += windows(bx+7, by+9, t.kind==="tower"?3:4, t.kind==="tower"?6:4, (bw-22)/(t.kind==="tower"?2:3), 12.5, 8, 8, win);
+      s += '<rect x="44" y="'+(92-14)+'" width="12" height="14" rx="2" fill="'+door+'"/>';
+    } else { /* estate / mansion */
+      var gold = tier === 10;
+      s += '<rect x="14" y="52" width="72" height="40" rx="3" fill="'+t.body+'" stroke="rgba(0,0,0,.16)"/>';
+      s += '<path d="M8 54 L50 30 L92 54 Z" fill="'+t.roof+'"/>';
+      s += '<rect x="38" y="36" width="24" height="16" fill="'+t.body+'" stroke="rgba(0,0,0,.12)"/>';
+      s += '<path d="M34 38 L50 24 L66 38 Z" fill="'+t.roof+'"/>';
+      s += windows(20, 58, 2, 2, 13, 15, 8, 10, win);
+      s += windows(66, 58, 2, 2, 13, 15, 8, 10, win);
+      var col = gold ? "#e8c96a" : "#e9e2d2";
+      [40,46,52,58].forEach(function(cx){ s += '<rect x="'+cx+'" y="56" width="3.4" height="36" fill="'+col+'"/>'; });
+      s += '<rect x="45" y="72" width="10" height="20" rx="4" fill="'+(gold?"#8a6a12":door)+'"/>';
+      if (gold) s += '<circle cx="50" cy="44" r="4.5" fill="#f5b921" stroke="#c98a06" stroke-width="1.6"/>';
+    }
+    return s + "</svg>";
+  }
+
+  /* ---------- state (in-memory session) ---------- */
+  var S;
+  function freshState(){
+    return {
+      coins:150, gridSize:4, cells:[], buys:0, merges:0, totalEarned:0,
+      highest:2, xp:0, level:1, selected:-1, sellMode:false,
+      spawnTier:1, rentLvl:0, lotBought:false, boostUntil:0,
+      goalsDone:{}, mansionCelebrated:false, adFreePreview:false
+    };
+  }
+  function resetGame(){
+    S = freshState();
+    for (var i=0;i<S.gridSize*S.gridSize;i++) S.cells.push(0);
+    S.cells[0]=1; S.cells[1]=1; S.cells[2]=1; S.cells[5]=2; S.cells[6]=1;
+    renderAll();
+    hint("Tap a Cabin, then tap another Cabin to merge them into a Cottage.");
+  }
+
+  var GOALS = [
+    {id:"merge10",  label:"Merge 10 times",            reward:150,  test:function(){return S.merges>=10;}},
+    {id:"tier4",    label:"Own a Suburban Home (Lv 4)",reward:300,  test:function(){return S.highest>=4;}},
+    {id:"tier6",    label:"Own a Duplex (Lv 6)",       reward:900,  test:function(){return S.highest>=6;}},
+    {id:"tier8",    label:"Own a Condo Tower (Lv 8)",  reward:3000, test:function(){return S.highest>=8;}},
+    {id:"earn25k",  label:"Earn 25K coins in rent & bonuses", reward:2500, test:function(){return S.totalEarned>=25000;}},
+    {id:"mansion",  label:"Build the Mansion (Lv 10)", reward:15000,test:function(){return S.highest>=10;}}
+  ];
+
+  function rentPerSec(){
+    var base = 0;
+    S.cells.forEach(function(t){ if(t) base += TIERS[t].rent; });
+    var mult = Math.pow(2, S.rentLvl) * (Date.now() < S.boostUntil ? 2 : 1);
+    return base * mult;
+  }
+  function buyCost(){ return Math.round(25 * Math.pow(1.16, S.buys)); }
+  function sellValue(tier){ return Math.round(TIERS[tier].rent * 6); }
+  function emptyCells(){ var a=[]; S.cells.forEach(function(t,i){ if(!t)a.push(i); }); return a; }
+
+  /* ---------- DOM refs ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  var boardEl=$("board"), hintEl=$("hint"), toastEl=$("toast"), overlay=$("overlay"), modalBox=$("modalBox");
+  var toastTimer=null;
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+  }
+  function hint(msg){ hintEl.textContent = msg; }
+
+  /* ---------- rendering ---------- */
+  function renderBoard(popIndex){
+    boardEl.style.gridTemplateColumns = "repeat(" + S.gridSize + ",1fr)";
+    boardEl.innerHTML = "";
+    S.cells.forEach(function(tier,i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cell" + (tier ? "" : " empty");
+      b.setAttribute("role","gridcell");
+      if (i === S.selected) b.classList.add("selected");
+      if (S.selected >= 0 && i !== S.selected && tier && tier === S.cells[S.selected] && tier < MAX_TIER) b.classList.add("mergeable");
+      if (i === popIndex) b.classList.add("pop");
+      b.setAttribute("aria-label", tier ? (TIERS[tier].name + ", level " + tier + ", lot " + (i+1)) : ("Empty lot " + (i+1)));
+      if (tier){
+        b.innerHTML = houseSVG(tier) +
+          '<span class="tier-badge">Lv ' + tier + '</span>' +
+          '<span class="rent-badge">' + fmt(TIERS[tier].rent * Math.pow(2,S.rentLvl)) + '/s</span>';
+      }
+      b.addEventListener("click", function(){ onCell(i); });
+      boardEl.appendChild(b);
+    });
+  }
+  function floatText(index, text){
+    var cell = boardEl.children[index];
+    if (!cell) return;
+    var el = document.createElement("span");
+    el.className = "float-txt"; el.textContent = text;
+    cell.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 1050);
+  }
+  function renderHUD(){
+    $("coins").textContent = fmt(S.coins);
+    $("rentRate").textContent = fmt(rentPerSec()) + "/s";
+    $("level").textContent = S.level;
+    var need = S.level * 100;
+    $("xpFill").style.width = Math.min(100, (S.xp % need) / need * 100) + "%";
+    var boostLeft = Math.ceil((S.boostUntil - Date.now())/1000);
+    $("boostPill").classList.toggle("on", boostLeft > 0);
+    if (boostLeft > 0) $("boostSecs").textContent = boostLeft;
+    var cost = buyCost(), empty = emptyCells().length;
+    var buyBtn = $("buyBtn");
+    buyBtn.innerHTML = "Buy a " + TIERS[S.spawnTier].name + "<small>" + fmt(cost) + " coins · " +
+      (empty ? empty + " empty lot" + (empty>1?"s":"") : "board full — merge or sell") + "</small>";
+    buyBtn.disabled = S.coins < cost || empty === 0;
+    $("adCoinsAmt").textContent = fmt(adCoinReward());
+    $("sellBtn").setAttribute("aria-pressed", S.sellMode ? "true" : "false");
+  }
+  function adCoinReward(){ return Math.max(250, Math.round(rentPerSec() * 60)); }
+
+  var UPGRADES = [
+    {id:"builder", title:"Better Builder",
+     desc:function(){ return S.spawnTier>=5 ? "New houses arrive as Townhouses (max)." : "New houses arrive one tier higher: " + TIERS[S.spawnTier+1].name + "."; },
+     cost:function(){ return [0,300,1500,8000,40000][S.spawnTier] || null; },
+     buy:function(){ S.spawnTier++; }},
+    {id:"rent", title:"Rent Manager",
+     desc:function(){ return "All rent ×2. Current multiplier ×" + Math.pow(2,S.rentLvl) + "."; },
+     cost:function(){ return 200 * Math.pow(4, S.rentLvl); },
+     buy:function(){ S.rentLvl++; }},
+    {id:"lot", title:"Bigger Neighborhood",
+     desc:function(){ return S.lotBought ? "5×5 lots unlocked." : "Expand the board from 4×4 to 5×5 lots."; },
+     cost:function(){ return S.lotBought ? null : 2500; },
+     buy:function(){
+       S.lotBought = true;
+       var old = S.cells, oldSize = S.gridSize;
+       S.gridSize = 5; S.cells = [];
+       for (var i=0;i<25;i++) S.cells.push(0);
+       for (var r=0;r<oldSize;r++) for (var c=0;c<oldSize;c++) S.cells[r*5+c] = old[r*oldSize+c];
+       S.selected = -1;
+     }}
+  ];
+  var UP_ICONS = {
+    builder:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20 L20 7 L34 20" fill="none" stroke="#e85d28" stroke-width="4" stroke-linecap="round"/><rect x="12" y="19" width="16" height="13" fill="#f5b921"/></svg>',
+    rent:'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="24" r="10" fill="#f5b921" stroke="#c98a06" stroke-width="2.5"/><circle cx="27" cy="14" r="9" fill="#ffd76a" stroke="#c98a06" stroke-width="2.5"/></svg>',
+    lot:'<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="13" height="13" rx="3" fill="#7ec850"/><rect x="22" y="5" width="13" height="13" rx="3" fill="#95d169"/><rect x="5" y="22" width="13" height="13" rx="3" fill="#95d169"/><rect x="22" y="22" width="13" height="13" rx="3" fill="#7ec850"/></svg>'
+  };
+  function renderUpgrades(){
+    var box = $("upgrades"); box.innerHTML = "";
+    UPGRADES.forEach(function(u){
+      var cost = u.cost();
+      var row = document.createElement("div"); row.className = "upgrade";
+      row.innerHTML = '<div class="ic">' + UP_ICONS[u.id] + '</div>' +
+        '<div class="grow"><b>' + u.title + '</b><span>' + u.desc() + '</span></div>';
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "up-btn";
+      if (cost === null){ btn.textContent = "Maxed"; btn.disabled = true; }
+      else {
+        btn.textContent = fmt(cost) + " coins";
+        btn.disabled = S.coins < cost;
+        btn.addEventListener("click", function(){
+          if (S.coins < cost) return;
+          S.coins -= cost; u.buy();
+          toast(u.title + " upgraded!");
+          renderAll();
+        });
+      }
+      row.appendChild(btn);
+      box.appendChild(row);
+    });
+  }
+  function renderGoals(){
+    var box = $("goals"); box.innerHTML = "";
+    GOALS.forEach(function(g){
+      var done = !!S.goalsDone[g.id];
+      var row = document.createElement("div");
+      row.className = "goal" + (done ? " done" : "");
+      row.innerHTML = '<span class="box">' + (done ? "✓" : "") + '</span><span>' + g.label + '</span>' +
+        '<span class="reward">+' + fmt(g.reward) + '</span>';
+      box.appendChild(row);
+    });
+  }
+  var evoSelected = 1;
+  function renderEvo(){
+    var box = $("evo"); box.innerHTML = "";
+    for (var t=1;t<=MAX_TIER;t++){
+      (function(tier){
+        var owned = S.cells.indexOf(tier) >= 0;
+        var known = tier <= S.highest;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = (owned ? "owned" : "") + (known ? "" : " locked");
+        b.setAttribute("aria-label", TIERS[tier].name + ", level " + tier + (known ? "" : ", not reached yet"));
+        b.innerHTML = houseSVG(tier) + '<span class="nm">' + TIERS[tier].name + '</span><span class="lv">Lv ' + tier + '</span>';
+        b.addEventListener("click", function(){ evoSelected = tier; renderEvo(); });
+        box.appendChild(b);
+      })(t);
+    }
+    var t = TIERS[evoSelected];
+    $("evoDetail").innerHTML = "<b>" + t.name + " (Lv " + evoSelected + ")</b> · rent " + fmt(t.rent) + "/s base · sells for " +
+      fmt(sellValue(evoSelected)) + " coins" +
+      (evoSelected < MAX_TIER ? ' <span>· merge two to get a ' + TIERS[evoSelected+1].name + '</span>' : ' <span>· the top of the ladder</span>');
+  }
+  function renderAll(popIndex){
+    renderBoard(popIndex); renderHUD(); renderUpgrades(); renderGoals(); renderEvo();
+  }
+
+  /* ---------- game actions ---------- */
+  function gainCoins(amount, index){
+    S.coins += amount; S.totalEarned += amount;
+    if (typeof index === "number") floatText(index, "+" + fmt(amount));
+    checkGoals();
+  }
+  function checkGoals(){
+    GOALS.forEach(function(g){
+      if (!S.goalsDone[g.id] && g.test()){
+        S.goalsDone[g.id] = true;
+        S.coins += g.reward; S.totalEarned += g.reward;
+        toast("Goal complete: " + g.label + " · +" + fmt(g.reward) + " coins");
+      }
+    });
+  }
+  function addXP(amount){
+    S.xp += amount;
+    var need = S.level * 100;
+    while (S.xp >= need){ S.xp -= need; S.level++; need = S.level * 100; toast("Developer level " + S.level + "!"); }
+  }
+  function onCell(i){
+    var tier = S.cells[i];
+    if (S.sellMode){
+      if (!tier){ hint("That lot is empty — tap a house to sell it."); return; }
+      var val = sellValue(tier);
+      S.cells[i] = 0; S.selected = -1;
+      gainCoins(val, i);
+      hint("Sold the " + TIERS[tier].name + " for " + fmt(val) + " coins.");
+      renderAll(); return;
+    }
+    if (S.selected === -1){
+      if (!tier){ hint("Empty lot. Buy a house or select one to move it here."); return; }
+      S.selected = i;
+      hint(TIERS[tier].name + " selected. Tap a matching " + TIERS[tier].name + " to merge, an empty lot to move, or Sell mode to cash out.");
+      renderBoard(); return;
+    }
+    if (S.selected === i){ S.selected = -1; hint("Deselected."); renderBoard(); return; }
+    var from = S.selected, fromTier = S.cells[from];
+    if (!tier){
+      S.cells[i] = fromTier; S.cells[from] = 0; S.selected = -1;
+      hint("Moved the " + TIERS[fromTier].name + ".");
+      renderAll(i); return;
+    }
+    if (tier === fromTier){
+      if (tier >= MAX_TIER){
+        S.cells[from] = 0; S.selected = -1; S.merges++;
+        gainCoins(20000, i); addXP(200);
+        hint("Two Mansions merged into a golden estate — +20,000 coins!");
+        renderAll(i); return;
+      }
+      var newTier = tier + 1;
+      S.cells[i] = newTier; S.cells[from] = 0; S.selected = -1; S.merges++;
+      var bonus = newTier * newTier * 10;
+      var isNewBest = newTier > S.highest;
+      if (isNewBest) S.highest = newTier;
+      gainCoins(bonus, i); addXP(newTier * 8);
+      hint("Merged into a " + TIERS[newTier].name + "! +" + fmt(bonus) + " coin bonus, rent now " + fmt(rentPerSec()) + "/s.");
+      renderAll(i);
+      if (newTier === MAX_TIER && !S.mansionCelebrated){
+        S.mansionCelebrated = true;
+        showMansionModal();
+      } else if (isNewBest){
+        toast("New best property: " + TIERS[newTier].name + " (Lv " + newTier + ")");
+      }
+      return;
+    }
+    /* different tier: switch selection */
+    S.selected = i;
+    hint(TIERS[tier].name + " selected. It merges with another " + TIERS[tier].name + ".");
+    renderBoard();
+  }
+
+  $("buyBtn").addEventListener("click", function(){
+    var cost = buyCost(), empty = emptyCells();
+    if (!empty.length){ hint("Board is full — merge two matching houses or sell one."); return; }
+    if (S.coins < cost){ hint("Not enough coins yet — rent is coming in, or watch a rewarded ad for a coin drop."); return; }
+    S.coins -= cost; S.buys++;
+    var idx = empty[Math.floor(Math.random() * empty.length)];
+    S.cells[idx] = S.spawnTier;
+    hint("A new " + TIERS[S.spawnTier].name + " moved in.");
+    renderAll(idx);
+  });
+  $("sellBtn").addEventListener("click", function(){
+    S.sellMode = !S.sellMode; S.selected = -1;
+    hint(S.sellMode ? "Sell mode on — tap a house to sell it for coins." : "Sell mode off.");
+    renderAll();
+  });
+  $("resetBtn").addEventListener("click", function(){
+    showModal(
+      "<h2>Restart the neighborhood?</h2><p>Your houses, coins and upgrades reset to a fresh start.</p>" +
+      '<div class="row"><button class="primary" id="mYes" type="button">Restart</button>' +
+      '<button class="ghost-btn" id="mNo" type="button">Keep playing</button></div>'
+    );
+    $("mYes").addEventListener("click", function(){ closeModal(); resetGame(); toast("Fresh neighborhood started."); });
+    $("mNo").addEventListener("click", closeModal);
+  });
+
+  /* ---------- modal ---------- */
+  function showModal(html){ modalBox.innerHTML = html; overlay.classList.add("open"); }
+  function closeModal(){ overlay.classList.remove("open"); modalBox.innerHTML = ""; }
+  overlay.addEventListener("click", function(e){ if (e.target === overlay && !adPlaying) closeModal(); });
+
+  function showMansionModal(){
+    showModal(
+      '<div class="big-house">' + houseSVG(10) + "</div>" +
+      "<h2>You built the Mansion!</h2>" +
+      "<p>Top of the property ladder. It pays " + fmt(TIERS[10].rent) + " coins a second in rent. " +
+      "Keep merging toward a second mansion, or restart and beat your run. " +
+      "In the app version, this celebration screen is where a capped interstitial ad sits — a natural break that never interrupts merging.</p>" +
+      '<div class="row"><button class="primary" id="mKeep" type="button">Keep building</button></div>'
+    );
+    $("mKeep").addEventListener("click", closeModal);
+  }
+
+  /* ---------- rewarded ad placements (demo simulation) ---------- */
+  var adPlaying = false;
+  function playRewardedAd(title, rewardLabel, onReward){
+    if (adPlaying) return;
+    adPlaying = true;
+    showModal(
+      '<div class="ad-creative"><span class="ad-tag">Rewarded ad placement</span>' +
+      "<h3>" + title + "</h3>" +
+      "<p>Demo slot — in the shipped app this plays an AdMob rewarded video here. Reward: <b>" + rewardLabel + "</b></p></div>" +
+      '<div class="ad-progress"><i id="adBar"></i></div>' +
+      '<div class="row"><button class="primary" id="adClaim" type="button" disabled>Reward in 3s…</button></div>'
+    );
+    var bar = $("adBar"), claim = $("adClaim"), start = Date.now(), dur = 3000;
+    var iv = setInterval(function(){
+      var p = Math.min(1, (Date.now() - start) / dur);
+      bar.style.width = (p * 100) + "%";
+      var left = Math.ceil((dur - (Date.now() - start)) / 1000);
+      claim.textContent = p >= 1 ? "Claim " + rewardLabel : "Reward in " + left + "s…";
+      if (p >= 1){ clearInterval(iv); claim.disabled = false; }
+    }, 100);
+    claim.addEventListener("click", function(){
+      adPlaying = false; closeModal(); onReward(); renderAll();
+    });
+  }
+  $("adCoinsBtn").addEventListener("click", function(){
+    var amt = adCoinReward();
+    playRewardedAd("Your ad here", "+" + fmt(amt) + " coins", function(){
+      gainCoins(amt); toast("Rewarded ad complete: +" + fmt(amt) + " coins");
+      hint("Coin drop claimed. Buy houses and merge your way up.");
+    });
+  });
+  $("adBoostBtn").addEventListener("click", function(){
+    playRewardedAd("Your ad here", "2× rent for 60s", function(){
+      S.boostUntil = Date.now() + 60000;
+      toast("Rent doubled for 60 seconds!");
+    });
+  });
+  $("adHouseBtn").addEventListener("click", function(){
+    if (!emptyCells().length){ toast("Board is full — merge or sell a house first."); return; }
+    var tier = Math.min(MAX_TIER, S.spawnTier + 1);
+    playRewardedAd("Your ad here", "a free " + TIERS[tier].name, function(){
+      var empty = emptyCells();
+      if (!empty.length){ toast("No empty lot for the delivery."); return; }
+      var idx = empty[Math.floor(Math.random() * empty.length)];
+      S.cells[idx] = tier;
+      if (tier > S.highest) S.highest = tier;
+      toast("Free " + TIERS[tier].name + " delivered!");
+      renderAll(idx);
+    });
+  });
+
+  /* ---------- remove ads IAP placement ---------- */
+  $("removeAdsBtn").addEventListener("click", function(){
+    if (S.adFreePreview){
+      showModal(
+        "<h2>Ad-free preview is on</h2>" +
+        "<p>Banner and rewarded slots are hidden, the way the game looks after the $2.99 Remove Ads purchase. " +
+        "In the shipped app this is a non-consumable in-app purchase, restored free on reinstall. " +
+        "Rewarded ads usually stay available by choice even after purchase — they are opt-in, so they don't annoy.</p>" +
+        '<div class="row"><button class="primary" id="mShowAds" type="button">Show ad placements again</button>' +
+        '<button class="ghost-btn" id="mClose" type="button">Close</button></div>'
+      );
+      $("mShowAds").addEventListener("click", function(){
+        S.adFreePreview = false; document.body.classList.remove("adfree"); closeModal();
+      });
+      $("mClose").addEventListener("click", closeModal);
+      return;
+    }
+    showModal(
+      "<h2>Remove Ads — $2.99</h2>" +
+      "<p>In-app purchase placement. In the App Store / Google Play build this button opens the store payment sheet; " +
+      "on the web version it would be a checkout link or simply absent. One purchase removes the banner and interstitials forever.</p>" +
+      '<div class="row"><button class="primary" id="mPreview" type="button">Preview ad-free layout</button>' +
+      '<button class="ghost-btn" id="mClose" type="button">Not now</button></div>'
+    );
+    $("mPreview").addEventListener("click", function(){
+      S.adFreePreview = true; document.body.classList.add("adfree"); closeModal();
+      toast("Ad-free preview on — tap Remove Ads again to undo.");
+    });
+    $("mClose").addEventListener("click", closeModal);
+  });
+
+  /* ---------- rent tick ---------- */
+  setInterval(function(){
+    var r = rentPerSec();
+    if (r > 0){ S.coins += r; S.totalEarned += r; checkGoals(); }
+    renderHUD(); renderUpgrades(); renderGoals();
+  }, 1000);
+
+  resetGame();
+})();
+</script>
+</body>
+</html>

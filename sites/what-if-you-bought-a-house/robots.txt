@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://what-if-you-bought-a-house.pages.dev/sitemap.xml

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://daily-city-guess-game.pages.dev/sitemap.xml

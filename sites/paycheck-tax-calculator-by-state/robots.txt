@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://paycheck-tax-calculator-by-state.pages.dev/sitemap.xml

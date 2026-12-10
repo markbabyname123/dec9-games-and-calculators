@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>Daily Trivia Game</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Libre+Franklin:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#e9eef6; --surface:#ffffff; --surface2:#f2f5fa; --ink:#101a2e; --muted:#5b6b84;
+  --line:#d5deeb; --navy:#0e1b33; --navy2:#16294d; --amber:#f2a007; --amber-ink:#7a4d00;
+  --teal:#0d7a6f; --teal-bg:#e0f2ef; --coral:#d63a4e; --coral-bg:#fde8eb;
+  --violet:#6d4fc2; --violet-bg:#ece7fb; --gold-bg:#fdf0d3;
+  --good:#12805c; --good-bg:#dcf3e8; --bad:#c62f45; --bad-bg:#fde4e8;
+  --shadow:0 18px 44px rgba(14,27,51,.13); --radius:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1120; --surface:#131e33; --surface2:#0f1930; --ink:#edf2fb; --muted:#9fb0c9;
+    --line:#27395c; --navy:#0a1526; --navy2:#12233f; --amber:#f5b02e; --amber-ink:#ffd27a;
+    --teal:#2fc4b2; --teal-bg:#0d2f2c; --coral:#ff7a8c; --coral-bg:#3a1620;
+    --violet:#b39df5; --violet-bg:#271d47; --gold-bg:#3a2c08;
+    --good:#3fd598; --good-bg:#0d3325; --bad:#ff8095; --bad-bg:#3d1620;
+    --shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font:inherit;cursor:pointer;min-height:44px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+h1,h2,h3{font-family:"Bricolage Grotesque","Libre Franklin",sans-serif;line-height:1.08;margin:0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* ---------- stat strip ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:center}
+.stat b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.35rem;line-height:1.15}
+.stat span{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat .flame{color:var(--amber)}
+
+/* ---------- hero / daily ---------- */
+.hero{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 70%);
+  color:#f2f6ff;border-radius:26px;padding:30px 28px;box-shadow:var(--shadow);
+  display:grid;grid-template-columns:1.5fr 1fr;gap:26px;align-items:center;position:relative;overflow:hidden;
+}
+.hero::after{content:"?";position:absolute;right:-18px;top:-64px;font-family:"Bricolage Grotesque",sans-serif;
+  font-weight:800;font-size:280px;color:rgba(255,255,255,.055);line-height:1;pointer-events:none}
+.hero .date{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:#f5b02e;font-weight:600;letter-spacing:.04em}
+.hero h1{font-size:clamp(1.9rem,5vw,2.9rem);font-weight:800;margin:8px 0 10px}
+.hero p{margin:0;color:#c3d2ea;max-width:52ch}
+.mix{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 13px;
+  font-size:.82rem;font-weight:700;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);color:#eef3ff}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.fin{background:#2fc4b2}.dot.re{background:#f5b02e}.dot.gen{background:#b39df5}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:14px;
+  padding:14px 26px;font-weight:800;font-size:1.02rem;text-decoration:none;transition:transform .12s ease,filter .12s ease;
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--amber);color:#221600}
+.btn-ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.hero-side{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:18px;position:relative;z-index:1}
+.hero-side h2{font-size:1rem;margin-bottom:12px}
+.hero-side ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:.92rem;color:#d7e2f4}
+.hero-side li{display:flex;gap:10px;align-items:flex-start}
+.hero-side li b{color:#fff}
+.hero-side svg{flex:none;margin-top:2px}
+.countdown{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16);font-size:.86rem;color:#c3d2ea}
+.countdown b{color:#f5b02e;font-family:"IBM Plex Mono",monospace}
+.session-note{font-size:.82rem;color:var(--muted);margin:12px 2px 0}
+
+/* ---------- mode tiles ---------- */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:34px 0 14px;flex-wrap:wrap}
+.section-head h2{font-size:1.5rem;font-weight:800}
+.section-head p{margin:0;color:var(--muted);font-size:.92rem}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mode{
+  text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 18px;color:var(--ink);display:flex;flex-direction:column;gap:8px;min-height:168px;
+  transition:transform .12s ease,border-color .12s ease;
+}
+.mode:hover{transform:translateY(-3px);border-color:var(--muted)}
+.mode .icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.mode h3{font-size:1.18rem;font-weight:800}
+.mode p{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.mode .meta{font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600}
+.mode.fin .icon{background:var(--teal-bg);color:var(--teal)} .mode.fin .meta{color:var(--teal)}
+.mode.re .icon{background:var(--gold-bg);color:var(--amber-ink)} .mode.re .meta{color:var(--amber-ink)}
+.mode.gen .icon{background:var(--violet-bg);color:var(--violet)} .mode.gen .meta{color:var(--violet)}
+.mode.blitz .icon{background:var(--coral-bg);color:var(--coral)} .mode.blitz .meta{color:var(--coral)}
+
+/* ---------- ad slot ---------- */
+.adslot{
+  margin:30px 0 0;border:2px dashed var(--line);border-radius:16px;background:var(--surface2);
+  min-height:104px;display:grid;place-items:center;text-align:center;padding:18px;color:var(--muted);
+}
+.adslot b{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.adslot span{font-size:.86rem}
+
+/* ---------- quiz ---------- */
+.hidden{display:none!important}
+.quiz-card{background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:26px}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.qcount{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.9rem;color:var(--muted)}
+.scorebox{display:flex;gap:16px;font-weight:800}
+.scorebox .lbl{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;font-weight:700}
+.scorebox .val{font-family:"Bricolage Grotesque",sans-serif;font-size:1.25rem;line-height:1.1}
+.cat-pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 13px;font-size:.8rem;font-weight:800}
+.cat-pill.fin{background:var(--teal-bg);color:var(--teal)}
+.cat-pill.re{background:var(--gold-bg);color:var(--amber-ink)}
+.cat-pill.gen{background:var(--violet-bg);color:var(--violet)}
+.progress{height:10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
+.progress i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .35s ease}
+.timer-row{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.timer-bar{flex:1;height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.timer-bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.timer-bar i.low{background:var(--bad)}
+.timer-num{font-family:"IBM Plex Mono",monospace;font-weight:600;min-width:3.2ch;text-align:right}
+.question{font-size:clamp(1.35rem,3.6vw,1.8rem);font-weight:800;margin-bottom:22px;max-width:34ch}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer{
+  display:flex;align-items:center;gap:13px;text-align:left;background:var(--surface2);
+  border:2px solid var(--line);border-radius:16px;padding:16px;color:var(--ink);
+  font-weight:600;font-size:1rem;min-height:64px;transition:border-color .12s ease,background .12s ease;
+}
+.answer:hover:not([disabled]){border-color:var(--amber)}
+.answer .letter{
+  flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--line);font-family:"IBM Plex Mono",monospace;font-weight:600;
+}
+.answer.correct{background:var(--good-bg);border-color:var(--good)}
+.answer.correct .letter{background:var(--good);color:#fff;border-color:var(--good)}
+.answer.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.answer.wrong .letter{background:var(--bad);color:#fff;border-color:var(--bad)}
+.answer.eliminated{opacity:.32}
+.answer[disabled]{cursor:default}
+.feedback{margin-top:18px;border-radius:16px;padding:16px 18px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--good-bg)}
+.feedback.bad{background:var(--bad-bg)}
+.feedback h3{font-size:1.08rem;margin-bottom:4px}
+.feedback p{margin:0;font-size:.95rem}
+.feedback .src{margin-top:8px;font-size:.8rem;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+.quiz-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.lifeline{
+  background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:12px;
+  padding:10px 16px;font-weight:700;display:inline-flex;gap:8px;align-items:center;
+}
+.lifeline[disabled]{opacity:.4;cursor:not-allowed}
+.quiz-actions .spacer{flex:1}
+.quit{background:none;border:0;color:var(--muted);font-weight:700;padding:10px 6px;text-decoration:underline}
+
+/* ---------- results ---------- */
+.results-card{background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:28px}
+.results-head{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.ring-wrap{position:relative;width:148px;height:148px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring-center b{font-family:"Bricolage Grotesque",sans-serif;font-size:2rem;line-height:1}
+.ring-center span{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.results-head h2{font-size:clamp(1.6rem,4.5vw,2.3rem);font-weight:800;margin-bottom:6px}
+.results-head p{margin:0;color:var(--muted)}
+.pattern{font-size:1.35rem;letter-spacing:.18em;margin-top:12px}
+.result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0}
+.breakdown{display:grid;gap:12px;margin-bottom:8px}
+.bd-row{display:grid;grid-template-columns:130px 1fr 64px;gap:12px;align-items:center;font-size:.92rem;font-weight:600}
+.bd-bar{height:12px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.bd-bar i{display:block;height:100%;border-radius:99px}
+.bd-bar i.fin{background:var(--teal)} .bd-bar i.re{background:var(--amber)} .bd-bar i.gen{background:var(--violet)}
+.share-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;margin-top:26px;align-items:start}
+.share-grid img{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+.share-actions{display:flex;flex-direction:column;gap:10px}
+.share-actions .btn{width:100%}
+.copy-note{font-size:.86rem;color:var(--muted);min-height:1.3em;margin:0}
+
+/* ---------- owner blueprint ---------- */
+details.owner{margin-top:34px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px 22px}
+details.owner summary{cursor:pointer;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.12rem;padding:16px 0;min-height:44px}
+.owner-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:4px 0 22px}
+.owner-grid h3{font-size:.98rem;margin-bottom:8px}
+.owner-grid p,.owner-grid li{font-size:.9rem;color:var(--muted)}
+.owner-grid p{margin:0 0 8px}
+.owner-grid ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.owner-grid b{color:var(--ink)}
+footer{margin-top:28px;color:var(--muted);font-size:.84rem;text-align:center}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding:24px 20px}
+  .modes{grid-template-columns:1fr 1fr}
+  .owner-grid{grid-template-columns:1fr}
+  .share-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:14px 12px 48px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .modes{grid-template-columns:1fr}
+  .mode{min-height:0}
+  .answers{grid-template-columns:1fr}
+  .quiz-card,.results-card{padding:20px 16px}
+  .results-head{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .result-stats{grid-template-columns:repeat(2,1fr)}
+  .bd-row{grid-template-columns:104px 1fr 56px}
+  .hero .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<!-- ============ HOME ============ -->
+<section id="view-home">
+<div aria-label="Your session stats" class="stats">
+<div class="stat"><b id="stat-streak"><span aria-hidden="true" class="flame">▲</span> 0</b><span>Current streak</span></div>
+<div class="stat"><b id="stat-best-streak">0</b><span>Best streak</span></div>
+<div class="stat"><b id="stat-played">0</b><span>Rounds played</span></div>
+<div class="stat"><b id="stat-accuracy">—</b><span>Accuracy</span></div>
+</div>
+<div class="hero">
+<div>
+<div class="date" id="daily-date">Today</div>
+<h1>Today’s 10-question challenge</h1>
+<p>Four finance, three real-estate and three general questions — the same set for everyone today, a fresh set tomorrow. Twenty seconds each. How long can you keep the streak alive?</p>
+<div aria-label="Question mix" class="mix">
+<span class="chip"><span class="dot fin"></span>Finance ×4</span>
+<span class="chip"><span class="dot re"></span>Real estate ×3</span>
+<span class="chip"><span class="dot gen"></span>General ×3</span>
+</div>
+<button class="btn btn-primary" id="btn-daily" type="button">Play today’s challenge</button>
+</div>
+<div class="hero-side">
+<h2>How scoring works</h2>
+<ul>
+<li><svg fill="none" height="18" stroke="#f5b02e" stroke-linecap="round" stroke-width="2.4" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg><span><b>100 points</b> per correct answer, plus up to <b>50 speed bonus</b> for answering fast.</span></li>
+<li><svg fill="none" height="18" stroke="#f5b02e" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24" width="18"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"></path></svg><span><b>Streak bonus:</b> +10 per consecutive correct answer, up to +50.</span></li>
+<li><svg fill="none" height="18" stroke="#f5b02e" stroke-linecap="round" stroke-width="2.4" viewbox="0 0 24 24" width="18"><path d="M4 12h16M12 4v16"></path></svg><span><b>Two lifelines</b> per round: 50/50 and Skip.</span></li>
+</ul>
+<div class="countdown">New challenge in <b id="countdown">--:--:--</b></div>
+</div>
+</div>
+<p class="session-note">Streaks and stats track this session in the web version. The daily set is seeded by date, so everyone gets the same questions today.</p>
+<div class="section-head">
+<h2>Practice rounds</h2>
+<p>90-question bank · unlimited replays</p>
+</div>
+<div class="modes">
+<button class="mode fin" data-mode="fin" type="button">
+<span class="icon"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="24"><path d="M3 20h18"></path><path d="M6 20v-6M11 20V9M16 20v-9M21 20V5"></path></svg></span>
+<h3>Finance</h3>
+<p>Markets, investing, banking and the money concepts behind the headlines.</p>
+<span class="meta">10 QUESTIONS · 20s EACH</span>
+</button>
+<button class="mode re" data-mode="re" type="button">
+<span class="icon"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="24"><path d="M3 11 12 3l9 8"></path><path d="M5.5 9.5V21h13V9.5"></path><path d="M10 21v-6h4v6"></path></svg></span>
+<h3>Real estate</h3>
+<p>Mortgages, cap rates, closing costs and landlord math.</p>
+<span class="meta">10 QUESTIONS · 20s EACH</span>
+</button>
+<button class="mode gen" data-mode="gen" type="button">
+<span class="icon"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"></path></svg></span>
+<h3>General</h3>
+<p>Geography, science, history and the classics everyone should know.</p>
+<span class="meta">10 QUESTIONS · 20s EACH</span>
+</button>
+<button class="mode blitz" data-mode="blitz" type="button">
+<span class="icon"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"></path></svg></span>
+<h3>Mixed Blitz</h3>
+<p>All three categories, faster clock. For streaks under pressure.</p>
+<span class="meta">15 QUESTIONS · 10s EACH</span>
+</button>
+</div>
+<div aria-label="Advertisement slot" class="adslot" data-hidden-ad="1" hidden="" style="display:none!important">
+<div><b>Advertisement</b><span>Responsive ad slot — AdSense on web, AdMob banner in the app wrap</span></div>
+</div>
+<div aria-hidden="true" hidden=""></div>
+</section>
+<!-- ============ QUIZ ============ -->
+<section aria-label="Quiz" class="hidden" id="view-quiz">
+<div class="quiz-card">
+<div class="quiz-top">
+<span class="qcount" id="q-count">Question 1 of 10</span>
+<span class="cat-pill fin" id="q-cat">Finance</span>
+<div class="scorebox">
+<span><span class="lbl">Score</span><span class="val" id="q-score">0</span></span>
+<span><span class="lbl">Streak</span><span class="val" id="q-streak">0</span></span>
+</div>
+</div>
+<div aria-hidden="true" class="progress"><i id="q-progress" style="width:0%"></i></div>
+<div class="timer-row">
+<div aria-hidden="true" class="timer-bar"><i id="q-timerbar" style="width:100%"></i></div>
+<span class="timer-num" id="q-timernum">20s</span>
+</div>
+<h2 class="question" id="q-text"></h2>
+<div class="answers" id="q-answers"></div>
+<div aria-live="polite" class="feedback" id="q-feedback">
+<h3 id="fb-title"></h3>
+<p id="fb-text"></p>
+<p class="src" id="fb-src"></p>
+</div>
+<div class="quiz-actions">
+<button class="lifeline" id="btn-fifty" type="button">50/50</button>
+<button class="lifeline" id="btn-skip" type="button">Skip</button>
+<span class="spacer"></span>
+<button class="quit" id="btn-quit" type="button">Quit round</button>
+<button class="btn btn-primary hidden" id="btn-next" type="button">Next question</button>
+</div>
+</div>
+</section>
+<!-- ============ RESULTS ============ -->
+<section aria-label="Results" class="hidden" data-hidden-ad="1" hidden="" id="view-results" style="display:none!important">
+<div class="results-card">
+<div class="results-head">
+<div aria-hidden="true" class="ring-wrap">
+<svg height="148" viewbox="0 0 148 148" width="148">
+<circle cx="74" cy="74" fill="none" r="64" stroke="var(--surface2)" stroke-width="14"></circle>
+<circle cx="74" cy="74" fill="none" id="ring-arc" r="64" stroke="var(--amber)" stroke-dasharray="402.1" stroke-dashoffset="402.1" stroke-linecap="round" stroke-width="14"></circle>
+</svg>
+<div class="ring-center"><b id="res-pct">0%</b><span>correct</span></div>
+</div>
+<div>
+<h2 id="res-title">Round complete</h2>
+<p id="res-sub"></p>
+<div aria-hidden="true" class="pattern" id="res-pattern"></div>
+</div>
+</div>
+<div class="result-stats">
+<div class="stat"><b id="res-score">0</b><span>Score</span></div>
+<div class="stat"><b id="res-correct">0/10</b><span>Correct</span></div>
+<div class="stat"><b id="res-streak">0</b><span>Best streak</span></div>
+<div class="stat"><b id="res-avg">—</b><span>Avg answer time</span></div>
+</div>
+<div aria-label="Score by category" class="breakdown" id="res-breakdown"></div>
+<div class="share-grid">
+<img alt="Your shareable result card" id="share-img"/>
+<div class="share-actions">
+<button class="btn btn-primary" id="btn-download" type="button">Download result card</button>
+<button class="btn btn-ghost" id="btn-copy" type="button">Copy result text</button>
+<p aria-live="polite" class="copy-note" id="copy-note"></p>
+<button class="btn btn-ghost" id="btn-again" type="button">Play again</button>
+<button class="btn btn-ghost" id="btn-home" type="button">Back to home</button>
+</div>
+</div>
+</div>
+<div aria-label="Advertisement slot" class="adslot">
+<div><b>Advertisement</b><span>Between-rounds slot — rewarded-ad placement in the app wrap</span></div>
+</div>
+</section>
+<footer>Data questions cite their source on each answer. Government data is public domain; Zillow figures keep attribution.</footer>
+</main>
+<script>
+"use strict";
+/* Question bank: [question, correct, wrong1, wrong2, wrong3, explanation, source?] */
+var BANK = {
+fin: [
+["What does APR stand for?","Annual Percentage Rate","Annual Principal Ratio","Adjusted Payment Rate","Annual Profit Return","APR expresses the yearly cost of borrowing, including interest and certain fees."],
+["Diversification mainly helps reduce which kind of risk?","Company-specific risk","All market risk","Inflation risk","Interest-rate risk","Spreading holdings dilutes the damage from any one company, but not a whole-market fall."],
+["When market interest rates rise, existing bond prices generally…","Fall","Rise","Stay exactly the same","Double","Older bonds paying lower rates become less attractive, so their prices drop."],
+["A stock's P/E ratio is its price divided by…","Earnings per share","Revenue per share","Book value","Annual dividend","P/E shows how much investors pay for each dollar of earnings."],
+["Using the Rule of 72, money earning 8% a year doubles in about…","9 years","6 years","12 years","18 years","72 ÷ 8 = 9. The Rule of 72 estimates doubling time for compound growth."],
+["A common emergency-fund guideline is to save…","3–6 months of expenses","1 week of expenses","2 years of income","Exactly $1,000","Three to six months of essential expenses is the standard starting target."],
+["An index fund is designed to…","Track a market index","Beat the market every year","Hold only one stock","Guarantee a return","Index funds mirror an index like the S&P 500 rather than picking winners."],
+["Inflation primarily reduces your money's…","Purchasing power","Face value","Number of coins","Bank balance","Prices rise, so each dollar buys less even though the number stays the same."],
+["With a Roth IRA, qualified withdrawals in retirement are…","Tax-free","Taxed twice","Taxed at 50%","Only allowed before age 50","Roth contributions are after-tax, so qualified withdrawals come out tax-free."],
+["A company's market capitalization equals…","Share price × shares outstanding","Revenue × profit margin","Assets minus debt","Share price × annual sales","Market cap is the total market value of all outstanding shares."],
+["Dividend yield equals annual dividends divided by…","Share price","Earnings per share","Book value","Market cap","Yield shows the cash dividend as a percentage of the price you pay."],
+["A bull market is commonly defined as a rise of at least…","20% from a recent low","5% in one day","50% in a month","10% from a recent high","The conventional threshold is a 20% rise from the low; a 20% fall is a bear market."],
+["The Federal Reserve mainly steers the economy by setting…","A target for short-term interest rates","Stock prices","Corporate tax rates","Mortgage approvals","The Fed targets the federal funds rate to influence borrowing costs economy-wide."],
+["Standard FDIC insurance covers deposits up to…","$250,000 per depositor, per bank, per ownership category","$10,000 per account","$1 million per person","Unlimited amounts","The standard limit is $250,000, applied per ownership category at each insured bank.","Source: FDIC (public domain)"],
+["Dollar-cost averaging means…","Investing a fixed amount on a regular schedule","Buying only when prices fall","Selling at the average price","Borrowing to invest","Investing steadily buys more shares when prices are low and fewer when high."],
+["ETF stands for…","Exchange-traded fund","Electronic transfer fee","Equity trust fund","Exchange tax form","ETFs are funds that trade on an exchange throughout the day like a stock."],
+["In investing, liquidity describes…","How easily an asset converts to cash","How much water a company uses","A company's debt level","The dividend payout rate","Cash is perfectly liquid; real estate is famously illiquid."],
+["US Treasury bills mature in…","One year or less","Exactly 10 years","30 years","Never","T-bills are short-term IOUs maturing in a year or less; T-bonds run up to 30 years.","Source: TreasuryDirect (public domain)"],
+["In a 2-for-1 stock split, each shareholder ends up with…","Twice the shares at about half the price","Half the shares at twice the price","The same shares, double the value","Cash instead of shares","A split slices the same pie into more pieces — total value is unchanged."],
+["Net worth equals…","Assets minus liabilities","Income minus taxes","Savings plus salary","Assets plus liabilities","What you own minus what you owe."],
+["The S&P 500 tracks roughly 500…","Large US companies","Small startups","Government bonds","International currencies","It is a benchmark of about 500 leading large-cap US companies."],
+["An inverted yield curve is when…","Short-term rates exceed long-term rates","All rates are equal","Bond prices hit zero","Dividends exceed earnings","Inversions have historically preceded recessions, which is why markets watch them."],
+["A fund's expense ratio is…","Its annual fee as a percentage of assets","Its trading volume","Its tax rate","Its dividend yield","A 0.10% expense ratio costs $10 a year per $10,000 invested."],
+["A stock's beta measures its volatility relative to…","The overall market","Its own dividend","Inflation","The price of gold","Beta above 1 means the stock tends to swing more than the market."],
+["Short selling involves…","Borrowing shares, selling them, hoping to buy back cheaper","Selling shares you own quickly","Buying shares for one day","Selling bonds before maturity","Short sellers profit if the price falls — and face unlimited loss if it rises."],
+["A capital gain is…","Sale price minus purchase price (basis)","Any dividend received","Interest from a savings account","A company's yearly profit","Gains are generally taxed only when you sell."],
+["Compound interest differs from simple interest because it earns interest on…","Prior interest as well as principal","Principal only","Fees only","Taxes paid","Earning interest on interest is what makes compounding accelerate over time."],
+["Credit utilization is the share of your available credit that you…","Currently owe","Earned last year","Pay in fees","Can borrow next year","Keeping utilization low is one factor in credit scores."],
+["Which of these is generally considered the safest US investment?","US Treasury securities","Small-cap stocks","Cryptocurrency","Corporate junk bonds","Treasuries are backed by the full faith and credit of the US government."],
+["If a stock rises from $50 to $75, the percentage gain is…","50%","25%","75%","33%","($75 − $50) ÷ $50 = 50%."]
+],
+re: [
+["Loan-to-value (LTV) is the loan amount divided by…","The property's value","The borrower's income","The down payment","The annual rent","An 80% LTV on a $400,000 home means a $320,000 loan."],
+["Private mortgage insurance (PMI) is usually required on a conventional loan when the down payment is under…","20%","5%","50%","It is always required","PMI protects the lender and typically drops off once you reach 20% equity."],
+["Cap rate equals net operating income divided by…","Property value","Loan balance","Gross rent","Purchase taxes","A property earning $12,000 NOI valued at $200,000 has a 6% cap rate."],
+["Cash-on-cash return compares annual cash flow to…","Cash actually invested","Total property value","The mortgage balance","Gross rental income","It measures the return on the dollars you personally put in."],
+["Amortization is…","Paying off a loan through scheduled installments","A property tax exemption","Rent increasing yearly","Splitting a lot into parcels","Each payment covers interest plus some principal until the balance hits zero."],
+["Earnest money is…","A good-faith deposit from the buyer","The agent's commission","A loan origination fee","The seller's profit","It shows the seller the buyer is serious and usually applies to the purchase."],
+["Title insurance protects against…","Defects or claims in the property's ownership history","Fire damage","Falling home prices","Tenant non-payment","It covers problems like liens or ownership disputes from before you bought."],
+["The 1% rule screens rental deals where monthly rent is about…","1% of the purchase price","1% of annual income","1% above the mortgage","1% of the down payment","A rough filter only — real underwriting still needs full expenses."],
+["One mortgage 'point' costs…","1% of the loan amount","$100 flat","1% of the home price","One month's payment","Points are prepaid interest paid upfront to buy down the rate."],
+["FHA loans are insured by the…","Federal Housing Administration","Federal Reserve","FDIC","Department of Agriculture","FHA insurance lets lenders offer low-down-payment loans to more buyers.","Source: HUD (public domain)"],
+["A conforming loan is one that…","Meets Fannie Mae / Freddie Mac limits and guidelines","Has no down payment","Is only for first-time buyers","Carries a fixed rate forever","Loans above the limit are called jumbo loans."],
+["For US tax purposes, residential rental property is depreciated over…","27.5 years","5 years","50 years","It cannot be depreciated","Straight-line over 27.5 years for residential rentals (land excluded).","Source: IRS (public domain)"],
+["A 1031 exchange lets an investor…","Defer capital-gains tax by swapping into like-kind property","Avoid property taxes forever","Sell without a deed","Convert rent to dividends","The tax is deferred, not erased, and strict deadlines apply.","Source: IRS (public domain)"],
+["Debt-service coverage ratio (DSCR) is NOI divided by…","Annual loan payments","Property value","Gross income","Operating expenses","Lenders often want DSCR of 1.20× or higher on investment property."],
+["Zoning laws primarily regulate…","How land can be used","Mortgage rates","Rent amounts nationwide","Agent commissions","Zoning separates residential, commercial and industrial uses."],
+["An easement gives someone the right to…","Use another's land for a specific purpose","Own the land outright","Skip property taxes","Build without permits","Utility and driveway easements are the most common examples."],
+["Your home equity equals…","Home value minus mortgage balance","Down payment only","Sale price minus closing costs","Annual appreciation","Equity grows as you pay down principal and as value rises."],
+["Net operating income (NOI) excludes which of these?","Mortgage payments","Property taxes","Insurance","Maintenance","NOI is income minus operating expenses — debt service comes after."],
+["Gross rent multiplier is property price divided by…","Annual gross rent","Monthly expenses","Net income","Loan amount","Lower GRM generally means rent is high relative to price."],
+["In October 2026, the typical US home value (Zillow ZHVI) was about…","$364,000","$214,000","$514,000","$864,000","Zillow put the US typical home at $364,288 in October 2026.","Source: Zillow ZHVI, Oct 2026 (attribution: Zillow)"],
+["In October 2026, the typical US rent (Zillow ZORI) was about…","$1,913 a month","$913 a month","$2,913 a month","$3,413 a month","Typical rent of $1,913 on a $364,288 home is a 0.53% rent-to-price ratio.","Source: Zillow ZORI, Oct 2026 (attribution: Zillow)"],
+["The 2027 conforming loan limit baseline announced by the FHFA is…","$855,400","$555,400","$1,055,400","$355,400","The baseline rose to $855,400 for 2027, with higher limits in expensive counties.","Source: FHFA (public domain)"],
+["Section 8 Housing Choice Vouchers are administered locally by…","Public housing authorities","The Federal Reserve","Private banks","State legislatures","HUD funds the program; local housing authorities run it and set payment standards.","Source: HUD (public domain)"],
+["Fair Market Rents used in housing programs are published by…","HUD","Zillow","The Census Bureau","Local realtors","HUD publishes Fair Market Rents annually for areas across the US.","Source: HUD (public domain)"],
+["Property tax is generally calculated as…","Assessed value × tax rate","Home value × mortgage rate","Rent × 12","Sale price minus basis","Rates are often quoted in mills — $1 per $1,000 of assessed value."],
+["An escrow account in a mortgage typically holds money for…","Property taxes and insurance","Furniture","Home repairs","Agent commissions","The lender collects monthly and pays tax and insurance bills when due."],
+["A contingency in a purchase contract is…","A condition that must be met for the sale to proceed","A penalty fee","A type of loan","The closing date","Inspection, appraisal and financing contingencies are the usual three."],
+["Which best describes a fixed-rate mortgage?","The interest rate stays the same for the loan term","Payments never include interest","The rate resets yearly","It must be repaid in 5 years","Principal-and-interest payments stay level; taxes and insurance can still change."],
+["An appraisal is…","A professional estimate of a property's value","A home inspection","A loan approval","A tax assessment appeal","Lenders order appraisals to confirm the collateral supports the loan."],
+["Closing costs for a buyer typically include…","Lender, title and recording fees","The seller's mortgage payoff only","A year of rent","HOA fines","Budget roughly 2–5% of the price, depending on location and loan."]
+],
+gen: [
+["What is the capital of Australia?","Canberra","Sydney","Melbourne","Perth","Canberra was purpose-built as the capital; Sydney is the largest city."],
+["What is the chemical formula for water?","H₂O","CO₂","O₂","H₂SO₄","Two hydrogen atoms and one oxygen atom."],
+["Which is the largest ocean on Earth?","Pacific Ocean","Atlantic Ocean","Indian Ocean","Arctic Ocean","The Pacific covers about a third of Earth's surface."],
+["Who was the first person to walk on the Moon?","Neil Armstrong","Buzz Aldrin","Yuri Gagarin","Michael Collins","Armstrong stepped onto the surface on July 20, 1969."],
+["Who wrote the play Hamlet?","William Shakespeare","Charles Dickens","Jane Austen","Homer","Shakespeare wrote Hamlet around 1600."],
+["Which organelle is known as the powerhouse of the cell?","Mitochondria","Nucleus","Ribosome","Golgi apparatus","Mitochondria produce most of the cell's ATP, its energy currency."],
+["The speed of light in a vacuum is about…","300,000 km per second","150,000 km per second","30,000 km per second","1,000 km per second","Exactly 299,792 km/s — the universe's speed limit."],
+["Which is the largest planet in our solar system?","Jupiter","Saturn","Neptune","Earth","Jupiter is more massive than all other planets combined."],
+["What is the currency of Japan?","Yen","Won","Yuan","Ringgit","The yen (¥) is Japan's currency; the won is South Korea's."],
+["Water boils at sea level at…","100°C (212°F)","90°C (194°F)","80°C (176°F)","120°C (248°F)","At higher altitude, lower pressure means water boils cooler."],
+["Who wrote Pride and Prejudice?","Jane Austen","Charlotte Brontë","Mary Shelley","Virginia Woolf","Austen published it in 1813."],
+["What is the smallest prime number?","2","1","3","0","2 is the only even prime; 1 is not considered prime."],
+["What is the chemical symbol for gold?","Au","Ag","Gd","Go","Au comes from 'aurum', the Latin word for gold."],
+["In which year did World War II end?","1945","1918","1939","1953","The war ended in 1945; 1918 ended World War I."],
+["How many bones are in the adult human body?","206","186","226","306","Babies are born with about 300, many of which fuse."],
+["Which is the largest hot desert in the world?","Sahara","Gobi","Mojave","Kalahari","The Sahara covers most of North Africa."],
+["Mount Everest sits on the border of Nepal and…","China","India","Bhutan","Pakistan","Everest straddles the Nepal–China (Tibet) border."],
+["Which gas do plants absorb for photosynthesis?","Carbon dioxide","Oxygen","Nitrogen","Helium","Plants take in CO₂ and release oxygen."],
+["Which river is generally considered the longest in the world?","Nile","Amazon","Yangtze","Mississippi","The Nile, at about 6,650 km, is generally considered longest; the Amazon carries far more water."],
+["What is the currency of the United Kingdom?","Pound sterling","Euro","Franc","Krone","The pound sterling (£) predates the euro by over a millennium."],
+["Who was the first President of the United States?","George Washington","John Adams","Thomas Jefferson","Abraham Lincoln","Washington served from 1789 to 1797."],
+["What is the square root of 144?","12","14","16","24","12 × 12 = 144."],
+["Which organ pumps blood through the body?","Heart","Liver","Lung","Kidney","The heart beats about 100,000 times a day."],
+["What is the main language of Brazil?","Portuguese","Spanish","French","Italian","Brazil is the largest Portuguese-speaking country."],
+["What does the chemical symbol Fe stand for?","Iron","Lead","Fluorine","Zinc","Fe comes from 'ferrum', Latin for iron."],
+["How many continents are there in the common seven-continent model?","Seven","Five","Six","Eight","Africa, Antarctica, Asia, Europe, North America, Oceania/Australia and South America."],
+["Which country is home to the kangaroo?","Australia","New Zealand","South Africa","Brazil","Kangaroos are native to Australia (and nearby New Guinea for tree kangaroos)."],
+["What force keeps planets in orbit around the Sun?","Gravity","Magnetism","Friction","Inertia alone","Gravity pulls planets inward while their motion carries them forward."],
+["How many sides does a hexagon have?","Six","Five","Seven","Eight","Hexa- is Greek for six — think honeycomb."],
+["Which instrument measures earthquakes?","Seismograph","Barometer","Thermometer","Altimeter","A barometer measures air pressure instead."]
+]
+};
+var CAT_LABEL = {fin:"Finance", re:"Real estate", gen:"General"};
+</script>
+<script>
+"use strict";
+function $(id){return document.getElementById(id);}
+function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function shuffled(arr,rng){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function todayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+
+var session={streak:0,bestStreak:0,played:0,answered:0,correct:0};
+var game=null;
+var timerId=null;
+
+function renderSession(){
+  $("stat-streak").innerHTML='<span class="flame" aria-hidden="true">▲</span> '+session.streak;
+  $("stat-best-streak").textContent=session.bestStreak;
+  $("stat-played").textContent=session.played;
+  $("stat-accuracy").textContent=session.answered?Math.round(100*session.correct/session.answered)+"%":"—";
+}
+function show(view){
+  ["home","quiz","results"].forEach(function(v){$("view-"+v).classList.toggle("hidden",v!==view);});
+  window.scrollTo(0,0);
+}
+
+/* ---------- build a round ---------- */
+function prepare(cat,raw,rng){
+  var opts=shuffled([raw[1],raw[2],raw[3],raw[4]],rng);
+  return {cat:cat,q:raw[0],correct:raw[1],options:opts,explain:raw[5],src:raw[6]||""};
+}
+function buildRound(mode){
+  var qs=[],seconds=20,label="";
+  if(mode==="daily"){
+    var rng=mulberry32(hashStr("daily-"+todayKey(new Date())));
+    var picks=[];
+    [["fin",4],["re",3],["gen",3]].forEach(function(pair){
+      shuffled(BANK[pair[0]],rng).slice(0,pair[1]).forEach(function(raw){picks.push([pair[0],raw]);});
+    });
+    picks=shuffled(picks,rng);
+    qs=picks.map(function(p){return prepare(p[0],p[1],rng);});
+    label="Daily challenge";
+  }else if(mode==="blitz"){
+    seconds=10;label="Mixed Blitz";
+    var pool=[];
+    ["fin","re","gen"].forEach(function(c){BANK[c].forEach(function(raw){pool.push([c,raw]);});});
+    qs=shuffled(pool,Math.random).slice(0,15).map(function(p){return prepare(p[0],p[1],Math.random);});
+  }else{
+    label=CAT_LABEL[mode];
+    qs=shuffled(BANK[mode],Math.random).slice(0,10).map(function(raw){return prepare(mode,raw,Math.random);});
+  }
+  return {mode:mode,label:label,questions:qs,seconds:seconds,idx:0,score:0,streak:0,bestStreak:0,
+          correct:0,pattern:[],times:[],fiftyUsed:false,skipUsed:false,locked:false,startedAt:0,remaining:seconds};
+}
+
+function startRound(mode){
+  game=buildRound(mode);
+  show("quiz");
+  renderQuestion();
+}
+
+/* ---------- quiz flow ---------- */
+function renderQuestion(){
+  var q=game.questions[game.idx];
+  game.locked=false;
+  game.remaining=game.seconds;
+  $("q-count").textContent="Question "+(game.idx+1)+" of "+game.questions.length+" · "+game.label;
+  var pill=$("q-cat");pill.textContent=CAT_LABEL[q.cat];pill.className="cat-pill "+q.cat;
+  $("q-score").textContent=game.score;
+  $("q-streak").textContent=game.streak;
+  $("q-progress").style.width=(100*game.idx/game.questions.length)+"%";
+  $("q-text").textContent=q.q;
+  $("q-feedback").className="feedback";
+  $("btn-next").classList.add("hidden");
+  $("btn-fifty").disabled=game.fiftyUsed;
+  $("btn-skip").disabled=game.skipUsed;
+  var box=$("q-answers");box.innerHTML="";
+  q.options.forEach(function(opt,i){
+    var b=document.createElement("button");
+    b.type="button";b.className="answer";b.dataset.value=opt;
+    var letter=document.createElement("span");letter.className="letter";letter.textContent="ABCD"[i];
+    var text=document.createElement("span");text.textContent=opt;
+    b.appendChild(letter);b.appendChild(text);
+    b.addEventListener("click",function(){answer(opt,b);});
+    box.appendChild(b);
+  });
+  startTimer();
+}
+function startTimer(){
+  stopTimer();
+  game.startedAt=Date.now();
+  updateTimerUI();
+  timerId=setInterval(function(){
+    var elapsed=(Date.now()-game.startedAt)/1000;
+    game.remaining=Math.max(0,game.seconds-elapsed);
+    updateTimerUI();
+    if(game.remaining<=0){stopTimer();timeout();}
+  },100);
+}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function updateTimerUI(){
+  var pct=100*game.remaining/game.seconds;
+  var bar=$("q-timerbar");
+  bar.style.width=pct+"%";
+  bar.classList.toggle("low",game.remaining<=5);
+  $("q-timernum").textContent=Math.ceil(game.remaining)+"s";
+}
+function markAnswers(chosenBtn){
+  var q=game.questions[game.idx];
+  Array.prototype.forEach.call($("q-answers").children,function(b){
+    b.disabled=true;
+    if(b.dataset.value===q.correct)b.classList.add("correct");
+    else if(b===chosenBtn)b.classList.add("wrong");
+  });
+}
+function finishQuestion(wasCorrect,title){
+  var q=game.questions[game.idx];
+  game.locked=true;
+  stopTimer();
+  var used=Math.min(game.seconds,(Date.now()-game.startedAt)/1000);
+  game.times.push(used);
+  session.answered++;
+  if(wasCorrect){
+    game.correct++;session.correct++;
+    game.streak++;session.streak++;
+    game.bestStreak=Math.max(game.bestStreak,game.streak);
+    session.bestStreak=Math.max(session.bestStreak,session.streak);
+    var speed=Math.round(50*game.remaining/game.seconds);
+    var streakBonus=Math.min(50,10*(game.streak-1));
+    var gained=100+speed+streakBonus;
+    game.score+=gained;
+    title=title||("Correct! +"+gained+" points");
+  }else{
+    game.streak=0;session.streak=0;
+  }
+  game.pattern.push(wasCorrect);
+  $("q-score").textContent=game.score;
+  $("q-streak").textContent=game.streak;
+  $("q-progress").style.width=(100*(game.idx+1)/game.questions.length)+"%";
+  var fb=$("q-feedback");
+  fb.className="feedback show "+(wasCorrect?"good":"bad");
+  $("fb-title").textContent=title;
+  $("fb-text").textContent=q.explain;
+  $("fb-src").textContent=q.src;
+  $("btn-fifty").disabled=true;
+  $("btn-skip").disabled=true;
+  var next=$("btn-next");
+  next.textContent=game.idx+1>=game.questions.length?"See results":"Next question";
+  next.classList.remove("hidden");
+  next.focus();
+  renderSession();
+}
+function answer(value,btn){
+  if(!game||game.locked)return;
+  var q=game.questions[game.idx];
+  markAnswers(btn);
+  finishQuestion(value===q.correct, value===q.correct?null:"Not quite — the answer is "+q.correct);
+}
+function timeout(){
+  if(!game||game.locked)return;
+  markAnswers(null);
+  finishQuestion(false,"Time's up — the answer is "+game.questions[game.idx].correct);
+}
+$("btn-fifty").addEventListener("click",function(){
+  if(!game||game.locked||game.fiftyUsed)return;
+  game.fiftyUsed=true;this.disabled=true;
+  var q=game.questions[game.idx];
+  var wrongs=Array.prototype.filter.call($("q-answers").children,function(b){return b.dataset.value!==q.correct;});
+  shuffled(wrongs,Math.random).slice(0,2).forEach(function(b){b.disabled=true;b.classList.add("eliminated");});
+});
+$("btn-skip").addEventListener("click",function(){
+  if(!game||game.locked||game.skipUsed)return;
+  game.skipUsed=true;
+  markAnswers(null);
+  finishQuestion(false,"Skipped — the answer is "+game.questions[game.idx].correct);
+});
+$("btn-next").addEventListener("click",function(){
+  if(game.idx+1>=game.questions.length){showResults();}
+  else{game.idx++;renderQuestion();}
+});
+$("btn-quit").addEventListener("click",function(){
+  stopTimer();game=null;show("home");renderSession();
+});
+
+/* ---------- results & share card ---------- */
+function grade(pct){
+  if(pct===100)return "Perfect round";
+  if(pct>=80)return "Sharp — near perfect";
+  if(pct>=60)return "Solid round";
+  if(pct>=40)return "Warming up";
+  return "Every streak starts somewhere";
+}
+function showResults(){
+  session.played++;
+  renderSession();
+  var total=game.questions.length;
+  var pct=Math.round(100*game.correct/total);
+  $("res-pct").textContent=pct+"%";
+  var arc=$("ring-arc");
+  arc.style.strokeDashoffset=String(402.1*(1-game.correct/total));
+  $("res-title").textContent=grade(pct);
+  var dateStr=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  $("res-sub").textContent=game.label+" · "+dateStr;
+  $("res-pattern").textContent=game.pattern.map(function(ok){return ok?"🟩":"🟥";}).join("");
+  $("res-score").textContent=game.score;
+  $("res-correct").textContent=game.correct+"/"+total;
+  $("res-streak").textContent=game.bestStreak;
+  var avg=game.times.reduce(function(a,b){return a+b;},0)/Math.max(1,game.times.length);
+  $("res-avg").textContent=avg.toFixed(1)+"s";
+  /* category breakdown */
+  var bd=$("res-breakdown");bd.innerHTML="";
+  ["fin","re","gen"].forEach(function(cat){
+    var inCat=game.questions.map(function(q,i){return {q:q,ok:game.pattern[i]};}).filter(function(x){return x.q.cat===cat;});
+    if(!inCat.length)return;
+    var got=inCat.filter(function(x){return x.ok;}).length;
+    var row=document.createElement("div");row.className="bd-row";
+    var name=document.createElement("span");name.textContent=CAT_LABEL[cat];
+    var bar=document.createElement("div");bar.className="bd-bar";
+    var fill=document.createElement("i");fill.className=cat;fill.style.width=(100*got/inCat.length)+"%";
+    bar.appendChild(fill);
+    var val=document.createElement("span");val.textContent=got+"/"+inCat.length;
+    row.appendChild(name);row.appendChild(bar);row.appendChild(val);
+    bd.appendChild(row);
+  });
+  drawShareCard(dateStr,pct);
+  $("copy-note").textContent="";
+  show("results");
+}
+function drawShareCard(dateStr,pct){
+  var c=document.createElement("canvas");c.width=1200;c.height=630;
+  var x=c.getContext("2d");
+  var grad=x.createLinearGradient(0,0,1200,630);
+  grad.addColorStop(0,"#0e1b33");grad.addColorStop(1,"#1b3464");
+  x.fillStyle=grad;x.fillRect(0,0,1200,630);
+  x.fillStyle="rgba(255,255,255,0.06)";
+  x.font="800 460px 'Bricolage Grotesque',sans-serif";
+  x.fillText("?",920,430);
+  x.fillStyle="#f5b02e";
+  x.font="600 30px 'IBM Plex Mono',monospace";
+  x.fillText(game.label.toUpperCase()+" · "+dateStr.toUpperCase(),70,95);
+  x.fillStyle="#ffffff";
+  x.font="800 92px 'Bricolage Grotesque',sans-serif";
+  x.fillText(game.correct+"/"+game.questions.length+" correct",70,205);
+  x.font="700 44px 'Libre Franklin',sans-serif";
+  x.fillStyle="#c3d2ea";
+  x.fillText("Score "+game.score+"  ·  Best streak "+game.bestStreak+"  ·  "+pct+"%",70,275);
+  /* answer squares */
+  var n=game.pattern.length,size=n>12?52:64,gap=14,startX=70,y=340;
+  game.pattern.forEach(function(ok,i){
+    x.fillStyle=ok?"#1fae74":"#d63a4e";
+    var sx=startX+i*(size+gap);
+    if(x.roundRect){x.beginPath();x.roundRect(sx,y,size,size,12);x.fill();}
+    else x.fillRect(sx,y,size,size);
+  });
+  x.fillStyle="#8fa5c6";
+  x.font="600 30px 'Libre Franklin',sans-serif";
+  x.fillText("Finance · Real estate · General — new challenge every day",70,545);
+  game.shareCanvas=c;
+  $("share-img").src=c.toDataURL("image/png");
+}
+$("btn-download").addEventListener("click",function(){
+  if(!game||!game.shareCanvas)return;
+  var a=document.createElement("a");
+  a.href=game.shareCanvas.toDataURL("image/png");
+  a.download="daily-trivia-"+todayKey(new Date())+".png";
+  document.body.appendChild(a);a.click();a.remove();
+  $("copy-note").textContent="Result card downloaded.";
+});
+$("btn-copy").addEventListener("click",function(){
+  if(!game)return;
+  var dateStr=new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+  var text="Daily Trivia — "+game.label+" ("+dateStr+")\n"+
+    game.correct+"/"+game.questions.length+" correct · Score "+game.score+" · Best streak "+game.bestStreak+"\n"+
+    game.pattern.map(function(ok){return ok?"🟩":"🟥";}).join("");
+  function done(){$("copy-note").textContent="Result text copied — paste it anywhere.";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback();});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}
+    catch(e){$("copy-note").textContent=text;}
+    ta.remove();
+  }
+});
+$("btn-again").addEventListener("click",function(){if(game)startRound(game.mode);});
+$("btn-home").addEventListener("click",function(){show("home");renderSession();});
+
+/* ---------- home wiring ---------- */
+$("btn-daily").addEventListener("click",function(){startRound("daily");});
+Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"),function(b){
+  b.addEventListener("click",function(){startRound(b.dataset.mode);});
+});
+function tickClock(){
+  var now=new Date();
+  $("daily-date").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  var midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,0);
+  var diff=Math.max(0,Math.floor((midnight-now)/1000));
+  var h=String(Math.floor(diff/3600)).padStart(2,"0");
+  var m=String(Math.floor(diff%3600/60)).padStart(2,"0");
+  var s=String(diff%60).padStart(2,"0");
+  $("countdown").textContent=h+":"+m+":"+s;
+}
+tickClock();
+setInterval(tickClock,1000);
+renderSession();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hue-code-game.pages.dev/sitemap.xml

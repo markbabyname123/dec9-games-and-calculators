@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://landlord-idle-tycoon.pages.dev/sitemap.xml

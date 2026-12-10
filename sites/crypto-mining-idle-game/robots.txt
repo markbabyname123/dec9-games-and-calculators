@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://crypto-mining-idle-game.pages.dev/sitemap.xml

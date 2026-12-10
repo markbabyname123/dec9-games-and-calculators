@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<meta content="Four free browser benchmarks: typing speed test, reaction time test, sequence memory game and aim trainer. Instant scores and downloadable result cards." name="description"/>
+<link href="data:," rel="icon"/>
+<title>Mini Games Hub — Typing, Reaction, Memory &amp; Aim Tests</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  :root{
+    --bg:#edf1f6; --panel:#ffffff; --panel2:#f4f7fb; --ink:#141a26; --muted:#5b6577;
+    --line:#d5dce7; --line-strong:#141a26;
+    --typing:#6d4bd8; --reaction:#d93a2b; --memory:#d9830d; --aim:#0e8fa8;
+    --good:#178a4c; --bad:#d93a2b; --shadow:6px 6px 0 rgba(20,26,38,.9);
+    --dot:rgba(20,26,38,.07);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0d1220; --panel:#161e30; --panel2:#1b253c; --ink:#eef2fa; --muted:#9aa7bd;
+      --line:#2b3852; --line-strong:#eef2fa;
+      --typing:#a68bff; --reaction:#ff7a6b; --memory:#ffb14e; --aim:#45c8e0;
+      --good:#4cc983; --bad:#ff7a6b; --shadow:6px 6px 0 rgba(0,0,0,.55);
+      --dot:rgba(238,242,250,.06);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif;line-height:1.55;
+    background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);
+    background-size:22px 22px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 64px}
+  h1,h2,h3{font-family:"Bricolage Grotesque","Archivo",sans-serif;line-height:1.08;margin:0}
+  h1{font-size:clamp(2.1rem,6vw,3.6rem);font-weight:800;letter-spacing:-.01em;max-width:14ch}
+  h1 .hl{color:var(--typing)}
+  h2{font-size:clamp(1.5rem,3.5vw,2rem);font-weight:800;margin-bottom:10px}
+  h3{font-size:1.1rem;font-weight:800}
+  p{margin:0}
+  .lede{color:var(--muted);font-size:1.06rem;max-width:58ch;margin-top:14px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  /* session bests */
+  .bests{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 6px}
+  .best{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+  .best .lab{font-size:.78rem;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .best .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .best .val{font-family:"IBM Plex Mono",monospace;font-size:1.35rem;font-weight:600;margin-top:2px}
+  .best .val small{font-size:.78rem;color:var(--muted)}
+  .bests-note{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+  /* ad slots */
+  .adslot{
+    border:1.5px dashed var(--line);border-radius:12px;color:var(--muted);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:.78rem;font-family:"IBM Plex Mono",monospace;padding:10px;margin:20px 0;
+    background:color-mix(in srgb,var(--panel) 55%,transparent);
+  }
+  .adslot.leaderboard{min-height:96px}
+  .adslot.incontent{min-height:120px}
+
+  /* game selector */
+  .selector{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 16px}
+  .pick{
+    text-align:left;background:var(--panel);color:var(--ink);cursor:pointer;
+    border:2px solid var(--line);border-radius:16px;padding:16px;
+    font:inherit;transition:border-color .15s,transform .15s;
+  }
+  .pick:hover{transform:translateY(-2px)}
+  .pick .num{font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--muted)}
+  .pick .name{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.18rem;margin:4px 0 4px}
+  .pick .desc{font-size:.86rem;color:var(--muted);line-height:1.4}
+  .pick .bar{height:6px;border-radius:3px;margin-top:12px}
+  .pick[aria-selected="true"]{border-color:var(--line-strong);box-shadow:var(--shadow)}
+  .pick:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--aim);outline-offset:2px}
+
+  /* stage */
+  .stage{
+    background:var(--panel);border:2px solid var(--line-strong);border-radius:20px;
+    box-shadow:var(--shadow);padding:clamp(18px,4vw,34px);
+  }
+  .stage-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+  .stage-head h2{margin:0}
+  .stage-sub{color:var(--muted);max-width:62ch;margin-bottom:20px}
+  .panel[hidden]{display:none}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+  .btn{
+    font:inherit;font-weight:700;cursor:pointer;border-radius:12px;padding:11px 20px;
+    border:2px solid var(--line-strong);background:var(--ink);color:var(--bg);
+    min-height:44px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--line-strong)}
+  .seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{
+    font:inherit;font-weight:700;cursor:pointer;border:0;background:transparent;color:var(--muted);
+    padding:10px 18px;min-height:44px;
+  }
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .stat{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:9px 16px;min-width:104px}
+  .stat .lab{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .stat .val{font-family:"IBM Plex Mono",monospace;font-size:1.3rem;font-weight:600}
+
+  /* result */
+  .result{
+    margin-top:22px;border:2px solid var(--line-strong);border-radius:16px;padding:20px;
+    background:var(--panel2);display:none;
+  }
+  .result.show{display:block}
+  .result .score{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(2rem,6vw,3rem);line-height:1}
+  .result .tier{font-weight:800;margin-top:6px}
+  .result .detail{color:var(--muted);margin-top:4px}
+  .result .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .copied{font-size:.85rem;color:var(--good);font-weight:700;align-self:center}
+
+  /* typing */
+  .passage{
+    font-family:"IBM Plex Mono",monospace;font-size:clamp(1.05rem,2.6vw,1.3rem);line-height:1.75;
+    background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:20px;
+    user-select:none;word-break:break-word;
+  }
+  .passage .ch{color:var(--muted);border-radius:3px}
+  .passage .ch.ok{color:var(--good)}
+  .passage .ch.wrong{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+  .passage .ch.cur{box-shadow:inset 0 -3px 0 var(--typing)}
+  textarea.typebox{
+    width:100%;font:inherit;font-size:1.05rem;margin-top:14px;padding:14px;
+    border:2px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);
+    resize:none;
+  }
+  textarea.typebox:focus{border-color:var(--typing);outline:none}
+
+  /* reaction */
+  .pad{
+    width:100%;min-height:320px;border-radius:18px;border:2px solid var(--line-strong);
+    font:inherit;cursor:pointer;color:#fff;padding:24px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    transition:background .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .pad .big{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.1}
+  .pad .small{font-size:.95rem;opacity:.88;max-width:42ch}
+  .pad.idle{background:#2b4acb}
+  .pad.wait{background:#c62f22}
+  .pad.ready{background:#1d9e57}
+  .pad.done{background:#2b4acb}
+  .rounds{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .round-chip{
+    font-family:"IBM Plex Mono",monospace;font-size:.85rem;font-weight:600;
+    border:1.5px solid var(--line);border-radius:999px;padding:5px 13px;background:var(--panel2);
+  }
+  .round-chip.pending{color:var(--muted)}
+
+  /* memory */
+  .memgrid{display:grid;grid-template-columns:repeat(3,minmax(0,132px));gap:12px;justify-content:center;margin:8px 0}
+  .tile{
+    aspect-ratio:1;border-radius:16px;border:2px solid var(--line);cursor:pointer;
+    background:var(--panel2);transition:background .12s,transform .12s;padding:0;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .tile.lit{transform:scale(.96)}
+  .tile:disabled{cursor:default}
+  .mem-status{text-align:center;font-weight:700;min-height:1.6em;margin:10px 0}
+
+  /* aim */
+  .arena{
+    position:relative;height:420px;border-radius:18px;border:2px solid var(--line-strong);
+    background:
+      radial-gradient(var(--dot) 1.2px,transparent 1.2px) 0 0/22px 22px,
+      var(--panel2);
+    overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .arena .arena-msg{
+    position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;
+    align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted);
+  }
+  .arena .arena-msg .big{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.6rem;color:var(--ink)}
+  .target{
+    position:absolute;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;padding:0;
+    background:radial-gradient(circle,#fff 0 18%,var(--reaction) 19% 42%,#fff 43% 62%,var(--reaction) 63% 100%);
+    box-shadow:0 3px 10px rgba(0,0,0,.3);min-height:56px;
+  }
+
+  /* below-stage sections */
+  section.block{margin-top:52px}
+  .scoring{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+  .score-card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:20px}
+  .score-card .bar{height:6px;border-radius:3px;width:44px;margin-bottom:12px}
+  .score-card p{color:var(--muted);font-size:.94rem;margin-top:6px}
+  .score-card .tiers{font-family:"IBM Plex Mono",monospace;font-size:.82rem;margin-top:12px;color:var(--ink);line-height:1.9}
+  .own{background:var(--panel);border:2px solid var(--line-strong);border-radius:20px;box-shadow:var(--shadow);padding:clamp(20px,4vw,34px);margin-top:18px}
+  .own-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:18px}
+  .own-grid h3{margin-bottom:8px}
+  .own-grid p,.own-grid li{color:var(--muted);font-size:.93rem}
+  .own-grid ul{margin:8px 0 0;padding-left:18px}
+  .own-grid li{margin-bottom:6px}
+  details{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel2)}
+  summary{cursor:pointer;font-weight:800;padding:6px 0}
+  details pre{
+    white-space:pre-wrap;word-break:break-word;font-family:"IBM Plex Mono",monospace;
+    font-size:.82rem;line-height:1.6;background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:14px;margin:12px 0;
+  }
+  footer{margin-top:56px;color:var(--muted);font-size:.86rem;border-top:1.5px solid var(--line);padding-top:18px}
+
+  @media (max-width:820px){
+    .selector{grid-template-columns:repeat(2,1fr)}
+    .bests{grid-template-columns:repeat(2,1fr)}
+    .scoring{grid-template-columns:1fr}
+    .own-grid{grid-template-columns:1fr}
+    .arena{height:360px}
+    .pad{min-height:280px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>How fast are you, <span class="hl">really?</span></h1>
+<p class="lede">Four quick benchmarks — typing speed, reaction time, sequence memory and aim. Each takes under a minute, scores you instantly, and gives you a result card worth arguing about.</p>
+</header>
+<div aria-label="Your best scores this session" class="bests">
+<div class="best"><div class="lab"><span class="dot" style="background:var(--typing)"></span>Typing</div><div class="val" id="best-typing">— <small>wpm</small></div></div>
+<div class="best"><div class="lab"><span class="dot" style="background:var(--reaction)"></span>Reaction</div><div class="val" id="best-reaction">— <small>ms avg</small></div></div>
+<div class="best"><div class="lab"><span class="dot" style="background:var(--memory)"></span>Memory</div><div class="val" id="best-memory">— <small>sequence</small></div></div>
+<div class="best"><div class="lab"><span class="dot" style="background:var(--aim)"></span>Aim</div><div class="val" id="best-aim">— <small>pts</small></div></div>
+</div>
+<p class="bests-note">Session bests — they reset when you leave the page.</p>
+<!-- ADSENSE SLOT 1: leaderboard / responsive display unit. Paste your ad code in place of this box. -->
+<div aria-hidden="true" class="adslot leaderboard" data-hidden-ad="1" hidden="" style="display:none!important">AD SLOT · leaderboard 728×90 / responsive</div>
+<nav aria-label="Choose a game" class="selector" role="tablist">
+<button aria-controls="panel-typing" aria-selected="true" class="pick" data-game="typing" id="tab-typing" role="tab">
+<div class="num">01</div><div class="name">Typing Speed</div>
+<div class="desc">Type the passage. Words per minute and accuracy.</div>
+<div class="bar" style="background:var(--typing)"></div>
+</button>
+<button aria-controls="panel-reaction" aria-selected="false" class="pick" data-game="reaction" id="tab-reaction" role="tab">
+<div class="num">02</div><div class="name">Reaction Time</div>
+<div class="desc">Wait for green, then click. Five rounds, averaged.</div>
+<div class="bar" style="background:var(--reaction)"></div>
+</button>
+<button aria-controls="panel-memory" aria-selected="false" class="pick" data-game="memory" id="tab-memory" role="tab">
+<div class="num">03</div><div class="name">Memory</div>
+<div class="desc">Watch the tiles light up, then repeat the sequence.</div>
+<div class="bar" style="background:var(--memory)"></div>
+</button>
+<button aria-controls="panel-aim" aria-selected="false" class="pick" data-game="aim" id="tab-aim" role="tab">
+<div class="num">04</div><div class="name">Aim Trainer</div>
+<div class="desc">Hit 20 targets as fast and cleanly as you can.</div>
+<div class="bar" style="background:var(--aim)"></div>
+</button>
+</nav>
+<main class="stage">
+<!-- TYPING -->
+<section aria-labelledby="tab-typing" class="panel" id="panel-typing" role="tabpanel">
+<div class="stage-head"><h2>Typing speed test</h2></div>
+<p class="stage-sub">The clock starts on your first keystroke. Score is net words per minute — correct characters only — so accuracy counts as much as speed.</p>
+<div class="controls">
+<div aria-label="Test length" class="seg" role="group">
+<button aria-pressed="true" id="dur-30" type="button">30 sec</button>
+<button aria-pressed="false" id="dur-60" type="button">60 sec</button>
+</div>
+<button class="btn ghost" id="typing-new" type="button">New passage</button>
+<button class="btn ghost" id="typing-restart" type="button">Restart</button>
+</div>
+<div class="stats">
+<div class="stat"><div class="lab">Time left</div><div class="val" id="t-time">30s</div></div>
+<div class="stat"><div class="lab">WPM</div><div class="val" id="t-wpm">0</div></div>
+<div class="stat"><div class="lab">Accuracy</div><div class="val" id="t-acc">100%</div></div>
+</div>
+<div aria-label="Passage to type" class="passage" id="passage"></div>
+<textarea aria-label="Type the passage here" autocapitalize="off" autocomplete="off" autocorrect="off" class="typebox" id="typebox" placeholder="Start typing here…" rows="2" spellcheck="false"></textarea>
+<div aria-live="polite" class="result" id="result-typing"></div>
+</section>
+<!-- REACTION -->
+<section aria-labelledby="tab-reaction" class="panel" hidden="" id="panel-reaction" role="tabpanel">
+<div class="stage-head"><h2>Reaction time test</h2></div>
+<p class="stage-sub">Click the pad, wait for it to turn green, then click as fast as you can. Five rounds — your average is the score. Clicking early restarts the round.</p>
+<button class="pad idle" id="pad" type="button">
+<span class="big" id="pad-big">Click to start</span>
+<span class="small" id="pad-small">Round 1 of 5. Wait for green…</span>
+</button>
+<div class="rounds" id="rounds"></div>
+<div aria-live="polite" class="result" id="result-reaction"></div>
+</section>
+<!-- MEMORY -->
+<section aria-labelledby="tab-memory" class="panel" hidden="" id="panel-memory" role="tabpanel">
+<div class="stage-head"><h2>Sequence memory</h2></div>
+<p class="stage-sub">Tiles light up in a sequence. Repeat it back in order. Every level adds one more tile — how long a sequence can you hold?</p>
+<div class="stats" style="justify-content:center">
+<div class="stat"><div class="lab">Level</div><div class="val" id="m-level">—</div></div>
+<div class="stat"><div class="lab">Sequence</div><div class="val" id="m-len">—</div></div>
+</div>
+<div class="memgrid" id="memgrid"></div>
+<p class="mem-status" id="mem-status">Press start when you're ready.</p>
+<div class="controls" style="justify-content:center">
+<button class="btn" id="mem-start" type="button">Start game</button>
+</div>
+<div aria-live="polite" class="result" id="result-memory"></div>
+</section>
+<!-- AIM -->
+<section aria-labelledby="tab-aim" class="panel" hidden="" id="panel-aim" role="tabpanel">
+<div class="stage-head"><h2>Aim trainer</h2></div>
+<p class="stage-sub">Twenty targets, one at a time. Score rewards speed and punishes misses — spraying clicks will cost you.</p>
+<div class="stats">
+<div class="stat"><div class="lab">Targets</div><div class="val" id="a-hits">0 / 20</div></div>
+<div class="stat"><div class="lab">Misses</div><div class="val" id="a-miss">0</div></div>
+<div class="stat"><div class="lab">Time</div><div class="val" id="a-time">0.0s</div></div>
+</div>
+<div class="arena" id="arena">
+<div class="arena-msg" id="arena-msg">
+<span class="big">Ready?</span>
+<span>Targets appear anywhere in this box.</span>
+</div>
+</div>
+<div class="controls">
+<button class="btn" id="aim-start" type="button">Start — 20 targets</button>
+</div>
+<div aria-live="polite" class="result" id="result-aim"></div>
+</section>
+</main>
+<!-- ADSENSE SLOT 2: in-content rectangle, shown after a game finishes — the natural break point. -->
+<div aria-hidden="true" class="adslot incontent" data-hidden-ad="1" hidden="" style="display:none!important">AD SLOT · in-content 336×280 / responsive</div>
+<section aria-labelledby="scoring-h" class="block">
+<h2 id="scoring-h">How each score works</h2>
+<div class="scoring">
+<div class="score-card">
+<div class="bar" style="background:var(--typing)"></div>
+<h3>Typing — net WPM</h3>
+<p>Correct characters ÷ 5 ÷ minutes. Mistyped characters don't count toward speed, so a fast-but-sloppy run scores below a steady one.</p>
+<div class="tiers">Under 30 · Warming up<br/>30–45 · Everyday typist<br/>45–65 · Fast<br/>65–85 · Very fast<br/>85+ · Elite</div>
+</div>
+<div class="score-card">
+<div class="bar" style="background:var(--reaction)"></div>
+<h3>Reaction — average ms</h3>
+<p>Mean of five rounds, measured from the pad turning green to your click. One lucky round can't carry you — consistency is the score.</p>
+<div class="tiers">Under 200ms · Lightning<br/>200–250ms · Sharp<br/>250–320ms · Average<br/>320–400ms · Sleepy<br/>400ms+ · Coffee first</div>
+</div>
+<div class="score-card">
+<div class="bar" style="background:var(--memory)"></div>
+<h3>Memory — longest sequence</h3>
+<p>The longest tile sequence you repeat correctly. Level 1 is three tiles; each level adds one and plays back a touch faster.</p>
+<div class="tiers">3–4 · Getting started<br/>5–6 · Solid<br/>7–8 · Sharp<br/>9–11 · Impressive<br/>12+ · Photographic</div>
+</div>
+<div class="score-card">
+<div class="bar" style="background:var(--aim)"></div>
+<h3>Aim — speed × accuracy</h3>
+<p>Score = (60,000 ÷ average ms per target) × accuracy. Hitting every target in half a second each scores 120.</p>
+<div class="tiers">Under 50 · Warming up<br/>50–80 · Steady<br/>80–110 · Sharp<br/>110–140 · Deadly<br/>140+ · Aimbot accusations</div>
+</div>
+</div>
+</section>
+<div aria-hidden="true" hidden=""><h2 id="own-h"></h2><pre id="grok-prompt"></pre><button id="copy-grok"></button><span id="grok-copied"></span></div>
+<footer>Four benchmarks, one file, no sign-up. Beat your session bests, download the card, and send it to whoever needs humbling.</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- shared: results, copy, card ---------- */
+  var lastResult = {};
+  var ACCENT = { typing:"#6d4bd8", reaction:"#d93a2b", memory:"#d9830d", aim:"#0e8fa8" };
+  var GAME_NAME = { typing:"Typing Speed Test", reaction:"Reaction Time Test", memory:"Sequence Memory", aim:"Aim Trainer" };
+
+  function showResult(game, headline, tier, detail, copyText){
+    lastResult[game] = { headline:headline, tier:tier, detail:detail, copyText:copyText };
+    var box = $("result-" + game);
+    box.innerHTML =
+      '<div class="score"></div><div class="tier"></div><div class="detail"></div>' +
+      '<div class="actions">' +
+        '<button type="button" class="btn" data-act="card">Download result card</button>' +
+        '<button type="button" class="btn ghost" data-act="copy">Copy result</button>' +
+        '<span class="copied" hidden>Copied.</span>' +
+      '</div>';
+    box.querySelector(".score").textContent = headline;
+    box.querySelector(".tier").textContent = tier;
+    box.querySelector(".tier").style.color = ACCENT[game];
+    box.querySelector(".detail").textContent = detail;
+    box.classList.add("show");
+    box.querySelector('[data-act="card"]').addEventListener("click", function(){ downloadCard(game); });
+    box.querySelector('[data-act="copy"]').addEventListener("click", function(){
+      copyTextToClipboard(copyText, box.querySelector(".copied"));
+    });
+  }
+  function hideResult(game){ var b = $("result-" + game); b.classList.remove("show"); b.innerHTML = ""; }
+
+  function copyTextToClipboard(text, noteEl){
+    function done(){ if(noteEl){ noteEl.hidden = false; setTimeout(function(){ noteEl.hidden = true; }, 2200); } }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta); done();
+    }
+  }
+
+  function downloadCard(game){
+    var r = lastResult[game]; if(!r) return;
+    var c = document.createElement("canvas"); c.width = 1200; c.height = 630;
+    var x = c.getContext("2d");
+    x.fillStyle = "#141a26"; x.fillRect(0,0,1200,630);
+    x.fillStyle = ACCENT[game]; x.fillRect(0,0,1200,18);
+    x.fillStyle = "rgba(255,255,255,.08)";
+    for(var gx=60; gx<1200; gx+=44){ for(var gy=70; gy<630; gy+=44){ x.beginPath(); x.arc(gx,gy,2.4,0,7); x.fill(); } }
+    x.fillStyle = "#9aa7bd"; x.font = "600 34px Archivo, sans-serif";
+    x.fillText(GAME_NAME[game].toUpperCase(), 80, 140);
+    x.fillStyle = "#ffffff"; x.font = "800 150px Archivo, sans-serif";
+    x.fillText(r.headline, 76, 310);
+    x.fillStyle = ACCENT[game]; x.font = "800 52px Archivo, sans-serif";
+    x.fillText(r.tier, 80, 400);
+    x.fillStyle = "#c7d0e0"; x.font = "400 36px Archivo, sans-serif";
+    wrapText(x, r.detail, 80, 466, 1040, 46);
+    x.fillStyle = "#9aa7bd"; x.font = "600 30px Archivo, sans-serif";
+    x.fillText("MINI GAMES HUB — beat that.", 80, 572);
+    var a = document.createElement("a");
+    a.href = c.toDataURL("image/png");
+    a.download = "mini-games-" + game + "-result.png";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  function wrapText(x, text, px, py, maxW, lh){
+    var words = text.split(" "), line = "", y = py;
+    for(var i=0;i<words.length;i++){
+      var test = line ? line + " " + words[i] : words[i];
+      if(x.measureText(test).width > maxW && line){ x.fillText(line, px, y); line = words[i]; y += lh; }
+      else line = test;
+    }
+    if(line) x.fillText(line, px, y);
+  }
+
+  /* ---------- tabs ---------- */
+  var picks = document.querySelectorAll(".pick");
+  picks.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      picks.forEach(function(b){ b.setAttribute("aria-selected","false"); });
+      btn.setAttribute("aria-selected","true");
+      ["typing","reaction","memory","aim"].forEach(function(g){
+        $("panel-" + g).hidden = (g !== btn.dataset.game);
+      });
+    });
+  });
+
+  /* ================= TYPING ================= */
+  var PASSAGES = [
+    "the quick brown fox jumps over the lazy dog while the morning sun climbs above the quiet harbor and the fishing boats drift slowly toward the open water beyond the pier",
+    "good habits compound quietly over time small choices made every single day shape the person you become far more than any single dramatic decision ever could",
+    "the old lighthouse keeper climbed the spiral stairs each evening to light the lamp and watch the waves roll in from the dark horizon beyond the rocky shore",
+    "fresh bread from the corner bakery filled the whole street with a warm smell and neighbors gathered early to trade stories before the day had properly begun",
+    "a curious mind asks better questions than a certain one and every answer opens the door to three new mysteries waiting patiently on the other side",
+    "the train rattled through green valleys and over stone bridges while passengers read newspapers sipped coffee and watched the countryside slide past the windows",
+    "practice does not make perfect but it makes progress and progress repeated daily turns clumsy first attempts into smooth confident skill over the months",
+    "when the storm finally passed the garden sparkled with raindrops and the children ran outside to splash through puddles under a bright double rainbow"
+  ];
+  var tState = { duration:30, passage:"", started:false, done:false, startAt:0, timer:null, idx:-1 };
+
+  function typingReset(newPassage){
+    clearInterval(tState.timer);
+    tState.started = false; tState.done = false;
+    if(newPassage || !tState.passage){
+      var i;
+      do { i = Math.floor(Math.random() * PASSAGES.length); } while(i === tState.idx && PASSAGES.length > 1);
+      tState.idx = i; tState.passage = PASSAGES[i];
+    }
+    renderPassage("");
+    $("typebox").value = ""; $("typebox").disabled = false;
+    $("t-time").textContent = tState.duration + "s";
+    $("t-wpm").textContent = "0"; $("t-acc").textContent = "100%";
+    hideResult("typing");
+  }
+  function renderPassage(typed){
+    var html = "";
+    for(var i=0;i<tState.passage.length;i++){
+      var cls = "ch";
+      if(i < typed.length) cls += (typed[i] === tState.passage[i] ? " ok" : " wrong");
+      else if(i === typed.length) cls += " cur";
+      html += '<span class="' + cls + '">' + tState.passage[i] + "</span>";
+    }
+    $("passage").innerHTML = html;
+  }
+  function typingStats(typed, elapsedMs){
+    var correct = 0;
+    for(var i=0;i<typed.length;i++) if(typed[i] === tState.passage[i]) correct++;
+    var mins = Math.max(elapsedMs, 1) / 60000;
+    return {
+      wpm: Math.round((correct / 5) / mins),
+      acc: typed.length ? Math.round(correct / typed.length * 100) : 100,
+      correct: correct
+    };
+  }
+  function typingFinish(elapsedMs){
+    if(tState.done) return;
+    tState.done = true; clearInterval(tState.timer);
+    $("typebox").disabled = true;
+    var s = typingStats($("typebox").value, elapsedMs);
+    $("t-wpm").textContent = s.wpm; $("t-acc").textContent = s.acc + "%";
+    $("t-time").textContent = "0s";
+    var tier = s.wpm >= 85 ? "Elite" : s.wpm >= 65 ? "Very fast" : s.wpm >= 45 ? "Fast" : s.wpm >= 30 ? "Everyday typist" : "Warming up";
+    showResult("typing", s.wpm + " WPM", tier,
+      s.acc + "% accuracy in " + Math.round(elapsedMs / 1000) + " seconds (" + s.correct + " correct characters).",
+      "I typed " + s.wpm + " WPM at " + s.acc + "% accuracy on the Mini Games Hub typing test (" + tier + "). Beat that.");
+    updateBest("typing", s.wpm, "wpm", true);
+  }
+  $("typebox").addEventListener("input", function(){
+    if(tState.done) return;
+    var typed = this.value;
+    if(typed.length > tState.passage.length){ typed = typed.slice(0, tState.passage.length); this.value = typed; }
+    if(!tState.started && typed.length > 0){
+      tState.started = true; tState.startAt = performance.now();
+      tState.timer = setInterval(function(){
+        var elapsed = performance.now() - tState.startAt;
+        var left = Math.max(0, tState.duration * 1000 - elapsed);
+        $("t-time").textContent = Math.ceil(left / 1000) + "s";
+        var s = typingStats($("typebox").value, elapsed);
+        $("t-wpm").textContent = s.wpm; $("t-acc").textContent = s.acc + "%";
+        if(left <= 0) typingFinish(tState.duration * 1000);
+      }, 100);
+    }
+    renderPassage(typed);
+    if(typed.length === tState.passage.length && tState.started){
+      typingFinish(performance.now() - tState.startAt);
+    }
+  });
+  $("typebox").addEventListener("paste", function(e){ e.preventDefault(); });
+  function setDuration(d){
+    tState.duration = d;
+    $("dur-30").setAttribute("aria-pressed", d === 30 ? "true" : "false");
+    $("dur-60").setAttribute("aria-pressed", d === 60 ? "true" : "false");
+    typingReset(false);
+  }
+  $("dur-30").addEventListener("click", function(){ setDuration(30); });
+  $("dur-60").addEventListener("click", function(){ setDuration(60); });
+  $("typing-new").addEventListener("click", function(){ typingReset(true); $("typebox").focus(); });
+  $("typing-restart").addEventListener("click", function(){ typingReset(false); $("typebox").focus(); });
+  typingReset(true);
+
+  /* ================= REACTION ================= */
+  var rState = { phase:"idle", rounds:[], timeout:null, greenAt:0 };
+  var pad = $("pad");
+  function renderRounds(){
+    var html = "";
+    for(var i=0;i<5;i++){
+      if(i < rState.rounds.length) html += '<span class="round-chip">' + rState.rounds[i] + " ms</span>";
+      else html += '<span class="round-chip pending">Round ' + (i+1) + "</span>";
+    }
+    $("rounds").innerHTML = html;
+  }
+  function padSet(cls, big, small){
+    pad.className = "pad " + cls;
+    $("pad-big").textContent = big; $("pad-small").textContent = small;
+  }
+  function reactionArm(){
+    rState.phase = "wait";
+    padSet("wait", "Wait for green…", "Round " + (rState.rounds.length + 1) + " of 5. Don't click yet.");
+    rState.timeout = setTimeout(function(){
+      rState.phase = "ready"; rState.greenAt = performance.now();
+      padSet("ready", "CLICK!", "");
+    }, 1200 + Math.random() * 2300);
+  }
+  function padPress(){
+
+    if(rState.phase === "idle" || rState.phase === "toosoon"){
+      hideResult("reaction"); reactionArm();
+    } else if(rState.phase === "wait"){
+      clearTimeout(rState.timeout); rState.phase = "toosoon";
+      padSet("idle", "Too soon!", "You clicked before green. Click to retry this round.");
+    } else if(rState.phase === "ready"){
+      var ms = Math.round(performance.now() - rState.greenAt);
+      rState.rounds.push(ms); renderRounds();
+      if(rState.rounds.length >= 5){
+        rState.phase = "done";
+        var avg = Math.round(rState.rounds.reduce(function(a,b){return a+b;},0) / 5);
+        var best = Math.min.apply(null, rState.rounds);
+        padSet("done", avg + " ms average", "Click to play again.");
+        var tier = avg < 200 ? "Lightning" : avg < 250 ? "Sharp" : avg < 320 ? "Average" : avg < 400 ? "Sleepy" : "Coffee first";
+        showResult("reaction", avg + " ms", tier,
+          "Average of 5 rounds. Best round " + best + " ms. Rounds: " + rState.rounds.join(", ") + " ms.",
+          "My average reaction time is " + avg + " ms (best " + best + " ms) on the Mini Games Hub reaction test — " + tier + ". Beat that.");
+        updateBest("reaction", avg, "ms avg", false);
+        rState.rounds = [];
+      } else {
+        rState.phase = "between";
+        padSet("idle", ms + " ms", "Click for round " + (rState.rounds.length + 1) + " of 5.");
+      }
+    } else if(rState.phase === "between"){
+      reactionArm();
+    } else if(rState.phase === "done"){
+      hideResult("reaction"); renderRounds(); reactionArm();
+    }
+  }
+  pad.addEventListener("pointerdown", function(e){ e.preventDefault(); padPress(); });
+  pad.addEventListener("click", function(e){ if(e.detail === 0) padPress(); });
+  renderRounds();
+
+  /* ================= MEMORY ================= */
+  var TILE_COLORS = ["#d93a2b","#d9830d","#e3b505","#1d9e57","#0e8fa8","#2b4acb","#6d4bd8","#c22b8a","#5b6577"];
+  var mState = { seq:[], input:[], level:0, playing:false, accepting:false, timers:[] };
+  var memgrid = $("memgrid"), tiles = [];
+  for(var ti=0; ti<9; ti++){
+    (function(n){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "tile"; b.disabled = true;
+      b.setAttribute("aria-label", "Tile " + (n+1));
+      b.addEventListener("click", function(){ memoryTap(n); });
+      memgrid.appendChild(b); tiles.push(b);
+    })(ti);
+  }
+  function lightTile(n, ms){
+    tiles[n].style.background = TILE_COLORS[n];
+    tiles[n].classList.add("lit");
+    setTimeout(function(){ tiles[n].style.background = ""; tiles[n].classList.remove("lit"); }, ms);
+  }
+  function memoryStart(){
+    mState.timers.forEach(clearTimeout); mState.timers = [];
+    mState.seq = []; mState.level = 0; mState.playing = true;
+    hideResult("memory");
+    $("mem-start").textContent = "Restart game";
+    memoryNextLevel();
+  }
+  function memoryNextLevel(){
+    mState.level++;
+    while(mState.seq.length < mState.level + 2){
+      mState.seq.push(Math.floor(Math.random() * 9));
+    }
+    mState.input = []; mState.accepting = false;
+    tiles.forEach(function(t){ t.disabled = true; });
+    $("m-level").textContent = mState.level;
+    $("m-len").textContent = mState.seq.length;
+    $("mem-status").textContent = "Watch the sequence…";
+    var step = Math.max(340, 620 - mState.level * 28);
+    mState.seq.forEach(function(n, i){
+      mState.timers.push(setTimeout(function(){ lightTile(n, step * 0.72); }, 650 + i * step));
+    });
+    mState.timers.push(setTimeout(function(){
+      mState.accepting = true;
+      tiles.forEach(function(t){ t.disabled = false; });
+      $("mem-status").textContent = "Your turn — repeat " + mState.seq.length + " tiles.";
+    }, 650 + mState.seq.length * step + 120));
+  }
+  function memoryTap(n){
+    if(!mState.accepting) return;
+    lightTile(n, 240);
+    mState.input.push(n);
+    var pos = mState.input.length - 1;
+    if(mState.input[pos] !== mState.seq[pos]){
+      mState.accepting = false; mState.playing = false;
+      tiles.forEach(function(t){ t.disabled = true; });
+      var longest = mState.level === 1 ? 0 : mState.level + 1; /* last fully completed sequence */
+      $("mem-status").textContent = "Wrong tile — game over.";
+      var tier = longest >= 12 ? "Photographic" : longest >= 9 ? "Impressive" : longest >= 7 ? "Sharp" : longest >= 5 ? "Solid" : "Getting started";
+      showResult("memory", longest + "-tile sequence", tier,
+        longest === 0 ? "You missed on the opening 3-tile sequence. Run it back." :
+          "You reached level " + mState.level + " and held a " + longest + "-tile sequence before missing.",
+        "I held a " + longest + "-tile sequence (level " + mState.level + ") on the Mini Games Hub memory game — " + tier + ". Beat that.");
+      updateBest("memory", longest, "sequence", true);
+      return;
+    }
+    if(mState.input.length === mState.seq.length){
+      mState.accepting = false;
+      $("mem-status").textContent = "Correct! Next level…";
+      mState.timers.push(setTimeout(memoryNextLevel, 850));
+    }
+  }
+  $("mem-start").addEventListener("click", memoryStart);
+
+  /* ================= AIM ================= */
+  var aState = { playing:false, hits:0, misses:0, startAt:0, timer:null, targetEl:null };
+  var arena = $("arena");
+  function aimSpawn(){
+    if(aState.targetEl) aState.targetEl.remove();
+    var size = 56;
+    var maxX = arena.clientWidth - size, maxY = arena.clientHeight - size;
+    var t = document.createElement("button");
+    t.type = "button"; t.className = "target"; t.setAttribute("aria-label", "Target");
+    t.style.left = Math.max(0, Math.random() * maxX) + "px";
+    t.style.top = Math.max(0, Math.random() * maxY) + "px";
+    function hit(e){
+      if(e){ e.stopPropagation(); e.preventDefault(); }
+      if(!aState.playing) return;
+      aState.hits++;
+      $("a-hits").textContent = aState.hits + " / 20";
+      if(aState.hits >= 20) aimFinish();
+      else aimSpawn();
+    }
+    t.addEventListener("pointerdown", hit);
+    t.addEventListener("click", function(e){ if(e.detail === 0) hit(e); });
+    arena.appendChild(t); aState.targetEl = t;
+  }
+  function aimStart(){
+    aState.playing = true; aState.hits = 0; aState.misses = 0;
+    hideResult("aim");
+    $("arena-msg").style.display = "none";
+    $("a-hits").textContent = "0 / 20"; $("a-miss").textContent = "0"; $("a-time").textContent = "0.0s";
+    $("aim-start").textContent = "Restart — 20 targets";
+    aState.startAt = performance.now();
+    clearInterval(aState.timer);
+    aState.timer = setInterval(function(){
+      $("a-time").textContent = ((performance.now() - aState.startAt) / 1000).toFixed(1) + "s";
+    }, 100);
+    aimSpawn();
+  }
+  function aimFinish(){
+    aState.playing = false; clearInterval(aState.timer);
+    if(aState.targetEl) aState.targetEl.remove();
+    var totalMs = performance.now() - aState.startAt;
+    var avgMs = Math.round(totalMs / 20);
+    var acc = 20 / (20 + aState.misses);
+    var score = Math.round((60000 / avgMs) * acc);
+    $("a-time").textContent = (totalMs / 1000).toFixed(1) + "s";
+    $("arena-msg").style.display = "flex";
+    $("arena-msg").innerHTML = '<span class="big">' + score + ' points</span><span>Press restart to run it back.</span>';
+    var tier = score >= 140 ? "Aimbot accusations" : score >= 110 ? "Deadly" : score >= 80 ? "Sharp" : score >= 50 ? "Steady" : "Warming up";
+    showResult("aim", score + " pts", tier,
+      "20 targets in " + (totalMs/1000).toFixed(1) + "s — " + avgMs + " ms per target at " + Math.round(acc*100) + "% accuracy (" + aState.misses + " misses).",
+      "I scored " + score + " pts on the Mini Games Hub aim trainer — " + avgMs + " ms per target at " + Math.round(acc*100) + "% accuracy (" + tier + "). Beat that.");
+    updateBest("aim", score, "pts", true);
+  }
+  arena.addEventListener("pointerdown", function(){
+    if(!aState.playing) return;
+    aState.misses++;
+    $("a-miss").textContent = aState.misses;
+  });
+  $("aim-start").addEventListener("click", aimStart);
+
+  /* ---------- session bests ---------- */
+  var bests = {};
+  function updateBest(game, value, unit, higherBetter){
+    var cur = bests[game];
+    if(cur === undefined || (higherBetter ? value > cur : value < cur)){
+      bests[game] = value;
+      $("best-" + game).innerHTML = value + " <small>" + unit + "</small>";
+    }
+  }
+
+  /* ---------- grok prompt copy ---------- */
+  $("copy-grok").addEventListener("click", function(){
+    copyTextToClipboard($("grok-prompt").textContent, $("grok-copied"));
+  });
+})();
+</script>
+<nav aria-label="More games" style="max-width:1100px;margin:28px auto;padding:16px 20px;border-top:1px solid rgba(127,127,127,.3);font:15px/1.6 system-ui,sans-serif"><b>More free games:</b><br><a href="https://daily-home-price-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily Home Price Guessing Game</a><a href="https://daily-city-guess-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily City Guessing Game</a><a href="https://landlord-idle-tycoon.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Landlord Idle Tycoon</a><a href="https://solitaire-sudoku-minesweeper.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Solitaire, Sudoku and Minesweeper</a><a href="https://daily-market-prediction-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily Market Prediction Game</a><a href="https://crypto-mining-idle-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Crypto Mining Idle Game</a><a href="https://merge-houses-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Merge Houses</a><a href="https://daily-trivia-challenge.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily Trivia Challenge</a><a href="https://hue-code-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Hue Code</a></nav></body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>Daily Home Price Guessing Game</title>
+<meta content="Guess the typical home price in today's featured US city. Five guesses, higher/lower hints, a new puzzle every day. Real Zillow ZHVI data." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800;900&amp;family=IBM+Plex+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#eef2ee; --panel:#ffffff; --ink:#14231b; --muted:#5a6b60; --line:#d7e0d8;
+  --green:#14663f; --green2:#0d4d2f; --brass:#c08a2d; --red:#c0392b; --amber:#d98e04;
+  --chip:#e6efe7; --track:#dfe8df;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c1510;--panel:#14211a;--ink:#e9f2ec;--muted:#9db3a6;--line:#26392e;
+  --green:#2fae6b;--green2:#57c98a;--brass:#e0aa4e;--red:#ff7a6b;--amber:#f0b44a;--chip:#1c2f24;--track:#22362a;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Libre Franklin",system-ui,sans-serif;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input{font:inherit;min-height:44px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 16px 48px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.puzzle{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--muted)}
+.puzzle b{color:var(--ink)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:600}
+.stat b{font-family:"IBM Plex Mono",monospace}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.kicker{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.02;margin:6px 0 4px;font-weight:900;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 18px;line-height:1.5}
+.sub b{color:var(--ink)}
+.mode{display:inline-block;background:var(--chip);color:var(--green2);font-weight:800;font-size:.78rem;
+ padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
+.guessrow{display:flex;gap:10px;flex-wrap:wrap}
+.money{flex:1 1 200px;display:flex;align-items:center;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--panel)}
+.money:focus-within{border-color:var(--green)}
+.money span{font-family:"IBM Plex Mono",monospace;font-size:1.3rem;color:var(--muted)}
+.money input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);
+ font-family:"IBM Plex Mono",monospace;font-size:1.5rem;font-weight:700;padding:12px 6px;width:100%}
+.btn{background:var(--green);color:#fff;border:0;border-radius:14px;padding:12px 26px;font-weight:800;cursor:pointer;font-size:1.05rem}
+.btn:hover{background:var(--green2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--green2);border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--green)}
+@media(prefers-color-scheme:dark){.btn{color:#08130d}}
+input[type=range]{width:100%;accent-color:var(--green);height:44px;margin:2px 0 0}
+.scale{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--chip);border:0;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;color:var(--ink);min-height:40px}
+.feedback{min-height:1.6em;font-weight:700;margin:14px 0 4px}
+.feedback .hot{color:var(--red)} .feedback .warm{color:var(--amber)} .feedback .cold{color:var(--muted)}
+.rangewrap{margin:16px 0 6px}
+.rangebar{position:relative;height:16px;background:var(--track);border-radius:999px;overflow:visible}
+.rangefill{position:absolute;top:0;bottom:0;background:var(--green);opacity:.35;border-radius:999px;transition:left .4s,width .4s}
+.marker{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--brass);
+ border:3px solid var(--panel);transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.rangelabels{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted);margin-top:6px}
+.rangelabels b{color:var(--ink)}
+.rows{margin-top:16px;display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px}
+.row.empty{border-style:dashed;color:var(--muted)}
+.row .n{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--muted);width:1.2em}
+.row .amt{font-family:"IBM Plex Mono",monospace;font-size:1.15rem;font-weight:700}
+.row .hint{margin-left:auto;font-weight:800;text-align:right}
+.row .hint small{display:block;font-weight:600;color:var(--muted)}
+.up{color:var(--green2)} .down{color:var(--red)} .win{color:var(--green2)}
+.result{margin-top:18px;border-top:2px dashed var(--line);padding-top:18px;display:none}
+.result.show{display:block}
+.result h2{margin:0 0 4px;font-size:1.6rem}
+.answer{font-family:"IBM Plex Mono",monospace;font-size:clamp(1.8rem,6vw,2.6rem);font-weight:700;color:var(--green2)}
+.result p{color:var(--muted);line-height:1.55}
+.sharegrid{font-size:1.4rem;letter-spacing:.15em;margin:10px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+canvas#card{width:100%;max-width:420px;border-radius:14px;border:1px solid var(--line);margin-top:14px;display:none}
+.side h2{margin:0 0 10px;font-size:1.15rem}
+.side p,.side li{color:var(--muted);line-height:1.55;font-size:.95rem}
+.side ul{padding-left:1.2em;margin:8px 0}
+.side .card{margin-bottom:16px;padding:20px}
+.yesterday{font-family:"IBM Plex Mono",monospace}
+.yesterday b{color:var(--ink)}
+code{font-family:"IBM Plex Mono",monospace;background:var(--chip);padding:2px 6px;border-radius:6px;font-size:.85em;word-break:break-all}
+details{margin-top:8px} summary{cursor:pointer;font-weight:800;padding:10px 0;min-height:44px}
+.streakcode{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.streakcode input{flex:1 1 160px;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);color:var(--ink);font-family:"IBM Plex Mono",monospace}
+.adslot{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-size:.85rem;margin-top:16px}
+footer{color:var(--muted);font-size:.85rem;line-height:1.6;margin-top:22px}
+footer a{color:var(--green2)}
+.toast{position:fixed;left:50%;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);padding:12px 20px;
+ border-radius:999px;font-weight:700;transition:transform .3s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar">
+<div class="puzzle" id="puzzleMeta"></div>
+<div class="stats">
+<div class="stat">🔥 Streak <b id="streak">0</b></div>
+<div class="stat">Played <b id="played">0</b></div>
+<div class="stat">Won <b id="won">0</b></div>
+<div class="stat">Score <b id="score">0</b></div>
+</div>
+</div>
+<div class="grid">
+<main class="card">
+<span class="mode" id="mode">Daily puzzle</span>
+<p class="kicker" style="margin-top:14px">Guess the typical home price in</p>
+<h1 id="city">…</h1>
+<p class="sub">Five guesses. After each one you'll get a higher/lower hint.
+      Land within <b>5%</b> of the real price to win. For reference, the typical US home is <b>$364,288</b>.</p>
+<form id="guessForm">
+<div class="guessrow">
+<label class="money"><span>$</span>
+<input aria-label="Your guess in dollars" autocomplete="off" id="guess" inputmode="numeric" placeholder="425,000"/>
+</label>
+<button class="btn" id="guessBtn" type="submit">Guess</button>
+</div>
+<input aria-label="Adjust guess" id="slider" max="1000" min="0" type="range" value="430"/>
+<div class="scale"><span>$50k</span><span>$200k</span><span>$500k</span><span>$1M</span><span>$2M</span></div>
+<div class="chips" id="chips"></div>
+</form>
+<p aria-live="polite" class="feedback" id="feedback"></p>
+<div class="rangewrap">
+<div class="rangebar" id="rangebar"><div class="rangefill" id="rangefill"></div></div>
+<div class="rangelabels"><span>Still possible: <b id="loLabel">$50,000</b></span><span><b id="hiLabel">$2,000,000</b></span></div>
+</div>
+<div class="rows" id="rows"></div>
+<section class="result" id="result">
+<h2 id="resultTitle"></h2>
+<div class="answer" id="answer"></div>
+<p id="resultText"></p>
+<div class="sharegrid" id="shareGrid"></div>
+<div class="actions">
+<button class="btn" id="copyBtn" type="button">Copy result</button>
+<button class="btn ghost" id="pngBtn" type="button">Download share card</button>
+<button class="btn ghost" id="practiceBtn" type="button">Play a practice city</button>
+</div>
+<canvas height="1080" id="card" width="1080"></canvas>
+<p id="countdown"></p>
+</section>
+</main>
+<aside class="side">
+<div class="card">
+<h2>How to play</h2>
+<ul>
+<li>A new featured city every day — the same city for everyone.</li>
+<li>5 guesses, each answered with <b>higher ↑</b> or <b>lower ↓</b> and how warm you are.</li>
+<li>Within 5% wins. Fewer guesses and a closer price score more.</li>
+<li>The green band shows the range still possible after your hints.</li>
+<li>Finished the daily? Practice cities are unlimited.</li>
+</ul>
+<p class="yesterday" id="yesterday"></p>
+</div>
+<div class="card">
+<h2>Keep your streak</h2>
+<p>Copy your streak code and paste it back on your next visit (or another device) to restore your streak, games and score.</p>
+<div class="streakcode">
+<input aria-label="Your streak code" id="codeBox" readonly=""/>
+<button class="btn ghost" id="copyCode" type="button">Copy</button>
+</div>
+<div class="streakcode">
+<input aria-label="Restore streak code" id="restoreBox" placeholder="Paste a streak code"/>
+<button class="btn ghost" id="restoreBtn" type="button">Restore</button>
+</div>
+</div>
+<div aria-hidden="true" hidden=""></div>
+<div class="adslot" data-hidden-ad="1" hidden="" style="display:none!important">Ad slot — paste your AdSense / AdMob unit here once deployed on your own domain</div>
+</aside>
+</div>
+<footer>
+    Home values: Zillow Home Value Index (ZHVI), typical home value (35th–65th percentile, smoothed, seasonally adjusted),
+    October 2026, for 219 large US cities. Data via <a href="https://www.zillow.com/research/data/">Zillow Research</a> —
+    free to use with attribution to Zillow. “Typical price” is the ZHVI value, not a listing or sale price.
+    A new puzzle drops at midnight your local time.
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var CITIES=[["New York","NY",827886],["Los Angeles","CA",926192],["Houston","TX",257990],["Chicago","IL",336918],["San Antonio","TX",243796],["Philadelphia","PA",230400],["Phoenix","AZ",401741],["Las Vegas","NV",413873],["San Diego","CA",980476],["Dallas","TX",302485],["Austin","TX",488880],["San Jose","CA",1360455],["Jacksonville","FL",283673],["Charlotte","NC",386764],["Indianapolis","IN",226172],["Fort Worth","TX",291579],["Orlando","FL",370483],["San Francisco","CA",1483668],["Tucson","AZ",317277],["Columbus","OH",242456],["Miami","FL",584741],["Louisville","KY",260849],["El Paso","TX",237856],["Denver","CO",517745],["Seattle","WA",818393],["Portland","OR",518803],["Nashville","TN",423527],["Washington","DC",566709],["Sacramento","CA",469281],["Boston","MA",772405],["Detroit","MI",74983],["Pittsburgh","PA",233435],["Albuquerque","NM",341531],["Memphis","TN",152616],["Fresno","CA",385532],["Baltimore","MD",185534],["Omaha","NE",293001],["Atlanta","GA",377969],["Milwaukee","WI",221614],["Oklahoma City","OK",204099],["Raleigh","NC",423295],["Mesa","AZ",426277],["Colorado Springs","CO",435351],["Buffalo","NY",240809],["Kansas City","MO",249350],["Rochester","NY",239024],["Cincinnati","OH",245256],["Long Beach","CA",854209],["Virginia Beach","VA",425656],["Bakersfield","CA",385863],["Tampa","FL",375172],["Oakland","CA",718271],["Tulsa","OK",216655],["Minneapolis","MN",328552],["Aurora","CO",446352],["Spring","TX",359006],["Honolulu","HI",780799],["Knoxville","TN",367380],["Arlington","TX",304675],["Baton Rouge","LA",228459],["New Orleans","LA",242495],["Wichita","KS",202898],["Cleveland","OH",114989],["Riverside","CA",643121],["Anaheim","CA",942424],["Vancouver","WA",494236],["Stockton","CA",422041],["Marietta","GA",465240],["Columbia","SC",229923],["Greensboro","NC",258431],["Fort Wayne","IN",244637],["Lexington","KY",329908],["Naples","FL",548022],["Henderson","NV",474652],["Corpus Christi","TX",218715],["Saint Louis","MO",183770],["Santa Ana","CA",864803],["Durham","NC",381756],["Silver Spring","MD",534937],["Saint Paul","MN",290084],["Spokane","WA",387371],["Newark","NJ",478340],["Reno","NV",571776],["Saint Petersburg","FL",353134],["Irvine","CA",1466014],["Lincoln","NE",289016],["Toledo","OH",131009],["Chandler","AZ",512425],["Tallahassee","FL",289470],["Jersey City","NJ",664702],["Plano","TX",484787],["Lubbock","TX",208823],["Modesto","CA",441475],["Katy","TX",327140],["Lawrenceville","GA",371534],["Chula Vista","CA",847670],["Boise","ID",498797],["Richmond","VA",359807],["Gilbert","AZ",564079],["Winston-Salem","NC",258803],["Madison","WI",416169],["Laredo","TX",218864],["North Las Vegas","NV",398996],["San Bernardino","CA",491402],["Lakeland","FL",307947],["Fort Myers","FL",306196],["Irving","TX",333283],["Mobile","AL",193893],["Glendale","AZ",397830],["Pensacola","FL",261308],["Anchorage","AK",419377],["Chesapeake","VA",423902],["Sarasota","FL",415082],["Fayetteville","NC",221278],["Birmingham","AL",133593],["Hialeah","FL",443688],["Garland","TX",278249],["Kissimmee","FL",353640],["Arlington","VA",806631],["Scottsdale","AZ",860329],["Norfolk","VA",310744],["Ocala","FL",263614],["Santa Clarita","CA",782916],["Fremont","CA",1431549],["Fontana","CA",631672],["Springfield","MO",243710],["Greenville","SC",329139],["Boca Raton","FL",587443],["Grand Rapids","MI",301478],["Bradenton","FL",352434],["Little Rock","AR",217638],["Gainesville","FL",290126],["Port Saint Lucie","FL",383817],["Tacoma","WA",478379],["Woodbridge","VA",493218],["Amarillo","TX",209084],["Des Moines","IA",206631],["Savannah","GA",317792],["Oxnard","CA",762458],["Santa Rosa","CA",705655],["Huntsville","AL",287503],["Akron","OH",139664],["Wilmington","NC",415646],["Brownsville","TX",192242],["Yonkers","NY",701496],["Eugene","OR",466801],["Corona","CA",751475],["Dayton","OH",137208],["Syracuse","NY",219439],["Montgomery","AL",148724],["Alexandria","VA",662747],["Oceanside","CA",868127],["Trenton","NJ",340653],["Moreno Valley","CA",549833],["Shreveport","LA",144174],["Wilmington","DE",326994],["Murfreesboro","TN",420822],["West Palm Beach","FL",408815],["Worcester","MA",430568],["Fort Collins","CO",552278],["Salt Lake City","UT",564107],["Beaverton","OR",517865],["Salinas","CA",750963],["Frisco","TX",626532],["McKinney","TX",464774],["Sioux Falls","SD",326841],["Glendale","CA",1174593],["Reading","PA",265032],["Lancaster","CA",458246],["Huntington Beach","CA",1350894],["Cape Coral","FL",336433],["Lake Worth Beach","FL",446008],["Hayward","CA",812970],["Salem","OR",429975],["Clarksville","TN",316598],["Grand Prairie","TX",311237],["Charleston","SC",589324],["Aurora","IL",320823],["Peoria","AZ",477636],["Cypress","TX",395396],["Providence","RI",429578],["Whittier","CA",815115],["Overland Park","KS",479300],["Henrico","VA",403049],["Palmdale","CA",495747],["Fredericksburg","VA",474607],["Chattanooga","TN",313816],["Homestead","FL",435290],["Cumming","GA",584948],["Fort Lauderdale","FL",511977],["Elk Grove","CA",619911],["Rockford","IL",185448],["Columbus","GA",173652],["Evansville","IN",201803],["Erie","PA",203734],["Edmond","OK",352241],["York","PA",277345],["Ontario","CA",660106],["Killeen","TX",216149],["Allentown","PA",315215],["Tempe","AZ",458010],["Garden Grove","CA",1004468],["Lancaster","PA",354788],["Escondido","CA",837123],["El Cajon","CA",812926],["Rancho Cucamonga","CA",778836],["Round Rock","TX",389451],["Newport News","VA",290682],["Conroe","TX",308523],["Boynton Beach","FL",407108],["Harrisburg","PA",263792],["Roanoke","VA",275943],["Ann Arbor","MI",514160],["Everett","WA",622016],["Sugar Land","TX",435437],["Naperville","IL",617003],["Fairfax","VA",774083],["Pembroke Pines","FL",487394],["Augusta","GA",185155]];
+var US_TYPICAL=364288, MIN=50000, MAX=2000000, MAXG=5;
+var $=function(id){return document.getElementById(id)};
+function fmt(n){return "$"+Math.round(n).toLocaleString("en-US")}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+
+/* Deterministic daily city: seeded shuffle of all 219, one per day, no repeats until the cycle ends */
+function shuffled(seed){var a=CITIES.map(function(_,i){return i}),s=seed;
+  function rnd(){s=(s*1103515245+12345)%2147483648;return s/2147483648}
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var ORDER=shuffled(20261209);
+var EPOCH=Date.UTC(2026,11,9); /* puzzle #1 = Dec 9, 2026 */
+function dayIndex(d){var local=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());return Math.round((local-EPOCH)/86400000)}
+var today=new Date(), dayN=dayIndex(today);
+function cityForDay(n){return CITIES[ORDER[((n%CITIES.length)+CITIES.length)%CITIES.length]]}
+
+var stats={streak:0,played:0,won:0,score:0,lastDay:null};
+var game=null;
+
+function logPos(v){return (Math.log(v)-Math.log(MIN))/(Math.log(MAX)-Math.log(MIN))}
+function sliderVal(){return Math.round(Math.exp(Math.log(MIN)+($("slider").value/1000)*(Math.log(MAX)-Math.log(MIN)))/1000)*1000}
+function setGuess(v){v=Math.max(MIN,Math.min(MAX,Math.round(v)));
+  $("guess").value=v.toLocaleString("en-US");
+  $("slider").value=Math.round(logPos(v)*1000)}
+
+function newGame(city,isDaily){
+  game={city:city,price:city[2],guesses:[],lo:MIN,hi:MAX,done:false,wonGame:false,isDaily:isDaily};
+  $("city").textContent=city[0]+", "+city[1];
+  $("mode").textContent=isDaily?"Daily puzzle":"Practice city";
+  $("feedback").textContent="";
+  $("result").classList.remove("show");
+  $("guessBtn").disabled=false;
+  setGuess(US_TYPICAL);
+  renderRows();renderRange();
+  $("guess").focus();
+}
+function renderRows(){
+  var html="";
+  for(var i=0;i<MAXG;i++){
+    var g=game.guesses[i];
+    if(!g){html+='<div class="row empty"><span class="n">'+(i+1)+'</span><span>Guess '+(i+1)+'</span></div>';continue}
+    var pct=Math.abs(g-game.price)/game.price*100, hint, cls;
+    if(pct<=5){hint="🎯 Nailed it";cls="win"}
+    else if(g<game.price){hint="Higher ↑";cls="up"}else{hint="Lower ↓";cls="down"}
+    html+='<div class="row"><span class="n">'+(i+1)+'</span><span class="amt">'+fmt(g)+'</span>'+
+      '<span class="hint '+cls+'">'+hint+'<small>'+pct.toFixed(1)+'% away</small></span></div>';
+  }
+  $("rows").innerHTML=html;
+}
+function renderRange(){
+  var bar=$("rangebar");
+  bar.querySelectorAll(".marker").forEach(function(m){m.remove()});
+  var l=logPos(game.lo)*100,w=(logPos(game.hi)-logPos(game.lo))*100;
+  $("rangefill").style.left=l+"%";$("rangefill").style.width=w+"%";
+  game.guesses.forEach(function(g){
+    var m=document.createElement("div");m.className="marker";
+    m.style.left=(logPos(Math.max(MIN,Math.min(MAX,g)))*100)+"%";bar.appendChild(m);
+  });
+  $("loLabel").textContent=fmt(game.lo);$("hiLabel").textContent=fmt(game.hi);
+}
+function warmth(pct){
+  if(pct<=5)return["🎯","hot"];if(pct<=10)return["🔥 Very warm","hot"];
+  if(pct<=20)return["Warm","warm"];if(pct<=40)return["Cool","cold"];return["🧊 Ice cold","cold"];
+}
+function shareSquares(){
+  return game.guesses.map(function(g){
+    var pct=Math.abs(g-game.price)/game.price*100;
+    var sq=pct<=5?"🟩":pct<=15?"🟨":pct<=30?"🟧":"🟥";
+    return sq+(pct<=5?"":(g<game.price?"↑":"↓"));
+  }).join(" ");
+}
+function submitGuess(e){
+  e.preventDefault();
+  if(!game||game.done)return;
+  var v=parseInt($("guess").value.replace(/[^0-9]/g,""),10);
+  if(!v||v<10000){toast("Enter a guess of at least $10,000");return}
+  game.guesses.push(v);
+  var pct=Math.abs(v-game.price)/game.price*100;
+  if(v<game.price)game.lo=Math.max(game.lo,v);else if(v>game.price)game.hi=Math.min(game.hi,v);
+  var w=warmth(pct);
+  if(pct<=5){finish(true)}
+  else if(game.guesses.length>=MAXG){finish(false)}
+  else{
+    $("feedback").innerHTML='<span class="'+w[1]+'">'+w[0]+'</span> — go '+(v<game.price?"higher ↑":"lower ↓")+
+      '. '+(MAXG-game.guesses.length)+' guess'+(MAXG-game.guesses.length===1?"":"es")+' left.';
+  }
+  renderRows();renderRange();
+}
+function finish(wonGame){
+  game.done=true;game.wonGame=wonGame;
+  $("guessBtn").disabled=true;
+  var best=Math.min.apply(null,game.guesses.map(function(g){return Math.abs(g-game.price)/game.price*100}));
+  var pts=wonGame?Math.round(500+100*(MAXG-game.guesses.length)+Math.max(0,100-best*10))
+                 :Math.round(Math.max(0,200-best*4));
+  game.points=pts;
+  if(game.isDaily){
+    stats.played++;stats.score+=pts;
+    if(wonGame){stats.won++;stats.streak=(stats.lastDay===dayN-1)?stats.streak+1:1}
+    else stats.streak=0;
+    stats.lastDay=dayN;
+  }
+  renderStats();
+  $("resultTitle").textContent=wonGame
+    ?(game.guesses.length===1?"Hole in one! 🏆":"You got it in "+game.guesses.length+"! 🎉")
+    :"Out of guesses";
+  $("answer").textContent=fmt(game.price);
+  $("resultText").textContent="The typical home in "+game.city[0]+", "+game.city[1]+" is "+fmt(game.price)+
+    " (Zillow ZHVI, Oct 2026) — "+(game.price>=US_TYPICAL?
+      Math.round((game.price/US_TYPICAL-1)*100)+"% above":""+Math.round((1-game.price/US_TYPICAL)*100)+"% below")+
+    " the US typical of "+fmt(US_TYPICAL)+". You scored "+pts+" points"+
+    (game.isDaily?"":" (practice — doesn't count toward your streak)")+".";
+  $("shareGrid").textContent=shareSquares();
+  $("result").classList.add("show");
+  drawCard();
+  updateCountdown();
+  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function resultText(){
+  var head=game.isDaily?("🏠 Daily Home Price #"+(dayN+1)):("🏠 Home Price Practice");
+  return head+" — "+game.city[0]+", "+game.city[1]+"\n"+
+    (game.wonGame?("Got it in "+game.guesses.length+"/5"):"Missed it (X/5)")+" · "+game.points+" pts\n"+
+    shareSquares()+"\nTypical price: "+fmt(game.price);
+}
+function drawCard(){
+  var c=$("card"),x=c.getContext("2d");
+  x.fillStyle="#0d4d2f";x.fillRect(0,0,1080,1080);
+  x.fillStyle="#c08a2d";x.fillRect(0,0,1080,18);
+  x.fillStyle="#ffffff";x.textAlign="center";
+  x.font="800 44px 'Libre Franklin',sans-serif";
+  x.fillText(game.isDaily?("DAILY HOME PRICE #"+(dayN+1)):"HOME PRICE PRACTICE",540,150);
+  x.font="900 92px 'Libre Franklin',sans-serif";
+  x.fillText(game.city[0]+", "+game.city[1],540,290);
+  x.font="500 40px 'Libre Franklin',sans-serif";x.fillStyle="#bfe3cf";
+  x.fillText(game.wonGame?("Guessed within 5% in "+game.guesses.length+" of 5"):"Couldn't crack it in 5",540,370);
+  x.font="90px sans-serif";x.fillText(shareSquares().replace(/ /g,""),540,520);
+  x.fillStyle="#ffffff";x.font="700 110px 'IBM Plex Mono',monospace";
+  x.fillText(fmt(game.price),540,700);
+  x.font="500 38px 'Libre Franklin',sans-serif";x.fillStyle="#bfe3cf";
+  x.fillText("typical home price · "+game.points+" points",540,770);
+  x.font="500 32px 'Libre Franklin',sans-serif";
+  x.fillText("Data: Zillow ZHVI, Oct 2026",540,990);
+}
+function renderStats(){
+  $("streak").textContent=stats.streak;$("played").textContent=stats.played;
+  $("won").textContent=stats.won;$("score").textContent=stats.score.toLocaleString();
+  $("codeBox").value=btoa(JSON.stringify(stats)).replace(/=+$/,"");
+}
+function updateCountdown(){
+  var now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  var s=Math.floor((mid-now)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);
+  $("countdown").textContent="Next daily puzzle in "+h+"h "+m+"m.";
+}
+
+/* init */
+$("puzzleMeta").innerHTML="Puzzle <b>#"+(dayN+1)+"</b> · "+today.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" · "+CITIES.length+" cities in rotation";
+var y=cityForDay(dayN-1);
+$("yesterday").innerHTML="Yesterday: <b>"+y[0]+", "+y[1]+"</b> — "+fmt(y[2]);
+[150000,250000,364288,500000,750000,1000000].forEach(function(v){
+  var b=document.createElement("button");b.type="button";b.className="chip";
+  b.textContent=v===US_TYPICAL?"US typical "+fmt(v):fmt(v);
+  b.onclick=function(){setGuess(v)};$("chips").appendChild(b);
+});
+$("slider").addEventListener("input",function(){$("guess").value=sliderVal().toLocaleString("en-US")});
+$("guess").addEventListener("input",function(){
+  var v=parseInt($("guess").value.replace(/[^0-9]/g,""),10);
+  if(v)$("slider").value=Math.round(logPos(Math.max(MIN,Math.min(MAX,v)))*1000);
+});
+$("guess").addEventListener("blur",function(){
+  var v=parseInt($("guess").value.replace(/[^0-9]/g,""),10);if(v)setGuess(v);
+});
+$("guessForm").addEventListener("submit",submitGuess);
+$("practiceBtn").addEventListener("click",function(){
+  var c;do{c=CITIES[Math.floor(Math.random()*CITIES.length)]}while(game&&c===game.city);
+  newGame(c,false);window.scrollTo({top:0,behavior:"smooth"});
+});
+$("copyBtn").addEventListener("click",function(){
+  navigator.clipboard.writeText(resultText()).then(function(){toast("Result copied — paste it anywhere")},
+    function(){toast("Copy failed — long-press the result to copy")});
+});
+$("pngBtn").addEventListener("click",function(){
+  drawCard();var c=$("card");c.style.display="block";
+  var a=document.createElement("a");a.download="home-price-"+game.city[0].toLowerCase().replace(/[^a-z]+/g,"-")+".png";
+  a.href=c.toDataURL("image/png");a.click();toast("Share card downloaded");
+});
+$("copyCode").addEventListener("click",function(){
+  navigator.clipboard.writeText($("codeBox").value).then(function(){toast("Streak code copied")});
+});
+$("restoreBtn").addEventListener("click",function(){
+  try{var s=JSON.parse(atob($("restoreBox").value.trim()));
+    if(typeof s.streak!=="number")throw 0;stats=s;renderStats();toast("Streak restored: 🔥 "+stats.streak);
+  }catch(e){toast("That code doesn't look right")}
+});
+renderStats();
+newGame(cityForDay(dayN),true);
+setInterval(updateCountdown,60000);
+</script>
+</body>
+</html>

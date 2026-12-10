@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://daily-home-price-game.pages.dev/sitemap.xml

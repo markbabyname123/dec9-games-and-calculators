@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="data:," rel="icon"/>
+<title>Rent vs Buy Calculator by City</title>
+<meta content="Should you rent or buy in your city? Real Zillow home values and rents for 596 US metros plus the latest Freddie Mac mortgage rate, with a break-even verdict for each city." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800;900&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14202e;--mut:#5b6b7c;--line:#d9e1e9;--buy:#0b7a5c;--buybg:#e2f2ec;--rent:#c2410c;--rentbg:#fdeee4;--navy:#102a43;--accent:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#0c141d;--card:#14202e;--ink:#e8eef4;--mut:#9db0c2;--line:#27394c;--buy:#3ecf9f;--buybg:#10332a;--rent:#fb923c;--rentbg:#3a2415;--navy:#0a1c2e;--accent:#7aa7ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Libre Franklin",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:40px;font:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px}
+.hero{background:var(--navy);color:#fff;border-radius:20px;padding:28px 24px;margin-bottom:18px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.02;margin:0 0 10px;font-weight:900;letter-spacing:-.02em}
+.hero p{margin:0;color:#c7d7e6;max-width:680px;line-height:1.55}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-family:"IBM Plex Mono",monospace;font-size:19px}
+.stat span{font-size:12px;color:#b9cbdd}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{margin:0 0 14px;font-size:20px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 5px}
+select,input[type=number],input[type=search]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.val{font-family:"IBM Plex Mono",monospace;color:var(--ink)}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.verdict{border-radius:16px;padding:22px;margin-bottom:16px}
+.verdict.buy{background:var(--buybg)} .verdict.rent{background:var(--rentbg)}
+.verdict .big{font-size:clamp(28px,5vw,42px);font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.verdict.buy .big{color:var(--buy)} .verdict.rent .big{color:var(--rent)}
+.verdict p{margin:10px 0 0;line-height:1.55}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+@media(max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-family:"IBM Plex Mono",monospace;font-size:18px}
+.kpi span{font-size:12px;color:var(--mut)}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:11px;padding:11px 16px;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+section{margin-top:34px}
+section>h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mut);line-height:1.55;margin:0 0 16px;max-width:760px}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.boards{grid-template-columns:1fr}}
+.board ol{margin:0;padding:0;list-style:none}
+.board li{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);align-items:center}
+.board li:last-child{border-bottom:0}
+.citybtn{background:none;border:0;color:var(--ink);font-weight:700;text-align:left;cursor:pointer;padding:6px 0}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mut);white-space:nowrap}
+.badge{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.badge.buy{background:var(--buybg);color:var(--buy)} .badge.rent{background:var(--rentbg);color:var(--rent)} .badge.toss{background:var(--bg);color:var(--mut)}
+.citygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:14px}
+.citycard{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;color:var(--ink)}
+.citycard b{display:block;margin-bottom:5px}
+.citycard span{font-size:13px;color:var(--mut);line-height:1.5;display:block}
+.citycard .badge{display:inline-block;margin-top:8px}
+.note{font-size:13px;color:var(--mut);line-height:1.6}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--navy);color:#dbeafe;border-radius:12px;padding:16px;overflow:auto;font-size:12px;line-height:1.55}
+a{color:var(--accent)}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<h1>Rent or buy?<br/>Your city decides.</h1>
+<p>The same house, the same mortgage rate — and the verdict flips by city. Pick yours: typical home value and typical rent from Zillow Research, the latest Freddie Mac 30-year rate from FRED, and a full break-even simulation.</p>
+<div class="stats">
+<div class="stat"><b>596</b><span>US metros</span></div>
+<div class="stat"><b>7.21%</b><span>30-yr fixed · wk ending Dec 3, 2026</span></div>
+<div class="stat"><b>$364,288</b><span>US typical home value · Oct 2026</span></div>
+<div class="stat"><b>$1,913/mo</b><span>US typical rent · Oct 2026</span></div>
+</div>
+</header>
+<div class="grid">
+<div class="card">
+<h2>Your numbers</h2>
+<label for="city">City / metro</label>
+<select id="city"></select>
+<p class="note" id="citynote"></p>
+<div class="row">
+<div><label for="price">Home price ($)</label><input id="price" step="1000" type="number"/></div>
+<div><label for="rent">Monthly rent ($)</label><input id="rent" step="25" type="number"/></div>
+</div>
+<label>Years you'll stay: <span class="val" id="yearsval"></span></label>
+<input id="years" max="20" min="1" step="1" type="range" value="7"/>
+<label>Down payment: <span class="val" id="downval"></span></label>
+<input id="down" max="50" min="0" step="1" type="range" value="20"/>
+<label>Mortgage rate: <span class="val" id="rateval"></span></label>
+<input id="rate" max="11" min="3" step="0.01" type="range" value="7.21"/>
+<details>
+<summary>Assumptions</summary>
+<div class="row">
+<div><label for="appr">Home appreciation %/yr</label><input id="appr" step="0.25" type="number" value="3"/></div>
+<div><label for="rentg">Rent growth %/yr</label><input id="rentg" step="0.25" type="number" value="3"/></div>
+<div><label for="inv">Investment return %/yr</label><input id="inv" step="0.25" type="number" value="6"/></div>
+<div><label for="tax">Property tax %/yr</label><input id="tax" step="0.1" type="number" value="1.1"/></div>
+</div>
+<p class="note">Also modeled: 2% buying closing costs, 6% selling costs, insurance 0.35%/yr, maintenance 1%/yr, PMI 0.5%/yr while equity is under 20%. The renter invests the down payment and any monthly savings at the investment return.</p>
+</details>
+</div>
+<div class="card">
+<div class="verdict" id="verdict"></div>
+<div class="kpis" id="kpis"></div>
+<h2 style="font-size:17px">Net worth over time</h2>
+<div id="chart"></div>
+<div class="legend"><span><span class="dot" style="background:var(--buy)"></span>Buy</span><span><span class="dot" style="background:var(--rent)"></span>Rent &amp; invest the difference</span></div>
+<div class="btnrow">
+<button class="btn" id="cardbtn">Download share card (PNG)</button>
+<button class="btn alt" id="copybtn">Copy result text</button>
+</div>
+<p aria-live="polite" class="note" id="copymsg"></p>
+</div>
+</div>
+<section>
+<h2>Where buying wins, where renting wins</h2>
+<p class="sub">Ranked by price-to-rent ratio (typical home value ÷ a year of typical rent) among the 100 largest metros. Under ~15, buying usually pays; over ~20, renting usually does. Tap a city to run its full verdict.</p>
+<div class="boards">
+<div class="card board"><h2>Best cities to buy</h2><ol id="buyboard"></ol></div>
+<div class="card board"><h2>Best cities to rent</h2><ol id="rentboard"></ol></div>
+</div>
+</section>
+<section>
+<h2>Every city's verdict</h2>
+<p class="sub">All 596 metros with both a Zillow home value and rent index. Badge = who comes out ahead after 7 years at 20% down and today's 7.21% rate. Search, then tap for the full verdict page — each city opens at its own address (…#/city/miami-fl), so a verdict can be bookmarked and sent as-is.</p>
+<input aria-label="Search cities" id="search" placeholder="Search a city or state — e.g. Tampa, TX, Ohio…" type="search"/>
+<div class="citygrid" id="citygrid"></div>
+<p class="note" id="citycount"></p>
+</section>
+<section>
+<h2>How the math works</h2>
+<p class="sub">Both households spend the same amount each month. The buyer pays principal, interest, tax, insurance, maintenance and PMI, then sells at the end (minus 6% costs) and keeps the equity. The renter pays rent and invests the down payment, closing costs, and every month's savings versus owning. Whoever has more at the end wins — that's the only honest comparison, because it prices the opportunity cost of the down payment.</p>
+<p class="note">Home values: Zillow Home Value Index (ZHVI), all homes, mid-tier, smoothed &amp; seasonally adjusted. Rents: Zillow Observed Rent Index (ZORI), all homes, smoothed. Both October 2026, the latest published when this snapshot was built on Dec 9, 2026. Mortgage rate: Freddie Mac 30-year fixed via FRED (MORTGAGE30US), week ending Dec 3, 2026. Data: <a href="https://www.zillow.com/research/data/">Zillow Research</a> (free for public use with attribution) and FRED (public domain). This is a model, not financial advice — your tax situation, job stability and how long you actually stay matter more than any index.</p>
+</section>
+<div aria-hidden="true" hidden=""><pre id="workflow"></pre><button id="wfcopy"></button><p id="wfmsg"></p></div>
+<footer class="note">Snapshot built Dec 9, 2026 · Zillow ZHVI &amp; ZORI (Oct 2026) with attribution to Zillow Research · Freddie Mac rate via FRED (public domain)</footer>
+</div>
+<script>
+var CITIES=[["New York, NY",730098,3450,4.7,4.2],["Los Angeles, CA",948751,2913,1.1,2.1],["Chicago, IL",355724,2123,5.1,4.7],["Dallas, TX",355153,1647,-2.0,1.1],["Houston, TX",300544,1622,-1.8,0.3],["Washington, DC",568080,2379,0.0,1.9],["Philadelphia, PA",384753,1884,2.4,3.4],["Miami, FL",478673,2652,0.7,2.1],["Atlanta, GA",372927,1828,-1.6,2.4],["Boston, MA",724414,2945,1.8,2.3],["Phoenix, AZ",438867,1717,-1.1,1.4],["San Francisco, CA",1125840,3438,3.6,12.2],["Riverside, CA",579656,2522,0.7,3.1],["Detroit, MI",261543,1497,1.6,4.4],["Seattle, WA",712034,2225,-2.1,2.0],["Minneapolis, MN",383170,1733,1.6,3.3],["San Diego, CA",926859,2936,0.9,2.3],["Tampa, FL",356170,1975,-0.6,0.8],["Denver, CO",551484,1884,-1.9,0.6],["Baltimore, MD",395589,1916,0.3,3.1],["St. Louis, MO",272313,1416,3.1,3.8],["Orlando, FL",381458,1908,-1.2,1.2],["Charlotte, NC",378467,1713,-1.0,1.8],["San Antonio, TX",272475,1402,-1.9,-0.1],["Portland, OR",534997,1799,-0.3,1.6],["Sacramento, CA",570890,2282,0.1,2.2],["Pittsburgh, PA",225658,1478,0.5,3.8],["Cincinnati, OH",304027,1540,2.1,3.0],["Austin, TX",409032,1584,-4.1,1.1],["Las Vegas, NV",419365,1723,-2.5,0.6],["Kansas City, MO",323161,1514,3.6,4.0],["Columbus, OH",325824,1523,1.2,2.7],["Indianapolis, IN",290340,1510,1.0,3.8],["Cleveland, OH",249000,1417,3.9,4.2],["San Jose, CA",1529479,3811,-0.1,8.9],["Nashville, TN",446521,1787,-0.6,1.5],["Virginia Beach, VA",370682,1878,2.8,7.5],["Providence, RI",519666,2145,3.5,3.8],["Jacksonville, FL",349151,1661,0.2,2.6],["Milwaukee, WI",382089,1501,5.0,4.7],["Oklahoma City, OK",242135,1370,0.9,2.5],["Raleigh, NC",425747,1658,-1.8,1.9],["Memphis, TN",241757,1400,-0.0,1.6],["Richmond, VA",390169,1694,2.5,2.9],["Louisville, KY",276651,1359,1.4,2.2],["New Orleans, LA",254566,1565,1.0,2.0],["Salt Lake City, UT",553784,1637,0.6,1.4],["Hartford, CT",397327,1957,5.1,3.7],["Buffalo, NY",284125,1444,3.3,4.4],["Birmingham, AL",259344,1407,2.3,3.9],["Rochester, NY",279209,1523,4.9,2.9],["Grand Rapids, MI",351943,1705,4.7,4.3],["Tucson, AZ",334531,1490,-1.8,2.2],["Urban Honolulu, HI",860014,2976,2.6,3.8],["Tulsa, OK",250539,1363,2.8,3.3],["Fresno, CA",404281,1977,0.9,3.3],["Worcester, MA",472955,2088,1.9,1.8],["Omaha, NE",304421,1389,2.8,1.7],["Bridgeport, CT",684787,2800,6.0,2.9],["Greenville, SC",310419,1550,1.0,2.7],["Albuquerque, NM",345829,1502,1.4,2.0],["Bakersfield, CA",360168,1801,0.1,3.1],["Albany, NY",369947,1681,4.8,4.4],["Knoxville, TN",361500,1710,1.7,2.1],["Baton Rouge, LA",245537,1358,2.5,2.8],["McAllen, TX",187883,1133,-0.3,1.2],["New Haven, CT",403040,1997,4.9,2.5],["El Paso, TX",233261,1486,2.8,4.3],["Allentown, PA",362646,1809,3.2,3.5],["Oxnard, CA",870323,2920,0.9,1.6],["Columbia, SC",252399,1560,1.3,2.4],["North Port, FL",405608,2081,-1.1,0.4],["Charleston, SC",431619,2039,-0.2,5.0],["Greensboro, NC",258925,1390,0.5,3.0],["Stockton, CA",518420,2416,-1.8,1.8],["Cape Coral, FL",335946,1795,-2.8,0.4],["Boise City, ID",489910,1913,1.8,8.5],["Colorado Springs, CO",442057,1740,-1.7,4.2],["Little Rock, AR",227541,1205,3.3,1.5],["Lakeland, FL",293954,1791,-2.0,1.0],["Akron, OH",237909,1294,4.0,4.3],["Des Moines, IA",289557,1274,0.4,2.7],["Springfield, MA",370601,1988,3.2,3.7],["Ogden, UT",504792,1646,1.0,1.9],["Madison, WI",439816,1850,3.0,1.5],["Winston, NC",275635,1495,1.3,4.8],["Deltona, FL",329949,1750,0.2,1.3],["Syracuse, NY",266568,1616,6.5,4.3],["Provo, UT",532730,1779,0.8,1.5],["Toledo, OH",201281,1248,3.2,4.3],["Wichita, KS",219970,1180,2.7,4.1],["Durham, NC",397586,1666,-2.9,3.1],["Augusta, GA",247989,1469,2.6,2.9],["Palm Bay, FL",342383,1885,-0.1,1.9],["Jackson, MS",208952,1441,2.4,3.7],["Harrisburg, PA",306278,1473,2.4,2.7],["Spokane, WA",409256,1488,0.0,3.3],["Scranton, PA",232898,1353,2.8,4.5],["Chattanooga, TN",317452,1486,-0.4,2.9],["Modesto, CA",461613,2051,0.3,2.2],["Lancaster, PA",384397,1563,4.2,3.0],["Portland, ME",529928,2262,2.0,2.4],["Youngstown, OH",171747,1057,4.5,4.6],["Lansing, MI",243700,1307,3.3,6.5],["Fayetteville, AR",362029,1549,1.9,0.7],["Fayetteville, NC",252660,1437,0.0,2.4],["Lexington, KY",323319,1573,3.1,4.0],["Pensacola, FL",305853,1711,1.6,2.4],["Santa Rosa, CA",780675,2644,1.1,4.4],["Reno, NV",569490,2061,2.5,8.5],["Huntsville, AL",312822,1387,1.1,2.5],["Port St. Lucie, FL",381990,2325,-0.3,1.9],["Lafayette, LA",201280,1361,2.5,2.6],["Myrtle Beach, SC",338471,1721,0.6,2.2],["Springfield, MO",269716,1241,3.2,5.1],["Visalia, CA",360173,1772,1.9,1.8],["Killeen, TX",247100,1295,-1.4,0.1],["Asheville, NC",412349,1712,-3.3,0.6],["York, PA",308462,1358,3.5,5.1],["Vallejo, CA",567745,2460,-0.6,2.8],["Santa Maria, CA",1000062,3419,4.1,3.3],["Salinas, CA",846008,2740,1.4,1.9],["Salem, OR",444184,1619,0.2,0.2],["Mobile, AL",192263,1271,0.4,3.4],["Reading, PA",313523,1523,3.9,2.9],["Corpus Christi, TX",218023,1451,0.6,2.5],["Brownsville, TX",202253,1489,1.0,5.6],["Manchester, NH",515135,2107,2.0,3.7],["Fort Wayne, IN",256388,1252,3.7,6.7],["Gulfport, MS",221697,1420,1.9,0.5],["Salisbury, MD",424074,1878,0.3,4.7],["Flint, MI",192759,1031,3.7,5.1],["Peoria, IL",171129,1130,6.1,4.9],["Canton, OH",216635,1115,4.8,3.6],["Savannah, GA",337955,1745,-3.0,-1.1],["Anchorage, AK",421715,1869,5.1,4.1],["Beaumont, TX",185212,1294,3.9,1.8],["Shreveport, LA",181544,1236,4.0,4.9],["Trenton, NJ",437359,2478,-0.0,3.6],["Montgomery, AL",211412,1372,3.1,2.8],["Davenport, IA",193630,1021,4.6,3.6],["Tallahassee, FL",279452,1460,1.1,0.6],["Eugene, OR",448025,1783,0.8,2.5],["Naples, FL",554673,2685,-0.7,3.2],["Ann Arbor, MI",407729,2032,1.9,1.9],["Ocala, FL",267671,1581,-2.0,0.6],["Hickory, NC",264389,1590,1.4,2.0],["Huntington, WV",165261,1085,1.5,3.0],["Fort Collins, CO",541893,1952,-0.3,2.4],["Rockford, IL",221816,1378,8.2,8.1],["Lincoln, NE",297863,1271,2.9,1.8],["Gainesville, FL",296239,1643,-1.1,2.9],["Boulder, CO",705620,2443,-0.4,3.4],["Green Bay, WI",342808,1141,5.0,4.5],["Columbus, GA",208237,1321,3.5,4.5],["South Bend, IN",235805,1244,6.1,2.6],["Spartanburg, SC",274268,1448,0.7,2.8],["Greeley, CO",483621,1735,-2.1,0.8],["Lubbock, TX",210030,1274,2.4,1.6],["Clarksville, TN",287566,1329,0.2,2.0],["Roanoke, VA",295406,1393,2.9,4.3],["Evansville, IN",224157,1050,3.8,1.1],["Kingsport, TN",242637,1353,0.9,1.4],["Kennewick, WA",433138,1665,0.3,0.3],["Utica, NY",229505,1396,5.0,4.3],["Hagerstown, MD",321112,1581,2.0,2.4],["Duluth, MN",258727,1501,4.5,4.6],["Olympia, WA",515492,2036,-0.3,3.0],["Longview, TX",215935,1119,1.2,3.6],["Wilmington, NC",441901,1746,0.8,5.1],["San Luis Obispo, CA",894412,2792,1.8,4.7],["Crestview, FL",437489,1968,1.0,3.8],["Merced, CA",412949,1985,-0.2,0.4],["Waco, TX",249405,1438,0.5,2.1],["Cedar Rapids, IA",243155,1237,4.0,15.1],["Atlantic City, NJ",384366,2038,3.8,4.6],["Bremerton, WA",573261,2032,0.9,3.1],["Sioux Falls, SD",334827,1260,0.9,3.3],["Santa Cruz, CA",1139854,3392,4.4,3.1],["Erie, PA",221330,1086,4.3,2.0],["Norwich, CT",428104,2091,7.1,5.3],["Amarillo, TX",218778,1343,4.1,8.2],["Laredo, TX",214623,1098,1.8,2.9],["Tuscaloosa, AL",236893,1722,0.7,5.5],["College Station, TX",303569,1624,-0.3,0.0],["Kalamazoo, MI",273221,1321,4.0,5.2],["Lynchburg, VA",285164,1260,2.6,2.6],["Charleston, WV",148751,1144,0.9,2.9],["Yakima, WA",345620,1317,0.2,0.9],["Fargo, ND",323433,1113,3.3,4.2],["Binghamton, NY",201523,1634,6.9,5.0],["Fort Smith, AR",199165,1066,3.9,3.6],["Appleton, WI",346164,1230,5.0,7.5],["Topeka, KS",215826,1219,1.3,3.8],["Macon, GA",196167,1222,2.6,2.7],["Tyler, TX",264782,1276,-0.4,2.0],["Barnstable Town, MA",757424,2559,3.0,3.3],["Daphne, AL",371552,1692,0.2,2.2],["Bellingham, WA",602568,1979,-0.1,2.4],["Burlington, VT",459196,2586,-0.3,1.4],["Rochester, MN",335325,1575,3.4,2.1],["Lafayette, IN",282275,1475,2.8,1.7],["Champaign, IL",234664,1351,4.5,4.4],["Medford, OR",428830,1872,0.7,3.1],["Charlottesville, VA",459504,2062,1.1,2.6],["Lake Charles, LA",194961,1359,2.4,18.2],["Las Cruces, NM",283195,1458,-0.8,4.0],["Chico, CA",392760,1603,0.0,1.9],["Hilton Head Island, SC",519623,1984,0.6,1.1],["Athens, GA",364171,1842,1.5,1.6],["Lake Havasu City, AZ",347362,1531,1.7,2.0],["Columbia, MO",317681,1422,2.5,6.0],["Springfield, IL",196319,1246,6.8,3.2],["Houma, LA",179623,1293,-2.3,5.6],["Monroe, LA",167871,1131,3.6,10.0],["Elkhart, IN",266040,1163,5.3,3.7],["Johnson City, TN",277718,1471,1.3,2.5],["Yuma, AZ",280526,1404,0.3,3.4],["Gainesville, GA",381409,1714,-1.5,3.2],["Jacksonville, NC",291029,1560,3.0,4.2],["Florence, SC",190970,1472,4.7,1.4],["Hilo, HI",567134,2576,1.8,10.7],["St. Cloud, MN",306351,1202,2.2,6.4],["Racine, WI",312755,1436,5.8,5.2],["Bend, OR",652573,2163,-0.8,2.7],["Saginaw, MI",171743,1053,5.3,6.9],["Warner Robins, GA",253069,1506,2.8,3.2],["Terre Haute, IN",164700,1015,1.2,2.9],["Torrington, CT",423574,1817,3.2,5.0],["Punta Gorda, FL",299855,1803,-1.8,-0.2],["Billings, MT",404143,1414,2.2,3.6],["Redding, CA",368203,1597,-0.0,3.3],["Kingston, NY",445595,2003,3.7,3.7],["Panama City, FL",340105,1696,0.2,2.1],["Joplin, MO",225461,1229,2.6,3.9],["Dover, DE",369009,1798,2.4,4.4],["El Centro, CA",380381,1805,4.2,7.9],["Jackson, TN",200556,1388,0.4,2.4],["Yuba City, CA",424104,2017,-0.4,-0.6],["Bowling Green, KY",255381,1211,-0.7,1.8],["St. George, UT",520479,1841,-0.5,0.7],["Muskegon, MI",253108,1200,4.1,2.7],["Abilene, TX",222349,1956,10.5,25.5],["Iowa City, IA",298537,1873,2.8,5.8],["Auburn, AL",346229,1598,3.6,4.7],["Midland, TX",328391,1555,1.5,-0.1],["Bloomington, IL",256734,1284,2.2,5.2],["Hattiesburg, MS",213441,1274,3.7,3.9],["Oshkosh, WI",302542,1281,4.6,6.3],["Eau Claire, WI",319204,1136,3.0,4.5],["Greenville, NC",240934,1515,0.8,2.1],["Burlington, NC",286980,1346,0.5,2.2],["Waterloo, IA",196580,1059,0.6,3.2],["Coeur d'Alene, ID",600701,1786,3.2,4.5],["East Stroudsburg, PA",311111,1905,1.8,3.2],["Pueblo, CO",278175,1298,-2.3,0.5],["Blacksburg, VA",280870,1781,2.6,3.9],["Wausau, WI",267931,942,8.3,3.6],["Kahului, HI",974905,3221,-2.9,4.3],["Janesville, WI",293496,1257,5.8,6.8],["Tupelo, MS",192218,1222,5.9,2.6],["Bloomington, IN",294910,1722,1.3,1.9],["Odessa, TX",250549,1572,2.9,0.2],["Jackson, MI",221305,1171,2.1,5.2],["State College, PA",350220,1994,2.5,3.2],["Sebastian, FL",364851,2130,-0.3,4.1],["Madera, CA",420444,2244,1.4,1.0],["Decatur, AL",227952,1066,0.5,2.8],["Chambersburg, PA",289638,1349,1.5,2.9],["Vineland, NJ",270935,1667,0.6,3.8],["Idaho Falls, ID",404086,1375,1.5,1.7],["Grand Junction, CO",425289,1701,1.1,1.2],["Elizabethtown, KY",242568,1295,-3.3,1.5],["Niles, MI",279092,1354,6.6,5.1],["Monroe, MI",267973,1335,5.6,4.0],["Santa Fe, NM",547013,1996,0.3,0.5],["Concord, NH",483417,2031,2.8,4.2],["Alexandria, LA",174687,1010,4.1,5.5],["Traverse City, MI",415845,1821,3.4,6.8],["Bangor, ME",274203,1530,1.4,4.4],["Homosassa Springs, FL",270054,1680,-0.6,1.4],["Hanford, CA",363192,1806,2.6,3.7],["Jefferson City, MO",273993,947,6.7,7.1],["Florence, AL",214149,1007,2.8,4.0],["Dothan, AL",191224,1192,1.1,3.5],["Albany, GA",165309,1040,4.0,4.8],["Sioux City, IA",221812,1183,3.1,3.8],["Wichita Falls, TX",174161,1298,2.3,8.9],["Texarkana, TX",180772,1280,2.6,4.0],["Valdosta, GA",223023,1291,3.7,2.4],["Logan, UT",459426,1443,2.5,2.4],["Flagstaff, AZ",619373,2063,0.2,0.9],["Rocky Mount, NC",195514,1145,1.1,3.0],["Pottsville, PA",179748,1183,4.4,3.2],["Dalton, GA",242767,1363,-0.2,4.9],["Lebanon, PA",318252,1385,5.0,2.5],["Morristown, TN",295192,1505,2.2,0.4],["Winchester, VA",382187,1861,1.3,2.7],["Wheeling, WV",139906,921,2.4,4.0],["Morgantown, WV",221832,1432,3.0,4.7],["La Crosse, WI",329508,1384,4.5,2.9],["Napa, CA",862102,2928,-0.7,2.4],["Rapid City, SD",369545,1439,1.9,3.6],["Sumter, SC",199102,1470,0.7,4.7],["Eureka, CA",421717,1574,-2.4,0.5],["Springfield, OH",198664,1201,2.8,6.8],["Harrisonburg, VA",347861,1712,2.2,6.8],["Battle Creek, MI",188247,1141,2.7,4.6],["Sherman, TX",278075,1320,-4.6,-2.6],["Manhattan, KS",266562,1257,2.8,3.8],["Carbondale, IL",148463,872,1.0,5.6],["Johnstown, PA",115086,879,4.2,4.6],["Jonesboro, AR",201666,1242,3.9,3.0],["Bismarck, ND",355425,1316,4.9,2.7],["Hammond, LA",222565,1330,0.9,3.7],["Pittsfield, MA",385697,1685,1.5,3.7],["Mount Vernon, WA",571437,2148,-0.0,3.9],["Jamestown, NY",178903,980,4.7,5.2],["The Villages, FL",387743,1721,-0.3,3.4],["Albany, OR",402942,1659,0.1,1.6],["Glens Falls, NY",311633,1508,4.5,7.4],["Lawton, OK",155465,1106,6.1,5.1],["Cleveland, TN",305621,1417,1.0,1.1],["Sierra Vista, AZ",258041,1247,-0.6,3.5],["Ames, IA",274332,1255,2.4,2.2],["Mansfield, OH",197090,911,5.7,5.3],["Staunton, VA",330730,1537,4.5,2.7],["Augusta, ME",310580,1444,0.4,5.3],["Altoona, PA",172346,965,5.5,4.0],["New Bern, NC",261372,1566,2.1,2.3],["Farmington, NM",276066,1360,5.7,4.0],["St. Joseph, MO",212074,1011,4.2,5.0],["San Angelo, TX",223336,1296,-5.9,5.8],["Wenatchee, WA",512388,1734,0.3,0.0],["Owensboro, KY",212371,1205,3.5,4.9],["Holland, MI",342791,1546,3.3,6.4],["Lumberton, NC",134180,1167,2.3,2.5],["Lawrence, KS",332669,1587,3.3,3.6],["Goldsboro, NC",178973,1495,-1.8,1.6],["Watertown, NY",231180,1431,5.8,5.2],["Sheboygan, WI",320397,1295,4.8,5.3],["Weirton, WV",130579,816,2.3,3.0],["Missoula, MT",564723,1664,1.0,4.4],["Bozeman, MT",692109,2233,1.1,5.5],["Anniston, AL",168990,1004,4.1,4.8],["Beckley, WV",148333,1054,2.1,9.5],["Williamsport, PA",235242,1054,3.3,1.5],["Brunswick, GA",318265,1653,1.2,1.9],["California, MD",429661,2020,2.4,3.0],["Twin Falls, ID",381705,1536,2.9,4.1],["Cookeville, TN",290189,1536,1.5,1.7],["Muncie, IN",168975,1024,4.4,3.4],["Michigan City, IN",257664,1195,4.3,8.2],["Roseburg, OR",336943,1326,-0.3,2.5],["Lewiston, ME",322355,1476,0.6,5.6],["Longview, WA",410716,1383,-0.3,3.1],["Ogdensburg, NY",150617,1251,6.6,7.8],["Kankakee, IL",223486,1329,5.7,4.7],["Bluefield, WV",145953,834,2.0,3.7],["Show Low, AZ",389038,1788,-0.0,4.1],["Richmond, KY",258500,1036,0.9,2.1],["Tullahoma, TN",310174,1489,1.6,3.1],["Whitewater, WI",400239,1766,3.9,9.0],["Ithaca, NY",346787,2073,3.1,1.3],["Grand Forks, ND",278896,1117,7.1,4.4],["Decatur, IL",121871,1087,3.2,7.1],["LaGrange, GA",199545,1272,2.1,10.4],["Bay City, MI",183213,973,6.2,4.5],["Fond du Lac, WI",288817,1206,4.6,8.0],["Gettysburg, PA",331538,1424,2.5,5.6],["Gadsden, AL",184782,1078,5.3,4.8],["Kalispell, MT",642823,1962,1.9,3.2],["Danville, VA",163417,1046,0.7,8.4],["Mankato, MN",302259,1367,2.0,4.4],["Lima, OH",189989,1190,4.6,3.8],["Truckee, CA",608919,2773,0.9,3.5],["Sebring, FL",229655,1471,-1.3,0.4],["Cheyenne, WY",389990,1512,3.1,6.5],["Hot Springs, AR",242233,1275,0.6,6.7],["Shelby, NC",203735,1212,-0.5,1.4],["Dubuque, IA",275686,1147,4.0,5.6],["Meridian, MS",115904,1228,-0.1,10.8],["Pinehurst, NC",406678,1717,0.6,-1.2],["Paducah, KY",169109,1233,-1.5,4.1],["Victoria, TX",218644,1174,1.8,4.6],["Rome, GA",231380,1245,1.1,2.2],["Sevierville, TN",405905,1777,0.1,8.9],["Moses Lake, WA",351489,1465,-0.9,-1.0],["Cape Girardeau, MO",224581,1039,4.7,2.3],["Albertville, AL",238821,1356,2.3,-1.1],["Fairbanks, AK",311129,1797,6.0,5.7],["Brainerd, MN",354889,1382,2.9,1.7],["Cumberland, MD",168111,959,2.5,3.8],["Ocean City, NJ",816017,2078,9.6,3.8],["Corvallis, OR",547418,1834,0.1,0.6],["Pocatello, ID",346687,1098,1.6,-0.3],["Corning, NY",172409,1221,3.9,2.5],["Sunbury, PA",163610,993,1.4,10.3],["Ukiah, CA",484840,1954,-1.7,5.9],["Hermiston, OR",311945,1517,2.7,-0.2],["Clarksburg, WV",151543,1110,1.0,1.9],["Parkersburg, WV",169162,1009,0.6,4.7],["Beaver Dam, WI",318641,1251,5.7,8.0],["Pine Bluff, AR",97258,844,-2.8,-1.1],["Grants Pass, OR",384114,1520,-0.4,3.6],["Cullman, AL",253997,1414,2.8,4.9],["Lufkin, TX",196072,1242,-0.9,1.3],["Zanesville, OH",210294,1080,2.3,2.9],["New Castle, PA",166747,1103,4.7,8.9],["Oak Harbor, WA",628960,2087,0.3,4.1],["Orangeburg, SC",163961,1145,4.5,7.6],["Watertown, WI",362668,1182,5.1,5.1],["Elmira, NY",164045,1165,6.8,9.8],["Great Falls, MT",338780,1441,2.6,4.2],["Russellville, AR",196774,884,3.2,5.9],["Indiana, PA",171749,1867,8.6,23.6],["Midland, MI",240285,1336,8.6,6.3],["Kokomo, IN",191018,1093,3.9,7.2],["Bloomsburg, PA",247588,1195,4.0,6.9],["Helena, MT",469791,1697,2.7,2.4],["Key West, FL",969504,3561,2.3,-1.1],["Talladega, AL",178069,1167,-0.1,-2.2],["Stillwater, OK",241828,1297,3.7,5.8],["Columbus, IN",273463,1337,2.5,4.7],["Athens, TX",261985,1397,-1.2,9.4],["Centralia, WA",424977,1513,0.8,3.2],["Manitowoc, WI",262226,1129,4.7,5.4],["Hinesville, GA",255536,1703,0.1,2.2],["Warsaw, IN",291306,1293,6.8,4.9],["Statesboro, GA",274324,1429,-0.7,0.1],["Casper, WY",310858,1466,2.5,4.1],["Wilson, NC",214502,1549,-0.7,1.8],["Glenwood Springs, CO",973638,3213,4.0,3.3],["Seneca, SC",285748,1460,1.5,2.3],["Minot, ND",266340,1254,3.0,7.6],["Searcy, AR",203875,1034,3.3,1.9],["Grand Island, NE",251161,1384,-0.4,1.5],["Port Angeles, WA",478756,2045,-1.4,0.3],["Huntsville, TX",271550,1290,0.3,0.8],["Keene, NH",387862,1922,2.7,3.8],["Heber, UT",1140953,2979,4.0,6.4],["Quincy, IL",189501,960,6.3,6.5],["Sandusky, OH",239154,1568,3.7,7.9],["Findlay, OH",239351,1348,3.8,10.6],["Frankfort, KY",251190,1066,0.5,2.3],["Danville, IL",95583,914,2.5,2.2],["Aberdeen, WA",311415,1528,-2.9,3.8],["Jefferson, GA",397272,2111,-0.9,0.9],["Kapaa, HI",1015492,5067,1.8,20.6],["Palatka, FL",214463,1404,0.5,-0.4],["Hobbs, NM",192602,1494,2.7,9.0],["Shawnee, OK",192088,1074,3.2,3.2],["Stevens Point, WI",312816,1290,8.4,2.9],["Greeneville, TN",245675,1296,1.8,1.4],["Greenwood, SC",171887,1062,-0.1,4.2],["Lake City, FL",267466,1553,0.0,5.5],["Klamath Falls, OR",303519,1314,-0.6,1.9],["Morehead City, NC",469655,1807,2.7,1.2],["Clearlake, CA",302558,1758,-0.9,2.1],["Alamogordo, NM",224186,1513,-1.2,3.4],["Muskogee, OK",156043,1024,2.9,6.4],["Marion, IN",155244,978,4.2,7.8],["Faribault, MN",347934,1546,2.0,6.9],["Richmond, IN",174417,885,6.5,5.8],["Marquette, MI",257682,1324,8.5,3.4],["Mount Pleasant, MI",227389,1119,7.3,13.9],["Baraboo, WI",340484,1211,5.7,7.3],["Red Bluff, CA",314002,1511,2.4,2.1],["Roswell, NM",170878,1310,-0.1,7.3],["Shelton, WA",442153,1871,-0.3,6.3],["Dublin, GA",169726,1082,5.1,5.9],["Nacogdoches, TX",222812,1075,5.6,7.1],["Coos Bay, OR",344829,1648,-0.4,5.0],["Martinsville, VA",127645,865,-4.8,0.3],["Rexburg, ID",429952,1197,5.0,1.7],["Laconia, NH",502268,1941,2.4,8.1],["Georgetown, SC",387258,1665,0.5,3.6],["Athens, OH",184743,1126,3.0,4.1],["Sanford, NC",286928,1602,-0.1,0.7],["Enid, OK",139940,1089,2.2,3.0],["Walla Walla, WA",409076,1525,0.3,2.5],["Albemarle, NC",299592,1587,2.0,7.2],["Hutchinson, KS",154031,824,5.3,5.1],["Hudson, NY",488413,2188,5.6,2.5],["Starkville, MS",257517,1361,5.1,2.0],["Carlsbad, NM",245169,1553,3.2,6.3],["Gillette, WY",336629,1246,-0.6,2.8],["Salina, KS",180074,1086,4.6,4.9],["Barre, VT",387833,1615,1.0,2.4],["Oneonta, NY",220236,1897,6.2,1.3],["Columbus, MS",184360,1384,3.5,4.8],["Norwalk, OH",194614,1357,3.6,-0.9],["Ardmore, OK",180645,1104,1.0,-0.1],["Fernley, NV",417203,2060,3.8,7.5],["Carson City, NV",496745,2033,1.6,4.5],["Calhoun, GA",274123,1526,2.7,3.1],["Cullowhee, NC",399707,1510,-0.9,9.0],["Kearney, NE",295913,1573,6.2,7.4],["Fairmont, WV",163102,1087,1.9,5.5],["Gaffney, SC",185046,1040,-2.8,3.6],["Branson, MO",244034,1468,-0.7,1.7],["Cedar City, UT",401174,1489,2.0,0.2],["Oxford, MS",395921,2611,1.9,3.6],["Edwards, CO",1290080,3538,2.2,5.4],["Durango, CO",675699,1967,2.5,2.2],["Kinston, NC",147418,1070,4.4,2.8],["Sonora, CA",385649,1676,-1.4,2.8],["Elko, NV",368890,1657,2.5,3.1],["St. Marys, GA",300907,1652,-0.0,4.1],["Boone, NC",502422,2083,1.1,13.5],["Warrensburg, MO",281324,1070,3.7,6.1],["Gloversville, NY",226348,1253,7.3,8.8],["Fort Leonard Wood, MO",228487,1191,4.1,8.4],["Elizabeth City, NC",267797,1567,2.2,6.8],["Payson, AZ",379387,1817,0.0,-1.5],["Athens, TN",255582,1090,3.1,-0.4],["Enterprise, AL",177334,1414,-2.8,2.8],["Ashland, OH",243724,963,4.2,7.9],["Milledgeville, GA",226716,1482,0.3,8.9],["Kerrville, TX",361574,1717,-2.1,3.7],["Bartlesville, OK",181702,1207,4.8,1.8],["Corsicana, TX",225600,1352,2.0,4.4],["Pahrump, NV",352979,1490,0.2,3.6],["Winona, MN",277690,1105,3.9,8.4],["Newport, OR",464883,1924,-0.2,4.5],["Ozark, AL",161369,1479,2.2,3.9],["Gardnerville Ranchos, NV",699524,2584,2.9,6.6],["Ca\u00b1on City, CO",332495,1270,-1.3,3.1],["New Castle, IN",189782,849,2.9,1.6],["Clovis, NM",155795,1279,2.7,5.6],["Norfolk, NE",251680,1273,3.0,2.7],["Ruston, LA",222518,1136,2.5,4.5],["Sidney, OH",246073,1404,6.6,5.5],["Pullman, WA",322128,1332,3.6,-0.8],["Del Rio, TX",203296,1369,-4.4,4.5],["Blackfoot, ID",377782,1145,3.0,4.4],["Tahlequah, OK",215044,1151,7.8,3.0],["Montrose, CO",489716,1855,1.8,3.3],["Cortland, NY",208466,1189,6.3,7.1],["Sandpoint, ID",651932,1901,3.2,1.8],["Bardstown, KY",263112,1104,3.7,0.1],["Durant, OK",221248,1457,-1.1,7.5],["Thomasville, GA",225122,1481,3.6,3.8],["Paragould, AR",192854,965,3.3,1.8],["Menomonie, WI",310414,1286,4.0,2.5],["Freeport, IL",160380,817,8.0,26.0],["Rolla, MO",230637,845,4.7,3.6],["Ellensburg, WA",489117,1590,-0.0,3.9],["Ponca City, OK",114872,763,3.9,3.2],["Lewisburg, PA",291097,1282,4.7,-5.3],["Duncan, OK",137888,880,2.1,3.0],["Sedalia, MO",196388,1020,2.3,10.7],["Henderson, NC",176562,976,-1.5,1.7],["Aberdeen, SD",241477,1075,4.7,11.5],["Rock Springs, WY",286871,1027,-1.3,1.2],["Stephenville, TX",337967,1121,-0.0,3.2],["Mountain Home, AR",228056,1247,0.7,4.5],["Astoria, OR",512313,1781,0.6,4.3],["Marshalltown, IA",191868,1207,3.6,5.9],["Big Rapids, MI",227119,1079,6.8,8.8],["Austin, MN",199711,1114,2.1,9.3],["Moscow, ID",464085,1374,1.3,-1.8],["Riverton, WY",321366,1214,1.3,4.9],["Pittsburg, KS",137454,876,0.4,3.0],["Williston, ND",348917,1301,3.4,-3.8],["Ada, OK",188701,1003,5.7,1.8],["Crawfordsville, IN",225291,1093,4.7,4.3],["Lock Haven, PA",197955,943,1.0,3.8],["Easton, MD",486907,2210,-0.1,0.6],["Laramie, WY",379848,1169,1.3,4.8],["Murray, KY",168556,1136,-9.8,2.9],["Fremont, NE",238913,1256,2.6,4.9],["Bennington, VT",368894,1760,0.9,3.3],["Dyersburg, TN",173256,1217,4.2,20.2],["Bay City, TX",200506,1010,0.1,6.5],["Brenham, TX",365274,1631,-0.3,3.3],["Butte, MT",283486,1382,2.5,8.8],["Emporia, KS",189233,819,2.8,-0.8],["Jackson, WY",1420708,3212,5.1,4.7],["Big Spring, TX",138804,1506,3.4,6.5],["Brookings, SD",323908,1418,5.9,9.6],["Dickinson, ND",323926,1228,4.5,-0.6],["Kingsville, TX",141002,1447,-2.8,3.7],["Breckenridge, CO",958616,3258,0.1,1.1],["Kirksville, MO",190742,802,4.3,2.3],["Mountain Home, ID",353239,1529,1.7,6.6],["Fredericksburg, TX",510798,1853,-2.2,5.1],["The Dalles, OR",391926,1802,1.7,0.4],["La Grande, OR",329029,1233,2.9,4.1],["Steamboat Springs, CO",1114746,2980,3.0,3.5],["Prineville, OR",466761,1761,0.5,5.9],["Hood River, OR",678732,2497,2.2,39.4],["Wahpeton, ND",222372,807,4.1,0.7],["Sterling, CO",249658,1089,0.9,-1.7],["Jamestown, ND",223949,949,4.7,6.4],["Portales, NM",142585,1017,0.6,6.3]];
+var $=function(id){return document.getElementById(id)};
+function fmt(n){return "$"+Math.round(Math.abs(n)).toLocaleString("en-US")}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+
+function simulate(p){
+  var downAmt=p.price*p.down/100, loan=p.price-downAmt, r=p.rate/1200;
+  var pi=r>0?loan*r/(1-Math.pow(1+r,-360)):loan/360;
+  var bal=loan,home=p.price,rent=p.rent;
+  var renter=downAmt+p.price*0.02, buyer=0, series=[], firstOwn=null;
+  for(var m=1;m<=p.years*12;m++){
+    var own=pi+home*(p.tax/100+0.0035+0.01)/12;
+    if(p.down<20&&bal>0.8*home)own+=loan*0.005/12;
+    if(m===1)firstOwn=own;
+    var spend=Math.max(own,rent), g=1+p.inv/1200;
+    buyer=(buyer+(spend-own))*g; renter=(renter+(spend-rent))*g;
+    var interest=bal*r; bal=Math.max(0,bal-(pi-interest));
+    home*=Math.pow(1+p.appr/100,1/12); rent*=Math.pow(1+p.rentg/100,1/12);
+    if(m%12===0)series.push({yr:m/12,buy:buyer+home*0.94-bal,rent:renter});
+  }
+  var last=series[series.length-1];
+  return {pi:pi,own:firstOwn,buy:last.buy,rent:last.rent,diff:last.buy-last.rent,series:series,equity:home*0.94-bal};
+}
+function params(){
+  return {price:+$("price").value||0,rent:+$("rent").value||0,years:+$("years").value,
+  down:+$("down").value,rate:+$("rate").value,appr:+$("appr").value,rentg:+$("rentg").value,
+  inv:+$("inv").value,tax:+$("tax").value};
+}
+function breakEven(p){
+  for(var y=1;y<=30;y++){var q=Object.assign({},p,{years:y});if(simulate(q).diff>=0)return y}
+  return null;
+}
+var current=null;
+function render(){
+  var p=params(); if(p.price<=0||p.rent<=0)return;
+  $("yearsval").textContent=p.years+(p.years===1?" year":" years");
+  $("downval").textContent=p.down+"% ("+fmt(p.price*p.down/100)+")";
+  $("rateval").textContent=p.rate.toFixed(2)+"%";
+  var s=simulate(p), be=breakEven(p), city=current?current[0]:"Your city";
+  var toss=Math.abs(s.diff)<p.price*0.02, buy=s.diff>0;
+  var v=$("verdict"); v.className="verdict "+(buy?"buy":"rent");
+  var head=toss?"It's a toss-up in "+city:buy?"Buying wins in "+city:"Renting wins in "+city;
+  var body=(buy?"Buying":"Renting and investing the difference")+" leaves you <b>"+fmt(s.diff)+" ahead</b> after "+p.years+(p.years===1?" year":" years")+". "+
+    (be?("Buying breaks even in <b>year "+be+"</b> — stay longer than that and owning pulls ahead."):"Buying doesn't break even within 30 years at these numbers.");
+  v.innerHTML='<div class="big">'+head+'</div><p>'+body+'</p>';
+  var ratio=p.price/(p.rent*12);
+  $("kpis").innerHTML=
+    kpi(fmt(s.pi)+"/mo","Principal & interest")+
+    kpi(fmt(s.own)+"/mo","True cost of owning, yr 1")+
+    kpi(ratio.toFixed(1),"Price-to-rent ratio")+
+    kpi(fmt(s.equity),"Equity if you sell in yr "+p.years);
+  drawChart(s.series);
+  window._result={city:city,p:p,s:s,be:be,head:head};
+}
+function kpi(b,s){return '<div class="kpi"><b>'+b+'</b><span>'+s+'</span></div>'}
+function drawChart(series){
+  var W=640,H=240,pad=14;
+  var vals=[];series.forEach(function(d){vals.push(d.buy,d.rent)});
+  var min=Math.min.apply(null,vals.concat([0])),max=Math.max.apply(null,vals);
+  function X(i){return pad+i*(W-2*pad)/Math.max(1,series.length-1)}
+  function Y(v){return H-pad-(v-min)/(max-min||1)*(H-2*pad)}
+  function line(key,color){
+    var pts=series.map(function(d,i){return X(i).toFixed(1)+","+Y(d[key]).toFixed(1)}).join(" ");
+    return '<polyline fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" points="'+pts+'"/>';
+  }
+  var zeroY=Y(0);
+  $("chart").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Net worth chart, buy versus rent">'+
+    '<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+zeroY+'" y2="'+zeroY+'" stroke="var(--line)"/>'+
+    line("rent","#e0651f")+line("buy","#0b9a6c")+
+    '<text x="'+pad+'" y="16" fill="var(--mut)" font-size="12">Year 1</text>'+
+    '<text x="'+(W-pad-44)+'" y="16" fill="var(--mut)" font-size="12">Year '+series.length+'</text></svg>';
+}
+function setCity(c,scroll){
+  current=c; $("city").value=c[0]; $("price").value=c[1]; $("rent").value=c[2];
+  $("citynote").textContent="Typical home "+fmt(c[1])+" ("+(c[3]>=0?"+":"")+c[3]+"% yr/yr) · typical rent "+fmt(c[2])+"/mo ("+(c[4]>=0?"+":"")+c[4]+"% yr/yr) — Zillow, Oct 2026. Edit either number to use your own.";
+  try{history.replaceState(null,"","#/city/"+slug(c[0]))}catch(e){}
+  render();
+  if(scroll)window.scrollTo({top:0,behavior:"smooth"});
+}
+/* city select */
+var sel=$("city");
+CITIES.forEach(function(c){var o=document.createElement("option");o.value=c[0];o.textContent=c[0];sel.appendChild(o)});
+sel.addEventListener("change",function(){
+  var c=CITIES.filter(function(x){return x[0]===sel.value})[0]; if(c)setCity(c,false);
+});
+["price","rent","years","down","rate","appr","rentg","inv","tax"].forEach(function(id){
+  $(id).addEventListener("input",render);
+});
+/* leaderboards */
+function board(el,list){
+  el.innerHTML=list.map(function(c){
+    return '<li><button class="citybtn" data-city="'+c[0]+'">'+c[0]+'</button><span class="mono">'+fmt(c[1])+' · '+fmt(c[2])+'/mo · '+(c[1]/(c[2]*12)).toFixed(1)+'×</span></li>';
+  }).join("");
+}
+var top100=CITIES.slice(0,100).slice().sort(function(a,b){return a[1]/(a[2]*12)-b[1]/(b[2]*12)});
+board($("buyboard"),top100.slice(0,8));
+board($("rentboard"),top100.slice(-8).reverse());
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-city]"); if(!b)return;
+  var c=CITIES.filter(function(x){return x[0]===b.getAttribute("data-city")})[0];
+  if(c)setCity(c,true);
+});
+/* explorer */
+function verdict7(c){
+  var s=simulate({price:c[1],rent:c[2],years:7,down:20,rate:7.21,appr:3,rentg:3,inv:6,tax:1.1});
+  if(Math.abs(s.diff)<c[1]*0.02)return["toss","Toss-up"];
+  return s.diff>0?["buy","Buy +"+fmt(s.diff)]:["rent","Rent +"+fmt(s.diff)];
+}
+function renderCities(q){
+  var list=CITIES.filter(function(c){return !q||c[0].toLowerCase().indexOf(q)>-1});
+  $("citygrid").innerHTML=list.slice(0,60).map(function(c){
+    var v=verdict7(c);
+    return '<button class="citycard" data-city="'+c[0]+'"><b>'+c[0]+'</b><span>Home '+fmt(c[1])+' · Rent '+fmt(c[2])+'/mo<br>Price-to-rent '+(c[1]/(c[2]*12)).toFixed(1)+'×</span><span class="badge '+v[0]+'">'+v[1]+' in 7 yrs</span></button>';
+  }).join("");
+  $("citycount").textContent=list.length>60?("Showing 60 of "+list.length+" matches — keep typing to narrow it down."):list.length+" metros";
+}
+$("search").addEventListener("input",function(){renderCities(this.value.trim().toLowerCase())});
+renderCities("");
+/* share card */
+$("cardbtn").addEventListener("click",function(){
+  var r=window._result; if(!r)return;
+  var cv=document.createElement("canvas");cv.width=1200;cv.height=630;
+  var x=cv.getContext("2d"),buy=r.s.diff>0;
+  x.fillStyle="#102a43";x.fillRect(0,0,1200,630);
+  x.fillStyle=buy?"#3ecf9f":"#fb923c";x.fillRect(0,0,1200,14);
+  x.fillStyle="#ffffff";x.font="900 64px 'Libre Franklin',sans-serif";
+  wrapText(x,r.head,70,140,1060,72);
+  x.font="400 34px 'Libre Franklin',sans-serif";x.fillStyle="#c7d7e6";
+  x.fillText((buy?"Buying":"Renting")+" leaves you "+fmt(r.s.diff)+" ahead after "+r.p.years+" years.",70,330);
+  x.fillText("Home "+fmt(r.p.price)+" · Rent "+fmt(r.p.rent)+"/mo · "+r.p.rate.toFixed(2)+"% mortgage",70,390);
+  x.fillText(r.be?("Break-even: year "+r.be):"No break-even within 30 years",70,450);
+  x.font="600 26px 'IBM Plex Mono',monospace";x.fillStyle="#8fb0cc";
+  x.fillText("RENT VS BUY BY CITY · Zillow ZHVI/ZORI + FRED",70,560);
+  var a=document.createElement("a");
+  a.download="rent-vs-buy-"+slug(r.city)+".png";a.href=cv.toDataURL("image/png");a.click();
+});
+function wrapText(x,text,px,py,maxW,lh){
+  var words=text.split(" "),line="",y=py;
+  words.forEach(function(w){
+    if(x.measureText(line+w).width>maxW){x.fillText(line,px,y);line="";y+=lh}
+    line+=w+" ";
+  });
+  x.fillText(line,px,y);
+}
+$("copybtn").addEventListener("click",function(){
+  var r=window._result; if(!r)return;
+  var t=r.head+" — "+(r.s.diff>0?"buying":"renting")+" leaves you "+fmt(r.s.diff)+" ahead after "+r.p.years+" years (home "+fmt(r.p.price)+", rent "+fmt(r.p.rent)+"/mo, "+r.p.rate.toFixed(2)+"% mortgage"+(r.be?", break-even year "+r.be:"")+").";
+  copyText(t,$("copymsg"));
+});
+$("wfcopy").addEventListener("click",function(){copyText($("workflow").textContent,$("wfmsg"))});
+function copyText(t,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){msg.textContent="Copied."},function(){msg.textContent=t});
+  }else{msg.textContent=t}
+}
+/* initial city from hash, else US-typical Tampa? default: Miami for FL relevance, fallback first */
+var start=null, m=location.hash.match(/#\/city\/(.+)/);
+if(m)start=CITIES.filter(function(c){return slug(c[0])===m[1]})[0];
+if(!start)start=CITIES.filter(function(c){return c[0]==="Miami, FL"})[0]||CITIES[0];
+setCity(start,false);
+</script>
+</body>
+</html>
