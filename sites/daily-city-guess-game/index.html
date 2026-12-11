@@ -7,7 +7,7 @@
 <meta content="light dark" name="color-scheme"/>
 <link href="data:," rel="icon"/>
 <title>Daily City Guessing Game — Guess the Mystery City From Its Stats</title>
-<meta content="A daily puzzle: guess the mystery U.S. city from its population, typical rent, HUD Fair Market Rent, typical home price and climate normals. Six guesses, streaks and a shareable result card." name="description"/>
+<meta content="A daily puzzle: guess the mystery U.S. city from its population, typical rent, HUD Fair Market Rent, typical home price and climate normals. Six multiple-choice picks, streaks and a shareable result card." name="description"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
@@ -36,7 +36,6 @@ p{margin:.45em 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin:16px 0}
 .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .puzzle-tag{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--muted)}
-.mode-tabs{display:flex;gap:8px;flex-wrap:wrap}
 button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:8px 14px;cursor:pointer}
 button:hover{border-color:var(--teal)}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -50,14 +49,24 @@ button:disabled{opacity:.5;cursor:default}
 .clues{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
 .clue{border:1px dashed var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;color:var(--muted)}
 .clue.unlocked{border-style:solid;border-color:var(--teal);color:var(--ink);font-weight:600}
-.guess-form{position:relative;display:flex;gap:8px;margin:16px 0 6px}
-.guess-form input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
-.guess-form input:focus{outline:2px solid var(--teal);outline-offset:1px}
-.suggestions{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:20;overflow:hidden;display:none}
-.suggestions.open{display:block}
-.suggestions button{display:flex;width:100%;justify-content:space-between;border:0;border-radius:0;background:transparent;padding:11px 14px;text-align:left}
-.suggestions button:hover,.suggestions button.active{background:var(--card2)}
-.suggestions .st{color:var(--muted);font-family:"IBM Plex Mono",monospace}
+.choices-label{font-weight:700;margin:16px 0 8px}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 6px}
+@media(min-width:760px){.choices{grid-template-columns:repeat(3,1fr)}}
+.choice{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:3.6rem;padding:10px 12px 10px 40px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--card);transition:border-color .15s,transform .1s}
+.choice:hover:not(:disabled){border-color:var(--teal)}
+.choice:active:not(:disabled){transform:scale(.98)}
+.choice:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.choice .key{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:.75rem;line-height:20px;text-align:center}
+.choice .cn{font-weight:800;line-height:1.2}
+.choice .cs{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--muted);font-weight:500}
+.choice .mark{position:absolute;right:10px;top:8px;font-size:.8rem;font-weight:800}
+.choice.wrong{background:var(--far-bg);border-style:dashed;opacity:.6}
+.choice.wrong .cn{text-decoration:line-through}
+.choice.correct{background:var(--good-bg);border-color:var(--good);color:var(--good);opacity:1}
+.choice.correct .cs{color:var(--good)}
+.choice:disabled{cursor:default;opacity:.6}
+.choice.correct:disabled{opacity:1}
+button.choice:hover.wrong,button.choice:hover.correct{border-color:inherit}
 .msg{min-height:1.5em;font-size:.92rem;color:var(--accent);font-weight:600}
 .attempts{font-family:"IBM Plex Mono",monospace;color:var(--muted);font-size:.88rem}
 .guess-row{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card)}
@@ -101,31 +110,21 @@ a{color:var(--teal)}
 <main>
 <p class="puzzle-tag" id="dateLine"></p>
 <h1>Guess the mystery city</h1>
-<p class="lede">One U.S. city a day, identified only by its numbers: population, typical rent, HUD Fair Market Rent, typical home price, and how hot its January and July normally get. Six guesses. Every wrong guess tells you which way each number needs to move.</p>
+<p class="lede">One U.S. city a day, identified only by its numbers: population, typical rent, HUD Fair Market Rent, typical home price, and how hot its January and July normally get. Six guesses. Every wrong pick tells you which way each number needs to move.</p>
 <!-- AD SLOT (web): responsive leaderboard above the fold. Add AdSense code here when deployed. -->
 <section aria-label="Game" class="card">
-<div class="topbar">
-<div aria-label="Game mode" class="mode-tabs" role="group">
-<button aria-pressed="true" id="dailyBtn">Daily puzzle</button>
-<button aria-pressed="false" id="practiceBtn">Practice</button>
-</div>
-<span class="attempts" id="attempts"></span>
-</div>
+<p class="attempts" id="attempts" style="text-align:right;margin:0"></p>
 <div aria-label="Mystery city statistics" class="dossier" id="dossier"></div>
 <div class="clues">
 <span class="clue" id="regionClue">Region clue unlocks after 2 wrong guesses</span>
 <span class="clue" id="stateClue">State clue unlocks after 4 wrong guesses</span>
 </div>
-<form autocomplete="off" class="guess-form" id="guessForm">
-<input aria-controls="suggestions" aria-expanded="false" aria-label="Your guess" id="guessInput" placeholder="Type a city name…" role="combobox" type="text"/>
-<button class="primary" id="guessBtn" type="submit">Guess</button>
-<div class="suggestions" id="suggestions" role="listbox"></div>
-</form>
+<p class="choices-label" id="choicesLabel">Which city is it? Pick one of the six:</p>
+<div aria-labelledby="choicesLabel" class="choices" id="choices" role="group"></div>
 <p class="msg" id="msg" role="status"></p>
 <div id="guesses"></div>
 <div class="actions">
 <button id="giveUpBtn">Give up</button>
-<button hidden="" id="newPracticeBtn">New practice city</button>
 </div>
 <div class="result" id="result">
 <p class="puzzle-tag" id="resultTag"></p>
@@ -135,7 +134,6 @@ a{color:var(--teal)}
 <div class="actions">
 <button class="primary" id="copyBtn">Copy result</button>
 <button id="cardBtn">Download result card (PNG)</button>
-<button id="practiceNextBtn">Play a practice city</button>
 </div>
 <p class="small" id="countdown"></p>
 </div>
@@ -156,7 +154,7 @@ a{color:var(--teal)}
 <section aria-label="How to play" class="card">
 <h2>How to play</h2>
 <p><strong>1.</strong> Read the dossier. Population is the city itself (not the metro), rent and home price are the Census Bureau's median gross rent and median home value (ACS 2020–2024), and the temperatures are 1991–2020 normal highs.</p>
-<p><strong>2.</strong> Guess any of the 110 cities in the pool — start typing and pick from the list.</p>
+<p><strong>2.</strong> Pick your answer from the six cities shown — tap or click one, or press keys 1–6. A wrong pick is crossed out and can't be picked again.</p>
 <p><strong>3.</strong> Each guess is scored stat by stat: <span class="mono">▲</span> means the mystery city's number is higher, <span class="mono">▼</span> lower. Green is close, amber is in the neighbourhood.</p>
 <p><strong>4.</strong> Wrong guesses unlock the region, then the state. Solve in as few guesses as you can and share the card.</p>
 </section>
@@ -422,35 +420,65 @@ var STATS=[
  {key:"jan",label:"January high",sub:"normal, °F",fmt:function(v){return v.toFixed(1)+"°F";},short:function(v){return Math.round(v)+"°";},close:4,mid:10,ratio:false},
  {key:"jul",label:"July high",sub:"normal, °F",fmt:function(v){return v.toFixed(1)+"°F";},short:function(v){return Math.round(v)+"°";},close:4,mid:10,ratio:false}
 ];
-var state={mode:"daily",answer:null,puzzleNo:0,guesses:[],over:false,won:false,
-  played:0,wonCount:0,streak:0,best:0,dist:[0,0,0,0,0,0],dailyDone:false};
+var state={answer:null,puzzleNo:0,choices:[],guesses:[],over:false,won:false,
+  played:0,wonCount:0,streak:0,best:0,dist:[0,0,0,0,0,0]};
+var MAX_GUESSES=6,NUM_CHOICES=6;
 function $(id){return document.getElementById(id);}
 function todayLabel(){return new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});}
+function cityKey(c){return c.n+", "+c.s;}
+function cityByKey(k){for(var i=0;i<CITIES.length;i++)if(cityKey(CITIES[i])===k)return CITIES[i];return null;}
+/* multiple-choice options: seeded by the puzzle number, so every player gets the same six cities in the same order */
+function mulberry32(a){
+  return function(){
+    a|=0;a=a+0x6D2B79F5|0;
+    var t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+function seededShuffle(arr,rnd){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}
+  return a;
+}
+function statDistance(a,b){
+  var d=0;
+  STATS.forEach(function(s){
+    var diff=s.ratio?Math.abs(a[s.key]-b[s.key])/Math.max(a[s.key],1):Math.abs(a[s.key]-b[s.key]);
+    d+=diff/s.mid;
+  });
+  return d;
+}
+function buildChoices(answer,puzzleNo){
+  var others=CITIES.filter(function(c){return c!==answer&&cityKey(c)!==cityKey(answer);});
+  others.sort(function(a,b){
+    var da=statDistance(answer,a),db=statDistance(answer,b);
+    if(da!==db)return da-db;
+    return cityKey(a)<cityKey(b)?-1:1;
+  });
+  var rnd=mulberry32(Math.imul(puzzleNo,2654435761)^0x5bd1e995);
+  var distractors=seededShuffle(others.slice(0,12),rnd).slice(0,NUM_CHOICES-1);
+  return seededShuffle(distractors.concat([answer]),rnd);
+}
 function startDaily(){
   var d=dailyIndex(localDayNumber(new Date()));
-  state.mode="daily";state.puzzleNo=d.number;
+  state.puzzleNo=d.number;
   startGame(CITIES[d.index]);
-}
-function startPractice(){
-  state.mode="practice";
-  var c;do{c=CITIES[Math.floor(Math.random()*CITIES.length)];}while(state.answer&&c===state.answer);
-  startGame(c);
 }
 function startGame(city){
   state.answer=city;state.guesses=[];state.over=false;state.won=false;
-  $("dailyBtn").setAttribute("aria-pressed",state.mode==="daily"?"true":"false");
-  $("practiceBtn").setAttribute("aria-pressed",state.mode==="practice"?"true":"false");
-  $("dateLine").textContent=(state.mode==="daily"?("Daily puzzle #"+state.puzzleNo+" · "+todayLabel()):"Practice city · "+todayLabel());
+  state.choices=buildChoices(city,state.puzzleNo);
+  $("dateLine").textContent="Daily puzzle #"+state.puzzleNo+" · "+todayLabel();
   $("dossier").innerHTML=STATS.map(function(s){
     return '<div class="stat"><div class="label">'+s.label+'</div><div class="value">'+s.fmt(city[s.key])+'</div><div class="sub">'+s.sub+'</div></div>';
   }).join("");
   $("guesses").innerHTML="";$("result").className="result";$("msg").textContent="";
-  $("guessInput").value="";$("guessInput").disabled=false;$("guessBtn").disabled=false;
-  $("giveUpBtn").hidden=false;$("newPracticeBtn").hidden=state.mode!=="practice";
-  updateClues();updateAttempts();hideSuggestions();
+  $("giveUpBtn").hidden=false;
+  restoreDaily();
+  updateClues();updateAttempts();renderChoices();
 }
 function updateAttempts(){
-  $("attempts").textContent=state.over?"":("Guess "+(state.guesses.length+1)+" of 6");
+  $("attempts").textContent=state.over?"":("Guess "+(state.guesses.length+1)+" of "+MAX_GUESSES);
 }
 function wrongCount(){return state.guesses.filter(function(g){return g!==state.answer;}).length;}
 function updateClues(){
@@ -473,28 +501,32 @@ function chipHTML(stat,guess){
   var arrow=gv===av?"●":(av>gv?"▲":"▼");
   return '<span class="chip '+cls+'">'+stat.label.split(" ")[0]+" "+stat.short(gv)+" "+arrow+"</span>";
 }
-function submitGuess(city){
-  if(state.over)return;
-  if(state.guesses.indexOf(city)>=0){showMsg("You already guessed "+city.n+", "+city.s+".");return;}
-  state.guesses.push(city);$("msg").textContent="";
+function addGuessRow(city){
   var win=city===state.answer;
   var row=document.createElement("div");
   row.className="guess-row"+(win?" win":"");
-  row.innerHTML='<div class="guess-name"><span>'+city.n+", "+city.s+'</span><span class="verdict">'+(win?"That's it!":"Not it — arrows point to the answer")+"</span></div>"+
+  row.innerHTML='<div class="guess-name"><span>'+cityKey(city)+'</span><span class="verdict">'+(win?"That's it!":"Not it — arrows point to the answer")+"</span></div>"+
     '<div class="chips">'+STATS.map(function(s){return chipHTML(s,city);}).join("")+"</div>";
   $("guesses").appendChild(row);
-  $("guessInput").value="";hideSuggestions();updateClues();
+}
+function submitGuess(city){
+  if(state.over||!city)return;
+  if(state.guesses.indexOf(city)>=0){showMsg("You already picked "+cityKey(city)+" — try another city.");return;}
+  state.guesses.push(city);$("msg").textContent="";
+  addGuessRow(city);
+  var win=city===state.answer;
+  updateClues();renderChoices();
   if(win)finish(true);
-  else if(state.guesses.length>=6)finish(false);
-  else updateAttempts();
+  else if(state.guesses.length>=MAX_GUESSES)finish(false);
+  else{updateAttempts();saveDaily();}
 }
 function showMsg(t){
   $("msg").textContent=t;
-  var f=$("guessForm");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");
+  var f=$("choices");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");
 }
 function shareText(){
-  var head=state.mode==="daily"?("Mystery City #"+state.puzzleNo):"Mystery City (practice)";
-  var score=state.won?state.guesses.length+"/6":"X/6";
+  var head="Mystery City #"+state.puzzleNo;
+  var score=state.won?state.guesses.length+"/"+MAX_GUESSES:"X/"+MAX_GUESSES;
   var lines=state.guesses.map(function(g){
     return STATS.map(function(s){
       var c=closeness(s,g[s.key],state.answer[s.key]);
@@ -508,10 +540,14 @@ function finish(won){
   state.played++;if(won){state.wonCount++;state.streak++;state.dist[state.guesses.length-1]++;}
   else state.streak=0;
   state.best=Math.max(state.best,state.streak);
-  if(state.mode==="daily")state.dailyDone=true;
-  $("guessInput").disabled=true;$("guessBtn").disabled=true;$("giveUpBtn").hidden=true;
+  $("giveUpBtn").hidden=true;
   $("attempts").textContent="";
-  updateClues();renderStats();
+  updateClues();renderChoices();renderStats();
+  saveDaily();
+  showResult();
+}
+function showResult(){
+  var won=state.won;
   var a=state.answer;
   $("resultTag").textContent=won?("Solved in "+state.guesses.length+(state.guesses.length===1?" guess":" guesses")):"Out of guesses";
   $("answerLine").textContent=a.n+", "+a.s;
@@ -520,11 +556,9 @@ function finish(won){
     ", January normal high "+a.jan.toFixed(1)+"°F, July "+a.jul.toFixed(1)+"°F.";
   $("sharePreview").textContent=shareText();
   $("result").className="result show";
-  if(state.mode==="daily"){
-    var now=new Date();var mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
-    var hrs=Math.floor((mid-now)/36e5),mins=Math.floor(((mid-now)%36e5)/6e4);
-    $("countdown").textContent="Next daily puzzle in about "+hrs+"h "+mins+"m (your local midnight). Practice cities are unlimited meanwhile.";
-  }else $("countdown").textContent="";
+  var now=new Date();var mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  var hrs=Math.floor((mid-now)/36e5),mins=Math.floor(((mid-now)%36e5)/6e4);
+  $("countdown").textContent="Next daily puzzle in about "+hrs+"h "+mins+"m (your local midnight).";
 }
 function renderStats(){
   $("stPlayed").textContent=state.played;$("stWon").textContent=state.wonCount;
@@ -534,59 +568,56 @@ function renderStats(){
     return '<div class="dist-row"><span>'+(i+1)+'</span><div class="dist-bar" style="width:'+Math.max(8,v/max*78)+'%">'+v+"</div></div>";
   }).join("");
 }
-/* autocomplete */
-var suggIndex=-1,currentSugg=[];
-function hideSuggestions(){$("suggestions").className="suggestions";$("guessInput").setAttribute("aria-expanded","false");suggIndex=-1;}
-function showSuggestions(list){
-  currentSugg=list;
-  var box=$("suggestions");
-  if(!list.length){hideSuggestions();return;}
-  box.innerHTML=list.map(function(c,i){
-    return '<button type="button" role="option" data-i="'+i+'"><span>'+c.n+'</span><span class="st">'+c.s+" · "+c.region+"</span></button>";
+/* multiple-choice buttons + saved daily progress */
+function renderChoices(){
+  var box=$("choices");
+  box.innerHTML=state.choices.map(function(c,i){
+    var picked=state.guesses.indexOf(c)>=0,isAns=c===state.answer;
+    var cls="choice",mark="",status="";
+    if(picked&&isAns){cls+=" correct";mark="✓";status=" — correct";}
+    else if(picked){cls+=" wrong";mark="✗";status=" — wrong, eliminated";}
+    else if(state.over&&isAns){cls+=" correct";mark="✓";status=" — the answer";}
+    var dis=(picked||state.over)?" disabled":"";
+    return '<button type="button" class="'+cls+'" data-i="'+i+'"'+dis+' aria-label="Option '+(i+1)+': '+cityKey(c)+status+'">'+
+      '<span class="key" aria-hidden="true">'+(i+1)+'</span>'+
+      (mark?'<span class="mark" aria-hidden="true">'+mark+"</span>":"")+
+      '<span class="cn">'+c.n+'</span><span class="cs">'+c.s+"</span></button>";
   }).join("");
-  box.className="suggestions open";$("guessInput").setAttribute("aria-expanded","true");
   Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){
-    b.addEventListener("mousedown",function(e){e.preventDefault();submitGuess(currentSugg[+b.getAttribute("data-i")]);});
+    b.addEventListener("click",function(){submitGuess(state.choices[+b.getAttribute("data-i")]);});
   });
+  $("choicesLabel").textContent=state.over?(state.won?"Solved! The mystery city is highlighted.":"The mystery city is highlighted."):"Which city is it? Pick one of the six:";
 }
-$("guessInput").addEventListener("input",function(){
-  var q=this.value.trim().toLowerCase();
-  if(q.length<1){hideSuggestions();return;}
-  var list=CITIES.filter(function(c){
-    return c.n.toLowerCase().indexOf(q)===0||(c.n+", "+c.s).toLowerCase().indexOf(q)===0;
-  }).concat(CITIES.filter(function(c){
-    return c.n.toLowerCase().indexOf(q)>0;
-  })).slice(0,8);
-  showSuggestions(list);
+document.addEventListener("keydown",function(e){
+  if(state.over||e.ctrlKey||e.metaKey||e.altKey)return;
+  var tag=e.target&&e.target.tagName;
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+  if(/^[1-6]$/.test(e.key)){
+    var c=state.choices[+e.key-1];
+    if(c){e.preventDefault();submitGuess(c);}
+  }
 });
-$("guessInput").addEventListener("keydown",function(e){
-  var box=$("suggestions");
-  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
-    e.preventDefault();
-    suggIndex+=e.key==="ArrowDown"?1:-1;
-    if(suggIndex<0)suggIndex=currentSugg.length-1;
-    if(suggIndex>=currentSugg.length)suggIndex=0;
-    Array.prototype.forEach.call(box.querySelectorAll("button"),function(b,i){b.className=i===suggIndex?"active":"";});
-  }else if(e.key==="Escape")hideSuggestions();
-});
-$("guessForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  if(suggIndex>=0&&currentSugg[suggIndex]){submitGuess(currentSugg[suggIndex]);return;}
-  var q=$("guessInput").value.trim().toLowerCase();
-  var exact=CITIES.filter(function(c){return c.n.toLowerCase()===q||(c.n+", "+c.s).toLowerCase()===q;});
-  if(exact.length===1){submitGuess(exact[0]);return;}
-  if(exact.length>1){showMsg("Two cities share that name — pick the state from the list.");showSuggestions(exact);return;}
-  if(currentSugg.length===1){submitGuess(currentSugg[0]);return;}
-  showMsg("Pick a city from the 110-city pool — start typing and choose from the list.");
-});
-$("dailyBtn").addEventListener("click",function(){
-  if(state.mode==="daily"&&!state.over)return;
-  startDaily();
-  if(state.dailyDone&&state.mode==="daily")showMsg("You've played today's puzzle this visit — practice cities are unlimited.");
-});
-$("practiceBtn").addEventListener("click",startPractice);
-$("newPracticeBtn").addEventListener("click",startPractice);
-$("practiceNextBtn").addEventListener("click",startPractice);
+var STORE_KEY="mysteryCityDaily";
+function saveDaily(){
+  try{
+    localStorage.setItem(STORE_KEY,JSON.stringify({v:1,puzzleNo:state.puzzleNo,guesses:state.guesses.map(cityKey),over:state.over,won:state.won}));
+  }catch(e){}
+}
+function restoreDaily(){
+  var saved=null;
+  try{saved=JSON.parse(localStorage.getItem(STORE_KEY)||"null");}catch(e){saved=null;}
+  if(!saved||saved.puzzleNo!==state.puzzleNo||!Array.isArray(saved.guesses))return;
+  saved.guesses.forEach(function(k){
+    var c=cityByKey(k);
+    if(c&&state.guesses.indexOf(c)<0&&state.guesses.length<MAX_GUESSES){state.guesses.push(c);addGuessRow(c);}
+  });
+  if(saved.over){
+    /* restore the finished board without re-counting it in this visit's stats */
+    state.over=true;state.won=!!saved.won;
+    $("giveUpBtn").hidden=true;$("attempts").textContent="";
+    showResult();
+  }
+}
 $("giveUpBtn").addEventListener("click",function(){if(!state.over)finish(false);});
 $("copyBtn").addEventListener("click",function(){
   var t=shareText(),btn=this;
@@ -604,9 +635,9 @@ $("cardBtn").addEventListener("click",function(){
   x.fillStyle="#14213d";x.fillRect(0,0,1200,630);
   x.fillStyle="#d94f26";x.fillRect(0,0,1200,14);
   x.fillStyle="#ffffff";x.font="800 54px 'Libre Franklin',sans-serif";
-  x.fillText(state.mode==="daily"?("Mystery City #"+state.puzzleNo):"Mystery City",70,110);
+  x.fillText("Mystery City #"+state.puzzleNo,70,110);
   x.font="600 34px 'Libre Franklin',sans-serif";x.fillStyle="#c9d6e2";
-  x.fillText(state.won?("Solved in "+state.guesses.length+" of 6 guesses"):"Out of guesses — X/6",70,165);
+  x.fillText(state.won?("Solved in "+state.guesses.length+" of "+MAX_GUESSES+" guesses"):"Out of guesses — X/"+MAX_GUESSES,70,165);
   x.fillStyle="#ffffff";x.font="800 72px 'Libre Franklin',sans-serif";
   x.fillText(a.n+", "+a.s,70,265);
   x.font="500 30px 'IBM Plex Mono',monospace";x.fillStyle="#c9d6e2";
