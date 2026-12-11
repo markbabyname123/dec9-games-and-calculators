@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://daily-market-prediction-game.pages.dev/sitemap.xml

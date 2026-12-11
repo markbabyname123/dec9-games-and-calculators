@@ -8,9 +8,7 @@ Deploys: `markbabyname123/civic-sites` > `.github/workflows/daily-games-calculat
 |---|---|---|
 | Daily Home Price Guessing Game | game | https://daily-home-price-game.pages.dev |
 | Daily City Guessing Game | game | https://daily-city-guess-game.pages.dev |
-| Landlord Idle Tycoon | game | https://landlord-idle-tycoon.pages.dev |
 | Solitaire, Sudoku and Minesweeper | game | https://solitaire-sudoku-minesweeper.pages.dev |
-| Daily Market Prediction Game | game | https://daily-market-prediction-game.pages.dev |
 | Crypto Mining Idle Game | game | https://crypto-mining-idle-game.pages.dev |
 | Merge Houses | game | https://merge-houses-game.pages.dev |
 | Daily Trivia Challenge | game | https://daily-trivia-challenge.pages.dev |

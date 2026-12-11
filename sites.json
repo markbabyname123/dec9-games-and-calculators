@@ -9,19 +9,9 @@
   "title": "Daily City Guessing Game",
   "kind": "game"
  },
- "landlord-idle-tycoon": {
-  "url": "https://landlord-idle-tycoon.pages.dev",
-  "title": "Landlord Idle Tycoon",
-  "kind": "game"
- },
  "solitaire-sudoku-minesweeper": {
   "url": "https://solitaire-sudoku-minesweeper.pages.dev",
   "title": "Solitaire, Sudoku and Minesweeper",
-  "kind": "game"
- },
- "daily-market-prediction-game": {
-  "url": "https://daily-market-prediction-game.pages.dev",
-  "title": "Daily Market Prediction Game",
   "kind": "game"
  },
  "crypto-mining-idle-game": {
