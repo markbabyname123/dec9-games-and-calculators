@@ -5,9 +5,9 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="light dark" name="color-scheme"/>
-<meta content="Four free browser benchmarks: typing speed test, reaction time test, sequence memory game and aim trainer. Instant scores and downloadable result cards." name="description"/>
+<meta content="Three free browser benchmarks: typing speed test, sequence memory game and aim trainer. Instant scores and downloadable result cards." name="description"/>
 <link href="data:," rel="icon"/>
-<title>Mini Games Hub — Typing, Reaction, Memory &amp; Aim Tests</title>
+<title>Mini Games Hub — Typing, Memory &amp; Aim Tests</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
@@ -17,7 +17,7 @@
   :root{
     --bg:#edf1f6; --panel:#ffffff; --panel2:#f4f7fb; --ink:#141a26; --muted:#5b6577;
     --line:#d5dce7; --line-strong:#141a26;
-    --typing:#6d4bd8; --reaction:#d93a2b; --memory:#d9830d; --aim:#0e8fa8;
+    --typing:#6d4bd8; --target:#d93a2b; --memory:#d9830d; --aim:#0e8fa8;
     --good:#178a4c; --bad:#d93a2b; --shadow:6px 6px 0 rgba(20,26,38,.9);
     --dot:rgba(20,26,38,.07);
   }
@@ -25,7 +25,7 @@
     :root{
       --bg:#0d1220; --panel:#161e30; --panel2:#1b253c; --ink:#eef2fa; --muted:#9aa7bd;
       --line:#2b3852; --line-strong:#eef2fa;
-      --typing:#a68bff; --reaction:#ff7a6b; --memory:#ffb14e; --aim:#45c8e0;
+      --typing:#a68bff; --target:#ff7a6b; --memory:#ffb14e; --aim:#45c8e0;
       --good:#4cc983; --bad:#ff7a6b; --shadow:6px 6px 0 rgba(0,0,0,.55);
       --dot:rgba(238,242,250,.06);
     }
@@ -49,7 +49,7 @@
   .mono{font-family:"IBM Plex Mono",monospace}
 
   /* session bests */
-  .bests{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 6px}
+  .bests{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 6px}
   .best{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
   .best .lab{font-size:.78rem;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:7px}
   .best .dot{width:9px;height:9px;border-radius:50%;flex:none}
@@ -68,7 +68,7 @@
   .adslot.incontent{min-height:120px}
 
   /* game selector */
-  .selector{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 16px}
+  .selector{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0 16px}
   .pick{
     text-align:left;background:var(--panel);color:var(--ink);cursor:pointer;
     border:2px solid var(--line);border-radius:16px;padding:16px;
@@ -140,26 +140,6 @@
   }
   textarea.typebox:focus{border-color:var(--typing);outline:none}
 
-  /* reaction */
-  .pad{
-    width:100%;min-height:320px;border-radius:18px;border:2px solid var(--line-strong);
-    font:inherit;cursor:pointer;color:#fff;padding:24px;text-align:center;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-    transition:background .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-  }
-  .pad .big{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.1}
-  .pad .small{font-size:.95rem;opacity:.88;max-width:42ch}
-  .pad.idle{background:#2b4acb}
-  .pad.wait{background:#c62f22}
-  .pad.ready{background:#1d9e57}
-  .pad.done{background:#2b4acb}
-  .rounds{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .round-chip{
-    font-family:"IBM Plex Mono",monospace;font-size:.85rem;font-weight:600;
-    border:1.5px solid var(--line);border-radius:999px;padding:5px 13px;background:var(--panel2);
-  }
-  .round-chip.pending{color:var(--muted)}
-
   /* memory */
   .memgrid{display:grid;grid-template-columns:repeat(3,minmax(0,132px));gap:12px;justify-content:center;margin:8px 0}
   .tile{
@@ -186,7 +166,7 @@
   .arena .arena-msg .big{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.6rem;color:var(--ink)}
   .target{
     position:absolute;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;padding:0;
-    background:radial-gradient(circle,#fff 0 18%,var(--reaction) 19% 42%,#fff 43% 62%,var(--reaction) 63% 100%);
+    background:radial-gradient(circle,#fff 0 18%,var(--target) 19% 42%,#fff 43% 62%,var(--target) 63% 100%);
     box-shadow:0 3px 10px rgba(0,0,0,.3);min-height:56px;
   }
 
@@ -218,7 +198,6 @@
     .scoring{grid-template-columns:1fr}
     .own-grid{grid-template-columns:1fr}
     .arena{height:360px}
-    .pad{min-height:280px}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none!important;scroll-behavior:auto!important}
@@ -229,11 +208,10 @@
 <div class="wrap">
 <header>
 <h1>How fast are you, <span class="hl">really?</span></h1>
-<p class="lede">Four quick benchmarks — typing speed, reaction time, sequence memory and aim. Each takes under a minute, scores you instantly, and gives you a result card worth arguing about.</p>
+<p class="lede">Three quick benchmarks — typing speed, sequence memory and aim. Each takes under a minute, scores you instantly, and gives you a result card worth arguing about.</p>
 </header>
 <div aria-label="Your best scores this session" class="bests">
 <div class="best"><div class="lab"><span class="dot" style="background:var(--typing)"></span>Typing</div><div class="val" id="best-typing">— <small>wpm</small></div></div>
-<div class="best"><div class="lab"><span class="dot" style="background:var(--reaction)"></span>Reaction</div><div class="val" id="best-reaction">— <small>ms avg</small></div></div>
 <div class="best"><div class="lab"><span class="dot" style="background:var(--memory)"></span>Memory</div><div class="val" id="best-memory">— <small>sequence</small></div></div>
 <div class="best"><div class="lab"><span class="dot" style="background:var(--aim)"></span>Aim</div><div class="val" id="best-aim">— <small>pts</small></div></div>
 </div>
@@ -246,18 +224,13 @@
 <div class="desc">Type the passage. Words per minute and accuracy.</div>
 <div class="bar" style="background:var(--typing)"></div>
 </button>
-<button aria-controls="panel-reaction" aria-selected="false" class="pick" data-game="reaction" id="tab-reaction" role="tab">
-<div class="num">02</div><div class="name">Reaction Time</div>
-<div class="desc">Wait for green, then click. Five rounds, averaged.</div>
-<div class="bar" style="background:var(--reaction)"></div>
-</button>
 <button aria-controls="panel-memory" aria-selected="false" class="pick" data-game="memory" id="tab-memory" role="tab">
-<div class="num">03</div><div class="name">Memory</div>
+<div class="num">02</div><div class="name">Memory</div>
 <div class="desc">Watch the tiles light up, then repeat the sequence.</div>
 <div class="bar" style="background:var(--memory)"></div>
 </button>
 <button aria-controls="panel-aim" aria-selected="false" class="pick" data-game="aim" id="tab-aim" role="tab">
-<div class="num">04</div><div class="name">Aim Trainer</div>
+<div class="num">03</div><div class="name">Aim Trainer</div>
 <div class="desc">Hit 20 targets as fast and cleanly as you can.</div>
 <div class="bar" style="background:var(--aim)"></div>
 </button>
@@ -283,17 +256,6 @@
 <div aria-label="Passage to type" class="passage" id="passage"></div>
 <textarea aria-label="Type the passage here" autocapitalize="off" autocomplete="off" autocorrect="off" class="typebox" id="typebox" placeholder="Start typing here…" rows="2" spellcheck="false"></textarea>
 <div aria-live="polite" class="result" id="result-typing"></div>
-</section>
-<!-- REACTION -->
-<section aria-labelledby="tab-reaction" class="panel" hidden="" id="panel-reaction" role="tabpanel">
-<div class="stage-head"><h2>Reaction time test</h2></div>
-<p class="stage-sub">Click the pad, wait for it to turn green, then click as fast as you can. Five rounds — your average is the score. Clicking early restarts the round.</p>
-<button class="pad idle" id="pad" type="button">
-<span class="big" id="pad-big">Click to start</span>
-<span class="small" id="pad-small">Round 1 of 5. Wait for green…</span>
-</button>
-<div class="rounds" id="rounds"></div>
-<div aria-live="polite" class="result" id="result-reaction"></div>
 </section>
 <!-- MEMORY -->
 <section aria-labelledby="tab-memory" class="panel" hidden="" id="panel-memory" role="tabpanel">
@@ -343,12 +305,6 @@
 <div class="tiers">Under 30 · Warming up<br/>30–45 · Everyday typist<br/>45–65 · Fast<br/>65–85 · Very fast<br/>85+ · Elite</div>
 </div>
 <div class="score-card">
-<div class="bar" style="background:var(--reaction)"></div>
-<h3>Reaction — average ms</h3>
-<p>Mean of five rounds, measured from the pad turning green to your click. One lucky round can't carry you — consistency is the score.</p>
-<div class="tiers">Under 200ms · Lightning<br/>200–250ms · Sharp<br/>250–320ms · Average<br/>320–400ms · Sleepy<br/>400ms+ · Coffee first</div>
-</div>
-<div class="score-card">
 <div class="bar" style="background:var(--memory)"></div>
 <h3>Memory — longest sequence</h3>
 <p>The longest tile sequence you repeat correctly. Level 1 is three tiles; each level adds one and plays back a touch faster.</p>
@@ -363,7 +319,7 @@
 </div>
 </section>
 <div aria-hidden="true" hidden=""><h2 id="own-h"></h2><pre id="grok-prompt"></pre><button id="copy-grok"></button><span id="grok-copied"></span></div>
-<footer>Four benchmarks, one file, no sign-up. Beat your session bests, download the card, and send it to whoever needs humbling.</footer>
+<footer>Three benchmarks, one file, no sign-up. Beat your session bests, download the card, and send it to whoever needs humbling.</footer>
 </div>
 <script>
 (function(){
@@ -372,8 +328,8 @@
 
   /* ---------- shared: results, copy, card ---------- */
   var lastResult = {};
-  var ACCENT = { typing:"#6d4bd8", reaction:"#d93a2b", memory:"#d9830d", aim:"#0e8fa8" };
-  var GAME_NAME = { typing:"Typing Speed Test", reaction:"Reaction Time Test", memory:"Sequence Memory", aim:"Aim Trainer" };
+  var ACCENT = { typing:"#6d4bd8", memory:"#d9830d", aim:"#0e8fa8" };
+  var GAME_NAME = { typing:"Typing Speed Test", memory:"Sequence Memory", aim:"Aim Trainer" };
 
   function showResult(game, headline, tier, detail, copyText){
     lastResult[game] = { headline:headline, tier:tier, detail:detail, copyText:copyText };
@@ -450,7 +406,7 @@
     btn.addEventListener("click", function(){
       picks.forEach(function(b){ b.setAttribute("aria-selected","false"); });
       btn.setAttribute("aria-selected","true");
-      ["typing","reaction","memory","aim"].forEach(function(g){
+      ["typing","memory","aim"].forEach(function(g){
         $("panel-" + g).hidden = (g !== btn.dataset.game);
       });
     });
@@ -548,64 +504,6 @@
   $("typing-new").addEventListener("click", function(){ typingReset(true); $("typebox").focus(); });
   $("typing-restart").addEventListener("click", function(){ typingReset(false); $("typebox").focus(); });
   typingReset(true);
-
-  /* ================= REACTION ================= */
-  var rState = { phase:"idle", rounds:[], timeout:null, greenAt:0 };
-  var pad = $("pad");
-  function renderRounds(){
-    var html = "";
-    for(var i=0;i<5;i++){
-      if(i < rState.rounds.length) html += '<span class="round-chip">' + rState.rounds[i] + " ms</span>";
-      else html += '<span class="round-chip pending">Round ' + (i+1) + "</span>";
-    }
-    $("rounds").innerHTML = html;
-  }
-  function padSet(cls, big, small){
-    pad.className = "pad " + cls;
-    $("pad-big").textContent = big; $("pad-small").textContent = small;
-  }
-  function reactionArm(){
-    rState.phase = "wait";
-    padSet("wait", "Wait for green…", "Round " + (rState.rounds.length + 1) + " of 5. Don't click yet.");
-    rState.timeout = setTimeout(function(){
-      rState.phase = "ready"; rState.greenAt = performance.now();
-      padSet("ready", "CLICK!", "");
-    }, 1200 + Math.random() * 2300);
-  }
-  function padPress(){
-
-    if(rState.phase === "idle" || rState.phase === "toosoon"){
-      hideResult("reaction"); reactionArm();
-    } else if(rState.phase === "wait"){
-      clearTimeout(rState.timeout); rState.phase = "toosoon";
-      padSet("idle", "Too soon!", "You clicked before green. Click to retry this round.");
-    } else if(rState.phase === "ready"){
-      var ms = Math.round(performance.now() - rState.greenAt);
-      rState.rounds.push(ms); renderRounds();
-      if(rState.rounds.length >= 5){
-        rState.phase = "done";
-        var avg = Math.round(rState.rounds.reduce(function(a,b){return a+b;},0) / 5);
-        var best = Math.min.apply(null, rState.rounds);
-        padSet("done", avg + " ms average", "Click to play again.");
-        var tier = avg < 200 ? "Lightning" : avg < 250 ? "Sharp" : avg < 320 ? "Average" : avg < 400 ? "Sleepy" : "Coffee first";
-        showResult("reaction", avg + " ms", tier,
-          "Average of 5 rounds. Best round " + best + " ms. Rounds: " + rState.rounds.join(", ") + " ms.",
-          "My average reaction time is " + avg + " ms (best " + best + " ms) on the Mini Games Hub reaction test — " + tier + ". Beat that.");
-        updateBest("reaction", avg, "ms avg", false);
-        rState.rounds = [];
-      } else {
-        rState.phase = "between";
-        padSet("idle", ms + " ms", "Click for round " + (rState.rounds.length + 1) + " of 5.");
-      }
-    } else if(rState.phase === "between"){
-      reactionArm();
-    } else if(rState.phase === "done"){
-      hideResult("reaction"); renderRounds(); reactionArm();
-    }
-  }
-  pad.addEventListener("pointerdown", function(e){ e.preventDefault(); padPress(); });
-  pad.addEventListener("click", function(e){ if(e.detail === 0) padPress(); });
-  renderRounds();
 
   /* ================= MEMORY ================= */
   var TILE_COLORS = ["#d93a2b","#d9830d","#e3b505","#1d9e57","#0e8fa8","#2b4acb","#6d4bd8","#c22b8a","#5b6577"];
@@ -753,5 +651,5 @@
   });
 })();
 </script>
-<nav aria-label="More games" style="max-width:1100px;margin:28px auto;padding:16px 20px;border-top:1px solid rgba(127,127,127,.3);font:15px/1.6 system-ui,sans-serif"><b>More free games:</b><br><a href="https://daily-home-price-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily Home Price Guessing Game</a><a href="https://daily-city-guess-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily City Guessing Game</a><a href="https://landlord-idle-tycoon.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Landlord Idle Tycoon</a><a href="https://solitaire-sudoku-minesweeper.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Solitaire, Sudoku and Minesweeper</a><a href="https://daily-market-prediction-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily Market Prediction Game</a><a href="https://crypto-mining-idle-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Crypto Mining Idle Game</a><a href="https://merge-houses-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Merge Houses</a><a href="https://daily-trivia-challenge.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily Trivia Challenge</a><a href="https://hue-code-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Hue Code</a></nav></body>
+<nav aria-label="More games" style="max-width:1100px;margin:28px auto;padding:16px 20px;border-top:1px solid rgba(127,127,127,.3);font:15px/1.6 system-ui,sans-serif"><b>More free games:</b><br><a href="https://daily-city-guess-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily City Guessing Game</a><a href="https://landlord-idle-tycoon.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Landlord Idle Tycoon</a><a href="https://solitaire-sudoku-minesweeper.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Solitaire, Sudoku and Minesweeper</a><a href="https://daily-market-prediction-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily Market Prediction Game</a><a href="https://crypto-mining-idle-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Crypto Mining Idle Game</a><a href="https://merge-houses-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Merge Houses</a><a href="https://daily-trivia-challenge.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Daily Trivia Challenge</a><a href="https://hue-code-game.pages.dev/" style="display:inline-block;margin:4px 10px 4px 0">Hue Code</a></nav></body>
 </html>
